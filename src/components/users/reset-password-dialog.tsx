@@ -12,14 +12,14 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import type { PublicUser } from "@/lib/api"
 import { getErrorMessage } from "@/lib/http"
 import { mapZodErrors } from "@/lib/schemas/auth"
@@ -34,7 +34,7 @@ const initialValues: ResetUserPasswordValues = {
   confirmPassword: "",
 }
 
-export function ResetPasswordSheet({
+export function ResetPasswordDialog({
   user,
   onOpenChange,
 }: {
@@ -75,17 +75,17 @@ export function ResetPasswordSheet({
   }
 
   return (
-    <Sheet open onOpenChange={onOpenChange}>
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader>
-          <SheetTitle>Reset password</SheetTitle>
-          <SheetDescription>
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Reset password</DialogTitle>
+          <DialogDescription>
             Atur password baru untuk {user.name}. Semua sesi aktif pengguna akan
             dicabut setelah password direset.
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
         <form
-          className="flex min-h-0 flex-1 flex-col gap-4"
+          className="flex flex-col gap-6"
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -101,7 +101,7 @@ export function ResetPasswordSheet({
             mutation.mutate(result.data.newPassword)
           }}
         >
-          <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
+          <div className="grid auto-rows-min gap-6">
             <FieldGroup>
               <Field data-invalid={Boolean(errors.newPassword)}>
                 <FieldLabel htmlFor="reset-user-password">
@@ -143,11 +143,8 @@ export function ResetPasswordSheet({
               {serverError ? <FieldError>{serverError}</FieldError> : null}
             </FieldGroup>
           </div>
-          <SheetFooter>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Menyimpan..." : "Reset password"}
-            </Button>
-            <SheetClose
+          <DialogFooter>
+            <DialogClose
               render={
                 <Button
                   variant="outline"
@@ -158,9 +155,12 @@ export function ResetPasswordSheet({
                 </Button>
               }
             />
-          </SheetFooter>
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Menyimpan..." : "Reset password"}
+            </Button>
+          </DialogFooter>
         </form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }

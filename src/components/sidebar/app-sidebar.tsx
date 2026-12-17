@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import {
+  BookOpenIcon,
   GalleryVerticalEndIcon,
   LayoutDashboardIcon,
+  SchoolIcon,
   UsersIcon,
 } from "lucide-react"
 
@@ -58,6 +60,18 @@ export function AppSidebar({
           ]
         : []),
     ],
+    navMasterData: [
+      {
+        title: "Jenjang Pendidikan",
+        url: "/dashboard/master-data/education-levels",
+        icon: <SchoolIcon />,
+      },
+      {
+        title: "Mata Pelajaran",
+        url: "/dashboard/master-data/subjects",
+        icon: <BookOpenIcon />,
+      },
+    ],
   }
 
   return (
@@ -67,6 +81,9 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
+        {user.role === "ADMIN" ? (
+          <NavMain label="Master Data" items={data.navMasterData} />
+        ) : null}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />

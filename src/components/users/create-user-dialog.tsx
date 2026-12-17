@@ -19,14 +19,14 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import type { UserRole } from "@/lib/api"
 import { getErrorMessage } from "@/lib/http"
@@ -48,7 +48,7 @@ const initialValues: CreateUserValues = {
   role: "TUTOR",
 }
 
-export function CreateUserSheet({
+export function CreateUserDialog({
   open,
   onOpenChange,
 }: {
@@ -89,16 +89,16 @@ export function CreateUserSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader>
-          <SheetTitle>Tambah pengguna</SheetTitle>
-          <SheetDescription>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Tambah pengguna</DialogTitle>
+          <DialogDescription>
             Buat akun baru untuk admin, tutor, atau wali murid.
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
         <form
-          className="flex min-h-0 flex-1 flex-col gap-4"
+          className="flex flex-col gap-6"
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -120,7 +120,7 @@ export function CreateUserSheet({
             })
           }}
         >
-          <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
+          <div className="grid auto-rows-min gap-6">
             <FieldGroup>
               <Field data-invalid={Boolean(errors.name)}>
                 <FieldLabel htmlFor="create-user-name">Nama</FieldLabel>
@@ -202,11 +202,8 @@ export function CreateUserSheet({
               {serverError ? <FieldError>{serverError}</FieldError> : null}
             </FieldGroup>
           </div>
-          <SheetFooter>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? "Menyimpan..." : "Buat pengguna"}
-            </Button>
-            <SheetClose
+          <DialogFooter>
+            <DialogClose
               render={
                 <Button
                   variant="outline"
@@ -217,9 +214,12 @@ export function CreateUserSheet({
                 </Button>
               }
             />
-          </SheetFooter>
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Menyimpan..." : "Buat pengguna"}
+            </Button>
+          </DialogFooter>
         </form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }

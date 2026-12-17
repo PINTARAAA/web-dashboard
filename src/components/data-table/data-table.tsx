@@ -1,5 +1,23 @@
 import { useMemo, useState, type ReactNode } from "react"
 import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core"
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { GripVerticalIcon } from "lucide-react"
+import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -9,6 +27,7 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type PaginationState,
+  type Row,
   type SortingState,
   type Updater,
 } from "@tanstack/react-table"
@@ -21,6 +40,7 @@ import type {
   DataTableFilterConfig,
   DataTableFilterValues,
 } from "@/components/data-table/types"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -54,6 +74,61 @@ export type DataTableProps<TData> = {
   onPageChange?: (page: number) => void
   onPageSizeChange?: (pageSize: number) => void
   getRowId?: (row: TData) => string
+  onReorder?: (orderedIds: string[]) => void
+}
+
+function SortableRow<TData>({
+  row,
+  dragEnabled,
+  dragDisabled,
+}: {
+  row: Row<TData>
+  dragEnabled: boolean
+  dragDisabled: boolean
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: row.id, disabled: dragDisabled })
+
+  return (
+    <TableRow
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+      }}
+      className={cn(isDragging && "relative z-10 bg-muted")}
+    >
+      {dragEnabled ? (
+        <TableCell className="w-8 pr-0">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="cursor-grab touch-none active:cursor-grabbing"
+            aria-label="Ubah urutan"
+            disabled={dragDisabled}
+            {...attributes}
+            {...listeners}
+          >
+            <GripVerticalIcon />
+          </Button>
+        </TableCell>
+      ) : null}
+      {row.getVisibleCells().map((cell) => (
+        <TableCell
+          key={cell.id}
+          className={cell.column.columnDef.meta?.className}
+        >
+          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+        </TableCell>
+      ))}
+    </TableRow>
+  )
 }
 
 export function DataTable<TData>({
@@ -78,6 +153,7 @@ export function DataTable<TData>({
   onPageChange,
   onPageSizeChange,
   getRowId,
+  onReorder,
 }: DataTableProps<TData>) {
   const searchEnabled = features.search ?? false
   const sortEnabled = features.sort ?? false
@@ -104,6 +180,11 @@ export function DataTable<TData>({
         .filter(([, value]) => value !== "")
         .map(([id, value]) => ({ id, value })),
     [filterValues]
+  )
+
+  const paginationState = useMemo(
+    () => ({ pageIndex: currentPage - 1, pageSize: currentPageSize }),
+    [currentPage, currentPageSize]
   )
 
   function resetClientPage() {
@@ -166,7 +247,7 @@ export function DataTable<TData>({
       sorting,
       globalFilter: searchValue,
       columnFilters: filterEnabled ? columnFilters : [],
-      pagination: { pageIndex: currentPage - 1, pageSize: currentPageSize },
+      pagination: paginationState,
     },
     enableSorting: sortEnabled,
     enableSortingRemoval: false,
@@ -175,6 +256,7 @@ export function DataTable<TData>({
     manualPagination: manual,
     manualSorting: manual,
     manualFiltering: manual,
+    autoResetPageIndex: false,
     pageCount: manual
       ? Math.max(1, Math.ceil((total ?? data.length) / currentPageSize))
       : undefined,
@@ -191,6 +273,46 @@ export function DataTable<TData>({
     ? (total ?? data.length)
     : table.getFilteredRowModel().rows.length
 
+  const dragEnabled = Boolean(onReorder)
+  const dragDisabled =
+    !dragEnabled ||
+    loading ||
+    searchValue.trim() !== "" ||
+    sorting.length > 0 ||
+    (filterEnabled && columnFilters.length > 0)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (!over || active.id === over.id || !onReorder) {
+      return
+    }
+    const visibleIds = rows.map((row) => row.id)
+    const oldIndex = visibleIds.indexOf(String(active.id))
+    const newIndex = visibleIds.indexOf(String(over.id))
+    if (oldIndex < 0 || newIndex < 0) {
+      return
+    }
+    const reorderedVisible = arrayMove(visibleIds, oldIndex, newIndex)
+    const allIds = data.map((item, index) => getRowId?.(item) ?? String(index))
+    if (visibleIds.length === allIds.length) {
+      onReorder(reorderedVisible)
+      return
+    }
+    const visibleSet = new Set(visibleIds)
+    let cursor = 0
+    const nextIds = allIds.map((id) =>
+      visibleSet.has(id) ? reorderedVisible[cursor++] : id
+    )
+    onReorder(nextIds)
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <DataTableToolbar
@@ -204,10 +326,20 @@ export function DataTable<TData>({
         actions={toolbarActions}
       />
       <div className="overflow-hidden rounded-md border">
-        <Table>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
+                {dragEnabled ? (
+                  <TableHead className="w-8">
+                    <span className="sr-only">Ubah urutan</span>
+                  </TableHead>
+                ) : null}
                 {headerGroup.headers.map((header) => {
                   const meta = header.column.columnDef.meta
                   const canSort = sortEnabled && meta?.sortable === true
@@ -242,6 +374,11 @@ export function DataTable<TData>({
             {loading && rows.length === 0 ? (
               Array.from({ length: 5 }).map((_, rowIndex) => (
                 <TableRow key={rowIndex}>
+                  {dragEnabled ? (
+                    <TableCell>
+                      <Skeleton className="size-6" />
+                    </TableCell>
+                  ) : null}
                   {columns.map((_, cellIndex) => (
                     <TableCell key={cellIndex}>
                       <Skeleton className="h-4 w-full max-w-32" />
@@ -252,31 +389,30 @@ export function DataTable<TData>({
             ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={columns.length + (dragEnabled ? 1 : 0)}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {emptyMessage}
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((row) => (
-                <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.columnDef.meta?.className}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+              <SortableContext
+                items={rows.map((row) => row.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {rows.map((row) => (
+                  <SortableRow
+                    key={row.id}
+                    row={row}
+                    dragEnabled={dragEnabled}
+                    dragDisabled={dragDisabled}
+                  />
+                ))}
+              </SortableContext>
             )}
           </TableBody>
         </Table>
+        </DndContext>
       </div>
       {paginationEnabled ? (
         <DataTablePagination

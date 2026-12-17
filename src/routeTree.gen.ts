@@ -11,14 +11,18 @@
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
 import { Route as SplatRouteImport } from "./routes/$"
-import { Route as AuthenticatedRouteImport } from "./routes/_authenticated"
-import { Route as AuthRouteImport } from "./routes/auth"
-import { Route as AuthenticatedDashboardRouteImport } from "./routes/_authenticated/dashboard"
+import { Route as AuthenticatedRouteRouteImport } from "./routes/_authenticated/route"
+import { Route as AuthRouteRouteImport } from "./routes/auth/route"
 import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password"
 import { Route as AuthLoginRouteImport } from "./routes/auth/login"
 import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
-import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard.index"
-import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard.users"
+import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard/index"
+import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard/users"
+import { Route as AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/route"
+import { Route as AuthenticatedDashboardMasterDataSubjectsRouteImport } from "./routes/_authenticated/dashboard/master-data/subjects"
+import { Route as AuthenticatedDashboardMasterDataEducationLevelsIndexRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/index"
+import { Route as AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/$levelId/classes"
+import { Route as AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -30,123 +34,179 @@ const SplatRoute = SplatRouteImport.update({
   path: "/$",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: "/_authenticated",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthRoute = AuthRouteImport.update({
+const AuthRouteRoute = AuthRouteRouteImport.update({
   id: "/auth",
   path: "/auth",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: "/dashboard",
-  path: "/dashboard",
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   id: "/forgot-password",
   path: "/forgot-password",
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: "/login",
   path: "/login",
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: "/signup",
   path: "/signup",
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
-    id: "/",
-    path: "/",
-    getParentRoute: () => AuthenticatedDashboardRoute,
+    id: "/dashboard/",
+    path: "/dashboard/",
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardUsersRoute =
   AuthenticatedDashboardUsersRouteImport.update({
-    id: "/users",
-    path: "/users",
-    getParentRoute: () => AuthenticatedDashboardRoute,
+    id: "/dashboard/users",
+    path: "/dashboard/users",
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardMasterDataEducationLevelsRouteRoute =
+  AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport.update({
+    id: "/dashboard/master-data/education-levels",
+    path: "/dashboard/master-data/education-levels",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardMasterDataSubjectsRoute =
+  AuthenticatedDashboardMasterDataSubjectsRouteImport.update({
+    id: "/dashboard/master-data/subjects",
+    path: "/dashboard/master-data/subjects",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardMasterDataEducationLevelsIndexRoute =
+  AuthenticatedDashboardMasterDataEducationLevelsIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () =>
+      AuthenticatedDashboardMasterDataEducationLevelsRouteRoute,
+  } as any)
+const AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute =
+  AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRouteImport.update(
+    {
+      id: "/$levelId/classes",
+      path: "/$levelId/classes",
+      getParentRoute: () =>
+        AuthenticatedDashboardMasterDataEducationLevelsRouteRoute,
+    } as any,
+  )
+const AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute =
+  AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRouteImport.update(
+    {
+      id: "/$levelId/tariffs",
+      path: "/$levelId/tariffs",
+      getParentRoute: () =>
+        AuthenticatedDashboardMasterDataEducationLevelsRouteRoute,
+    } as any,
+  )
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
+  "/auth": typeof AuthRouteRouteWithChildren
   "/$": typeof SplatRoute
-  "/auth": typeof AuthRouteWithChildren
-  "/dashboard": typeof AuthenticatedDashboardRouteWithChildren
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
   "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/dashboard/": typeof AuthenticatedDashboardIndexRoute
+  "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
+  "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/dashboard/master-data/education-levels/": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
+  "/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
+  "/dashboard/master-data/education-levels/$levelId/tariffs": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/auth": typeof AuthRouteRouteWithChildren
   "/$": typeof SplatRoute
-  "/auth": typeof AuthRouteWithChildren
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
   "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/dashboard": typeof AuthenticatedDashboardIndexRoute
+  "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
+  "/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
+  "/dashboard/master-data/education-levels/$levelId/tariffs": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
+  "/_authenticated": typeof AuthenticatedRouteRouteWithChildren
+  "/auth": typeof AuthRouteRouteWithChildren
   "/$": typeof SplatRoute
-  "/_authenticated": typeof AuthenticatedRouteWithChildren
-  "/auth": typeof AuthRouteWithChildren
-  "/_authenticated/dashboard": typeof AuthenticatedDashboardRouteWithChildren
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
   "/_authenticated/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/_authenticated/dashboard/": typeof AuthenticatedDashboardIndexRoute
+  "/_authenticated/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
+  "/_authenticated/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/_authenticated/dashboard/master-data/education-levels/": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
+  "/_authenticated/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
+  "/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
-    | "/$"
     | "/auth"
-    | "/dashboard"
+    | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
     | "/dashboard/users"
     | "/dashboard/"
+    | "/dashboard/master-data/education-levels"
+    | "/dashboard/master-data/subjects"
+    | "/dashboard/master-data/education-levels/"
+    | "/dashboard/master-data/education-levels/$levelId/classes"
+    | "/dashboard/master-data/education-levels/$levelId/tariffs"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
-    | "/$"
     | "/auth"
+    | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
     | "/dashboard/users"
     | "/dashboard"
+    | "/dashboard/master-data/subjects"
+    | "/dashboard/master-data/education-levels"
+    | "/dashboard/master-data/education-levels/$levelId/classes"
+    | "/dashboard/master-data/education-levels/$levelId/tariffs"
   id:
     | "__root__"
     | "/"
-    | "/$"
     | "/_authenticated"
     | "/auth"
-    | "/_authenticated/dashboard"
+    | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
     | "/_authenticated/dashboard/users"
     | "/_authenticated/dashboard/"
+    | "/_authenticated/dashboard/master-data/education-levels"
+    | "/_authenticated/dashboard/master-data/subjects"
+    | "/_authenticated/dashboard/master-data/education-levels/"
+    | "/_authenticated/dashboard/master-data/education-levels/$levelId/classes"
+    | "/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
   SplatRoute: typeof SplatRoute
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module "@tanstack/react-router" {
@@ -169,108 +229,150 @@ declare module "@tanstack/react-router" {
       id: "/_authenticated"
       path: ""
       fullPath: "/"
-      preLoaderRoute: typeof AuthenticatedRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/auth": {
       id: "/auth"
       path: "/auth"
       fullPath: "/auth"
-      preLoaderRoute: typeof AuthRouteImport
+      preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    "/_authenticated/dashboard": {
-      id: "/_authenticated/dashboard"
-      path: "/dashboard"
-      fullPath: "/dashboard"
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRoute
     }
     "/auth/forgot-password": {
       id: "/auth/forgot-password"
       path: "/forgot-password"
       fullPath: "/auth/forgot-password"
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthRouteRoute
     }
     "/auth/login": {
       id: "/auth/login"
       path: "/login"
       fullPath: "/auth/login"
       preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthRouteRoute
     }
     "/auth/signup": {
       id: "/auth/signup"
       path: "/signup"
       fullPath: "/auth/signup"
       preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthRouteRoute
     }
     "/_authenticated/dashboard/": {
       id: "/_authenticated/dashboard/"
-      path: "/"
+      path: "/dashboard"
       fullPath: "/dashboard/"
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/users": {
       id: "/_authenticated/dashboard/users"
-      path: "/users"
+      path: "/dashboard/users"
       fullPath: "/dashboard/users"
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
-      parentRoute: typeof AuthenticatedDashboardRoute
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/master-data/education-levels": {
+      id: "/_authenticated/dashboard/master-data/education-levels"
+      path: "/dashboard/master-data/education-levels"
+      fullPath: "/dashboard/master-data/education-levels"
+      preLoaderRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/master-data/subjects": {
+      id: "/_authenticated/dashboard/master-data/subjects"
+      path: "/dashboard/master-data/subjects"
+      fullPath: "/dashboard/master-data/subjects"
+      preLoaderRoute: typeof AuthenticatedDashboardMasterDataSubjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/master-data/education-levels/": {
+      id: "/_authenticated/dashboard/master-data/education-levels/"
+      path: "/"
+      fullPath: "/dashboard/master-data/education-levels/"
+      preLoaderRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRoute
+    }
+    "/_authenticated/dashboard/master-data/education-levels/$levelId/classes": {
+      id: "/_authenticated/dashboard/master-data/education-levels/$levelId/classes"
+      path: "/$levelId/classes"
+      fullPath: "/dashboard/master-data/education-levels/$levelId/classes"
+      preLoaderRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRouteImport
+      parentRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRoute
+    }
+    "/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs": {
+      id: "/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs"
+      path: "/$levelId/tariffs"
+      fullPath: "/dashboard/master-data/education-levels/$levelId/tariffs"
+      preLoaderRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRouteImport
+      parentRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRoute
     }
   }
 }
 
-interface AuthenticatedDashboardRouteChildren {
-  AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
-  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+interface AuthenticatedDashboardMasterDataEducationLevelsRouteRouteChildren {
+  AuthenticatedDashboardMasterDataEducationLevelsIndexRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
+  AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
+  AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute
 }
 
-const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+const AuthenticatedDashboardMasterDataEducationLevelsRouteRouteChildren: AuthenticatedDashboardMasterDataEducationLevelsRouteRouteChildren =
   {
-    AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,
-    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+    AuthenticatedDashboardMasterDataEducationLevelsIndexRoute:
+      AuthenticatedDashboardMasterDataEducationLevelsIndexRoute,
+    AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute:
+      AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute,
+    AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute:
+      AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRoute,
   }
 
-const AuthenticatedDashboardRouteWithChildren =
-  AuthenticatedDashboardRoute._addFileChildren(
-    AuthenticatedDashboardRouteChildren,
+const AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren =
+  AuthenticatedDashboardMasterDataEducationLevelsRouteRoute._addFileChildren(
+    AuthenticatedDashboardMasterDataEducationLevelsRouteRouteChildren,
   )
 
-interface AuthenticatedRouteChildren {
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+  AuthenticatedDashboardMasterDataEducationLevelsRouteRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
+  AuthenticatedDashboardMasterDataSubjectsRoute: typeof AuthenticatedDashboardMasterDataSubjectsRoute
 }
 
-const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,
+  AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  AuthenticatedDashboardMasterDataEducationLevelsRouteRoute:
+    AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren,
+  AuthenticatedDashboardMasterDataSubjectsRoute:
+    AuthenticatedDashboardMasterDataSubjectsRoute,
 }
 
-const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
-  AuthenticatedRouteChildren,
-)
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface AuthRouteChildren {
+interface AuthRouteRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthSignupRoute: typeof AuthSignupRoute
 }
 
-const AuthRouteChildren: AuthRouteChildren = {
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthSignupRoute: AuthSignupRoute,
 }
 
-const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
   SplatRoute: SplatRoute,
-  AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,38 @@
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
+
+import { AppSidebar } from "@/components/sidebar/app-sidebar"
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { sessionQuery } from "@/lib/queries"
+
+export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: async ({ context, location }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQuery)
+
+    if (!session.user) {
+      throw redirect({
+        to: "/auth/login",
+        search: { redirect: location.href },
+      })
+    }
+  },
+  component: AuthenticatedLayout,
+})
+
+function AuthenticatedLayout() {
+  const { data: session } = useSuspenseQuery(sessionQuery)
+  const user = session.user
+
+  if (!user) {
+    return null
+  }
+
+  return (
+    <SidebarProvider>
+      <AppSidebar user={user} />
+      <SidebarInset>
+        <Outlet />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}

@@ -8,14 +8,15 @@ import { createFileRoute, redirect } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 import type { SortingState } from "@tanstack/react-table"
 
+import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { DataTable } from "@/components/data-table/data-table"
 import type {
   DataTableFilterConfig,
   DataTableFilterValues,
 } from "@/components/data-table/types"
 import { Button } from "@/components/ui/button"
-import { CreateUserSheet } from "@/components/users/create-user-sheet"
-import { ResetPasswordSheet } from "@/components/users/reset-password-sheet"
+import { CreateUserDialog } from "@/components/users/create-user-dialog"
+import { ResetPasswordDialog } from "@/components/users/reset-password-dialog"
 import {
   createUserColumns,
   userRoleLabels,
@@ -217,79 +218,82 @@ function UsersPage() {
 
   return (
     <>
-      {query.isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          <span>{getErrorMessage(query.error)}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void query.refetch()}
-          >
-            Coba lagi
-          </Button>
-        </div>
-      ) : null}
-      <DataTable
-        columns={columns}
-        data={query.data?.data ?? []}
-        manual
-        loading={
-          query.isLoading || (query.isFetching && query.isPlaceholderData)
-        }
-        features={{
-          search: true,
-          sort: true,
-          filter: true,
-          pagination: true,
-        }}
-        searchValue={routeSearch.search ?? ""}
-        onSearchChange={handleSearchChange}
-        searchPlaceholder="Cari nama, email, atau telepon..."
-        sorting={sorting}
-        onSortingChange={handleSortingChange}
-        filterConfigs={filterConfigs}
-        filterValues={filterValues}
-        onFilterValuesChange={handleFilterValuesChange}
-        page={page}
-        pageSize={limit}
-        total={query.data?.total ?? 0}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-        getRowId={(user) => user.id}
-        emptyMessage={
-          hasActiveFilters
-            ? "Tidak ada pengguna yang cocok dengan pencarian atau filter."
-            : "Belum ada pengguna."
-        }
-        toolbarActions={
-          <Button
-            size="icon"
-            className="sm:w-auto sm:gap-1.5 sm:px-2.5"
-            aria-label="Tambah pengguna"
-            onClick={() => setCreateOpen(true)}
-          >
-            <PlusIcon data-icon="inline-start" />
-            <span className="hidden sm:inline">Tambah pengguna</span>
-          </Button>
-        }
-      />
-      {createOpen ? (
-        <CreateUserSheet open onOpenChange={setCreateOpen} />
-      ) : null}
-      {resetTarget ? (
-        <ResetPasswordSheet
-          user={resetTarget}
-          onOpenChange={(open) => {
-            if (!open) {
-              setResetTarget(null)
-            }
+      <PageHeader items={[{ label: "Pengguna" }]} />
+      <PageContent>
+        {query.isError ? (
+          <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            <span>{getErrorMessage(query.error)}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void query.refetch()}
+            >
+              Coba lagi
+            </Button>
+          </div>
+        ) : null}
+        <DataTable
+          columns={columns}
+          data={query.data?.data ?? []}
+          manual
+          loading={
+            query.isLoading || (query.isFetching && query.isPlaceholderData)
+          }
+          features={{
+            search: true,
+            sort: true,
+            filter: true,
+            pagination: true,
           }}
+          searchValue={routeSearch.search ?? ""}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder="Cari nama, email, atau telepon..."
+          sorting={sorting}
+          onSortingChange={handleSortingChange}
+          filterConfigs={filterConfigs}
+          filterValues={filterValues}
+          onFilterValuesChange={handleFilterValuesChange}
+          page={page}
+          pageSize={limit}
+          total={query.data?.total ?? 0}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+          getRowId={(user) => user.id}
+          emptyMessage={
+            hasActiveFilters
+              ? "Tidak ada pengguna yang cocok dengan pencarian atau filter."
+              : "Belum ada pengguna."
+          }
+          toolbarActions={
+            <Button
+              size="icon"
+              className="sm:w-auto sm:gap-1.5 sm:px-2.5"
+              aria-label="Tambah pengguna"
+              onClick={() => setCreateOpen(true)}
+            >
+              <PlusIcon data-icon="inline-start" />
+              <span className="hidden sm:inline">Tambah pengguna</span>
+            </Button>
+          }
         />
-      ) : null}
-      <UserStatusDialog
-        user={statusTarget}
-        onClose={() => setStatusTarget(null)}
-      />
+        {createOpen ? (
+          <CreateUserDialog open onOpenChange={setCreateOpen} />
+        ) : null}
+        {resetTarget ? (
+          <ResetPasswordDialog
+            user={resetTarget}
+            onOpenChange={(open) => {
+              if (!open) {
+                setResetTarget(null)
+              }
+            }}
+          />
+        ) : null}
+        <UserStatusDialog
+          user={statusTarget}
+          onClose={() => setStatusTarget(null)}
+        />
+      </PageContent>
     </>
   )
 }

@@ -1,0 +1,144 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
+
+type ApiErrorBody = {
+  statusCode?: number
+  message?: string | string[]
+  error?: string
+}
+
+export class ApiError extends Error {
+  status: number
+  errors: string[]
+
+  constructor(status: number, message: string, errors: string[] = []) {
+    super(message)
+    this.name = "ApiError"
+    this.status = status
+    this.errors = errors
+  }
+}
+
+type RefreshHandler = () => Promise<{ accessToken: string } | null>
+
+type RequestOptions = {
+  method?: string
+  body?: unknown
+  auth?: boolean
+  skipRefresh?: boolean
+}
+
+let accessToken: string | null = null
+let refreshHandler: RefreshHandler | null = null
+let refreshPromise: Promise<string | null> | null = null
+
+export function setAccessToken(token: string | null) {
+  accessToken = token
+}
+
+export function getAccessToken() {
+  return accessToken
+}
+
+export function setAuthRefreshHandler(handler: RefreshHandler) {
+  refreshHandler = handler
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      if (!refreshHandler) {
+        return null
+      }
+
+      try {
+        const result = await refreshHandler()
+        if (result?.accessToken) {
+          accessToken = result.accessToken
+          return result.accessToken
+        }
+      } catch {
+        // The refresh token is missing, expired, or revoked.
+      }
+
+      accessToken = null
+      return null
+    })().finally(() => {
+      refreshPromise = null
+    })
+  }
+
+  return refreshPromise
+}
+
+async function send(path: string, options: RequestOptions) {
+  const headers = new Headers()
+
+  if (options.body !== undefined) {
+    headers.set("Content-Type", "application/json")
+  }
+
+  if (options.auth !== false && accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`)
+  }
+
+  return fetch(`${API_BASE_URL}${path}`, {
+    method: options.method ?? "GET",
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    credentials: "include",
+  })
+}
+
+async function parseResponse<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get("content-type") ?? ""
+  const data: unknown = contentType.includes("application/json")
+    ? await response.json()
+    : undefined
+
+  if (!response.ok) {
+    const body = (data ?? {}) as ApiErrorBody
+    const errors = Array.isArray(body.message)
+      ? body.message
+      : body.message
+        ? [body.message]
+        : []
+    const message =
+      errors[0] ?? body.error ?? `Request failed (${response.status})`
+
+    throw new ApiError(response.status, message, errors)
+  }
+
+  return data as T
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: RequestOptions = {}
+): Promise<T> {
+  const { auth = true, skipRefresh = false, ...init } = options
+  let response = await send(path, init)
+
+  if (response.status === 401 && auth && !skipRefresh) {
+    const token = await refreshAccessToken()
+    if (token) {
+      response = await send(path, init)
+    }
+  }
+
+  return parseResponse<T>(response)
+}
+
+export function getErrorMessage(
+  error: unknown,
+  fallback = "Terjadi kesalahan. Silakan coba lagi."
+) {
+  if (error instanceof ApiError) {
+    return error.message
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+
+  return fallback
+}

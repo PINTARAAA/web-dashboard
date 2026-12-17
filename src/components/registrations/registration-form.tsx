@@ -49,10 +49,6 @@ import {
 
 const PLACEHOLDER_VALUE = "__placeholder__"
 
-const sessionOptions = Array.from({ length: 7 }, (_, index) =>
-  String(index + 1)
-)
-
 const dayItems = Object.fromEntries(
   Object.entries(dayOfWeekLabels).map(([value, label]) => [value, label])
 )
@@ -72,11 +68,8 @@ function createDefaultValues(): RegistrationFormValues {
       longitude: "",
       identityNotes: "",
     },
-    sessionsPerWeek: "2",
-    subjects: [],
     scheduleSlots: [
-      { dayOfWeek: "1", startTime: "15:00", endTime: "16:30" },
-      { dayOfWeek: "3", startTime: "15:00", endTime: "16:30" },
+      { dayOfWeek: "1", startTime: "15:00", subjectIds: [] },
     ],
   }
 }
@@ -102,12 +95,10 @@ function toFormValues(
       longitude: String(registration.student.longitude),
       identityNotes: registration.student.identityNotes ?? "",
     },
-    sessionsPerWeek: String(registration.sessionsPerWeek),
-    subjects: registration.subjects.map((subject) => subject.id),
     scheduleSlots: registration.scheduleSlots.map((slot) => ({
       dayOfWeek: String(slot.dayOfWeek),
       startTime: slot.startTime,
-      endTime: slot.endTime,
+      subjectIds: slot.subjects.map((subject) => subject.id),
     })),
   }
 }
@@ -191,11 +182,15 @@ export function RegistrationForm({
     }),
     enabled: Boolean(values.student.levelId),
   })
+  const selectedSubjectIds = useMemo(
+    () => values.scheduleSlots.flatMap((slot) => slot.subjectIds),
+    [values.scheduleSlots]
+  )
   const subjects = useMemo(() => {
     return (subjectsQueryResult.data?.data ?? []).filter(
-      (subject) => subject.isActive || values.subjects.includes(subject.id)
+      (subject) => subject.isActive || selectedSubjectIds.includes(subject.id)
     )
-  }, [subjectsQueryResult.data, values.subjects])
+  }, [subjectsQueryResult.data, selectedSubjectIds])
 
   function clearErrors(...keys: string[]) {
     setErrors((previous) => {
@@ -242,24 +237,25 @@ export function RegistrationForm({
         levelId,
         gradeId: "",
       },
-      subjects: [],
+      scheduleSlots: previous.scheduleSlots.map((slot) => ({
+        ...slot,
+        subjectIds: [],
+      })),
     }))
-    clearErrors("student.levelId", "student.gradeId", "subjects")
+    clearErrors("student.levelId", "student.gradeId", "scheduleSlots")
   }
 
-  function toggleSubject(subjectId: string, checked: boolean) {
-    setValues((previous) => ({
-      ...previous,
-      subjects: checked
-        ? [...previous.subjects, subjectId]
-        : previous.subjects.filter((id) => id !== subjectId),
-    }))
-    clearErrors("subjects")
-  }
-
-  function updateSessions(sessionsPerWeek: string) {
-    setValues((previous) => ({ ...previous, sessionsPerWeek }))
-    clearErrors("sessionsPerWeek", "scheduleSlots")
+  function toggleSlotSubject(
+    index: number,
+    subjectId: string,
+    checked: boolean
+  ) {
+    const current = values.scheduleSlots[index]?.subjectIds ?? []
+    updateSlot(index, {
+      subjectIds: checked
+        ? [...current, subjectId]
+        : current.filter((id) => id !== subjectId),
+    })
   }
 
   function updateSlot(index: number, updates: Partial<ScheduleSlotFormValues>) {
@@ -282,7 +278,7 @@ export function RegistrationForm({
           {
             dayOfWeek: String(nextDay),
             startTime: "15:00",
-            endTime: "16:30",
+            subjectIds: [],
           },
         ],
       }
@@ -409,12 +405,10 @@ export function RegistrationForm({
     }
     const payloadBase = {
       student,
-      sessionsPerWeek: Number(parsed.sessionsPerWeek),
-      subjects: parsed.subjects,
       scheduleSlots: parsed.scheduleSlots.map((slot) => ({
         dayOfWeek: Number(slot.dayOfWeek),
         startTime: slot.startTime,
-        endTime: slot.endTime,
+        subjectIds: slot.subjectIds,
       })),
     }
 
@@ -431,11 +425,6 @@ export function RegistrationForm({
 
   const pending = mutation.isPending
   const isRejected = registration?.status === "REJECTED"
-  const sessions = Number(values.sessionsPerWeek)
-  const scheduleWarning =
-    values.scheduleSlots.length < sessions
-      ? `Minimal ${sessions} slot untuk frekuensi ${sessions} sesi per minggu.`
-      : null
   return (
     <form
       noValidate
@@ -733,12 +722,12 @@ export function RegistrationForm({
         </FormSection>
 
         <FormSection
-          title="Kebutuhan Les"
-          description="Pilih mata pelajaran, frekuensi pertemuan mingguan, dan preferensi jam belajar siswa."
+          title="Slot Jadwal Mingguan"
+          description="Setiap slot berisi hari, jam mulai, dan mapel yang ditempuh. Jam selesai dihitung otomatis oleh sistem sesuai durasi jenjang siswa."
         >
           <FieldGroup>
-            <Field data-invalid={Boolean(errors.subjects)}>
-              <FieldLabel>Mata pelajaran</FieldLabel>
+            <Field data-invalid={Boolean(errors.scheduleSlots)}>
+              <FieldLabel>Slot jadwal rutin</FieldLabel>
               {!values.student.levelId ? (
                 <FieldDescription>
                   Pilih jenjang pendidikan terlebih dahulu untuk melihat mata
@@ -746,99 +735,19 @@ export function RegistrationForm({
                 </FieldDescription>
               ) : subjectsQueryResult.isLoading ? (
                 <FieldDescription>Memuat mata pelajaran...</FieldDescription>
-              ) : subjects.length === 0 ? (
-                <FieldDescription>
-                  Tidak ada mata pelajaran yang tersedia untuk jenjang ini.
-                </FieldDescription>
-              ) : (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {subjects.map((subject) => {
-                    const id = `registration-subject-${subject.id}`
-                    return (
-                      <div key={subject.id} className="flex items-center gap-2">
-                        <Checkbox
-                          id={id}
-                          checked={values.subjects.includes(subject.id)}
-                          disabled={pending}
-                          onCheckedChange={(checked) =>
-                            toggleSubject(subject.id, checked === true)
-                          }
-                        />
-                        <FieldLabel htmlFor={id} className="font-normal">
-                          {subject.name}
-                        </FieldLabel>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
+              ) : null}
               {subjectsQueryResult.isError ? (
                 <FieldError>
                   {getErrorMessage(subjectsQueryResult.error)}
                 </FieldError>
               ) : null}
-              {errors.subjects ? (
-                <FieldError>{errors.subjects}</FieldError>
-              ) : null}
-            </Field>
-
-            <Field data-invalid={Boolean(errors.sessionsPerWeek)}>
-              <FieldLabel htmlFor="registration-sessions">
-                Frekuensi les per minggu
-              </FieldLabel>
-              <Select
-                items={Object.fromEntries(
-                  sessionOptions.map((value) => [value, `${value} sesi`])
-                )}
-                value={values.sessionsPerWeek}
-                disabled={pending}
-                onValueChange={(value) => {
-                  if (value) {
-                    updateSessions(String(value))
-                  }
-                }}
-              >
-                <SelectTrigger
-                  id="registration-sessions"
-                  className="w-full sm:w-48"
-                  aria-invalid={Boolean(errors.sessionsPerWeek)}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {sessionOptions.map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {value} sesi
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <FieldDescription>
-                Total sesi per siswa per minggu. Jumlah slot jadwal minimal sama
-                dengan frekuensi sesi.
-              </FieldDescription>
-              {errors.sessionsPerWeek ? (
-                <FieldError>{errors.sessionsPerWeek}</FieldError>
-              ) : null}
-            </Field>
-
-            <Field data-invalid={Boolean(errors.scheduleSlots)}>
-              <FieldLabel>Preferensi jadwal</FieldLabel>
-              <div className="mt-4">
-                <div className="hidden gap-3 pb-2 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[1.2fr_1fr_1fr_36px]">
-                  <span>Hari</span>
-                  <span>Mulai</span>
-                  <span>Selesai</span>
-                  <span />
-                </div>
-                <div>
-                  {values.scheduleSlots.map((slot, index) => (
-                    <div
-                      key={index}
-                      className="grid gap-3 py-3 sm:grid-cols-[1.2fr_1fr_1fr_36px] sm:items-start"
-                    >
+              <div className="mt-2 flex flex-col gap-4">
+                {values.scheduleSlots.map((slot, index) => (
+                  <div
+                    key={index}
+                    className="rounded-md border p-4"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_36px] sm:items-start">
                       <Field
                         className="gap-1.5"
                         data-invalid={Boolean(
@@ -847,7 +756,7 @@ export function RegistrationForm({
                       >
                         <FieldLabel
                           htmlFor={`schedule-slot-day-${index}`}
-                          className="text-xs text-muted-foreground sm:sr-only"
+                          className="text-xs text-muted-foreground"
                         >
                           Hari
                         </FieldLabel>
@@ -896,9 +805,9 @@ export function RegistrationForm({
                       >
                         <FieldLabel
                           htmlFor={`schedule-slot-start-${index}`}
-                          className="text-xs text-muted-foreground sm:sr-only"
+                          className="text-xs text-muted-foreground"
                         >
-                          Mulai
+                          Jam mulai
                         </FieldLabel>
                         <Input
                           id={`schedule-slot-start-${index}`}
@@ -918,42 +827,11 @@ export function RegistrationForm({
                           </FieldError>
                         ) : null}
                       </Field>
-                      <Field
-                        className="gap-1.5"
-                        data-invalid={Boolean(
-                          errors[`scheduleSlots.${index}.endTime`]
-                        )}
-                      >
-                        <FieldLabel
-                          htmlFor={`schedule-slot-end-${index}`}
-                          className="text-xs text-muted-foreground sm:sr-only"
-                        >
-                          Selesai
-                        </FieldLabel>
-                        <Input
-                          id={`schedule-slot-end-${index}`}
-                          type="time"
-                          value={slot.endTime}
-                          disabled={pending}
-                          aria-invalid={Boolean(
-                            errors[`scheduleSlots.${index}.endTime`]
-                          )}
-                          onChange={(event) =>
-                            updateSlot(index, { endTime: event.target.value })
-                          }
-                        />
-                        {errors[`scheduleSlots.${index}.endTime`] ? (
-                          <FieldError>
-                            {errors[`scheduleSlots.${index}.endTime`]}
-                          </FieldError>
-                        ) : null}
-                      </Field>
-                      <div className="flex justify-end sm:pt-0">
+                      <div className="flex justify-end sm:pt-6">
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          className="mt-5 sm:mt-0"
                           disabled={pending || values.scheduleSlots.length <= 1}
                           aria-label={`Hapus slot jadwal ${index + 1}`}
                           onClick={() => removeSlot(index)}
@@ -962,25 +840,65 @@ export function RegistrationForm({
                         </Button>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <div className="mt-4">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Mata pelajaran
+                      </p>
+                      {subjects.length === 0 ? (
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Tidak ada mata pelajaran yang tersedia untuk jenjang
+                          ini.
+                        </p>
+                      ) : (
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {subjects.map((subject) => {
+                            const id = `slot-${index}-subject-${subject.id}`
+                            return (
+                              <div key={subject.id} className="flex items-center gap-2">
+                                <Checkbox
+                                  id={id}
+                                  checked={slot.subjectIds.includes(subject.id)}
+                                  disabled={pending}
+                                  onCheckedChange={(checked) =>
+                                    toggleSlotSubject(
+                                      index,
+                                      subject.id,
+                                      checked === true
+                                    )
+                                  }
+                                />
+                                <FieldLabel htmlFor={id} className="font-normal">
+                                  {subject.name}
+                                </FieldLabel>
+                              </div>
+                            )
+                          })}
+                        </div>
+                      )}
+                      {errors[`scheduleSlots.${index}.subjectIds`] ? (
+                        <FieldError>
+                          {errors[`scheduleSlots.${index}.subjectIds`]}
+                        </FieldError>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={pending}
+                  disabled={pending || values.scheduleSlots.length >= 7}
                   onClick={addSlot}
                 >
                   <PlusIcon data-icon="inline-start" />
                   Tambah slot jadwal
                 </Button>
-                {scheduleWarning ? (
-                  <span className="text-sm text-muted-foreground">
-                    {scheduleWarning}
-                  </span>
-                ) : null}
+                <span className="text-sm text-muted-foreground">
+                  {values.scheduleSlots.length} slot ={" "}
+                  {values.scheduleSlots.length} sesi per minggu
+                </span>
               </div>
               {errors.scheduleSlots ? (
                 <FieldError>{errors.scheduleSlots}</FieldError>

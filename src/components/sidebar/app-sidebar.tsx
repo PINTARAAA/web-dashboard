@@ -3,12 +3,15 @@
 import * as React from "react"
 import {
   BookOpenIcon,
+  CalendarClockIcon,
+  CalendarIcon,
   ClipboardListIcon,
   GalleryVerticalEndIcon,
   GraduationCapIcon,
   IdCardIcon,
   LayoutDashboardIcon,
   SchoolIcon,
+  SendIcon,
   UsersIcon,
 } from "lucide-react"
 
@@ -80,6 +83,25 @@ export function AppSidebar({
             },
           ]
         : []),
+      ...(user.role === "ADMIN" || user.role === "TUTOR"
+        ? [
+            {
+              title: "Tawaran Les",
+              url: "/dashboard/offers",
+              icon: <SendIcon />,
+            },
+          ]
+        : []),
+      {
+        title: "Jadwal Les",
+        url: "/dashboard/jadwal",
+        icon: <CalendarClockIcon />,
+      },
+      {
+        title: "Sesi Les",
+        url: "/dashboard/sessions",
+        icon: <CalendarIcon />,
+      },
     ],
     navAdministrasi: [
       {

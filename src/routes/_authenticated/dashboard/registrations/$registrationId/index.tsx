@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { Link, createFileRoute, redirect } from "@tanstack/react-router"
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -285,56 +285,70 @@ function RegistrationDetailPage() {
                   <h1 className="text-2xl font-semibold tracking-tight">
                     {detail.student.name}
                   </h1>
-                  <RegistrationStatusBadge status={detail.status} />
+                  <RegistrationStatusBadge status={detail.workflowStatus} />
                 </div>
               </div>
-              {hasActions ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="outline" />}>
-                    Aksi
-                    <ChevronDownIcon />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="w-auto whitespace-nowrap"
+              <div className="flex items-center gap-2">
+                {user.role === "ADMIN" && detail.status === "VERIFIED" ? (
+                  <Button
+                    render={
+                      <Link
+                        to="/dashboard/registrations/$registrationId/onboarding"
+                        params={{ registrationId: detail.id }}
+                      />
+                    }
                   >
-                    {canEdit ? (
-                      <DropdownMenuItem
-                        onClick={() =>
-                          void navigate({
-                            to: "/dashboard/registrations/$registrationId/edit",
-                            params: { registrationId: detail.id },
-                          })
-                        }
-                      >
-                        <PencilIcon />
-                        Edit
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canResubmit ? (
-                      <DropdownMenuItem onClick={() => setAction("resubmit")}>
-                        <RotateCcwIcon />
-                        Ajukan ulang
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canReject ? (
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() => setAction("reject")}
-                      >
-                        <XIcon />
-                        Tolak
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canVerify ? (
-                      <DropdownMenuItem onClick={() => setAction("verify")}>
-                        <CheckIcon />
-                        Verifikasi
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : null}
+                    Onboarding & Jadwal
+                  </Button>
+                ) : null}
+                {hasActions ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger render={<Button variant="outline" />}>
+                      Aksi
+                      <ChevronDownIcon />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="w-auto whitespace-nowrap"
+                    >
+                      {canEdit ? (
+                        <DropdownMenuItem
+                          onClick={() =>
+                            void navigate({
+                              to: "/dashboard/registrations/$registrationId/edit",
+                              params: { registrationId: detail.id },
+                            })
+                          }
+                        >
+                          <PencilIcon />
+                          Edit
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canResubmit ? (
+                        <DropdownMenuItem onClick={() => setAction("resubmit")}>
+                          <RotateCcwIcon />
+                          Ajukan ulang
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canReject ? (
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => setAction("reject")}
+                        >
+                          <XIcon />
+                          Tolak
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canVerify ? (
+                        <DropdownMenuItem onClick={() => setAction("verify")}>
+                          <CheckIcon />
+                          Verifikasi
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
+              </div>
             </div>
 
             {detail.status === "REJECTED" ? (
@@ -494,35 +508,37 @@ function RegistrationDetailPage() {
                 </DetailCard>
 
                 <DetailCard
-                  title="Mata Pelajaran"
-                  description="Mata pelajaran yang membutuhkan les."
-                >
-                  <ul className="flex flex-col gap-2 text-sm font-medium">
-                    {detail.subjects.map((subject) => (
-                      <li key={subject.id}>{subject.name}</li>
-                    ))}
-                  </ul>
-                </DetailCard>
-
-                <DetailCard
-                  title="Jadwal Les"
-                  description="Frekuensi dan preferensi jadwal belajar siswa."
+                  title="Jadwal Les Rutin Mingguan"
+                  description="Slot jadwal beserta mata pelajaran yang ditempuh pada tiap slot."
                 >
                   <dl className="flex flex-col gap-5">
                     <DetailField label="Frekuensi">
                       {detail.sessionsPerWeek} sesi per minggu
                     </DetailField>
-                    <div className="grid max-w-sm grid-cols-[1fr_1fr] gap-x-6 gap-y-2 text-sm">
-                      <span className="text-muted-foreground">Hari</span>
-                      <span className="text-muted-foreground">Waktu</span>
+                    <div className="flex flex-col gap-3 text-sm">
                       {detail.scheduleSlots.map((slot) => (
-                        <div key={slot.id} className="contents">
-                          <span className="font-medium">
-                            {dayOfWeekLabels[slot.dayOfWeek] ?? "Hari"}
-                          </span>
-                          <span className="font-medium tabular-nums">
-                            {slot.startTime} – {slot.endTime}
-                          </span>
+                        <div key={slot.id} className="rounded-md border p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
+                            <span>{dayOfWeekLabels[slot.dayOfWeek] ?? "Hari"}</span>
+                            <span className="tabular-nums">
+                              {slot.startTime} – {slot.endTime}
+                            </span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {slot.subjects.map((subject) => (
+                              <span
+                                key={subject.id}
+                                className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+                              >
+                                {subject.name}
+                              </span>
+                            ))}
+                          </div>
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {slot.tutor
+                              ? `Tutor: ${slot.tutor.name}`
+                              : "Belum ada tutor yang diplot"}
+                          </p>
                         </div>
                       ))}
                     </div>

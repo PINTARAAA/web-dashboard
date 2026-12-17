@@ -19,15 +19,23 @@ import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
 import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard/index"
 import { Route as AuthenticatedDashboardTutorProfileRouteImport } from "./routes/_authenticated/dashboard/tutor-profile"
 import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard/users"
+import { Route as AuthenticatedDashboardJadwalIndexRouteImport } from "./routes/_authenticated/dashboard/jadwal/index"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/route"
 import { Route as AuthenticatedDashboardMasterDataSubjectsRouteImport } from "./routes/_authenticated/dashboard/master-data/subjects"
+import { Route as AuthenticatedDashboardOffersIndexRouteImport } from "./routes/_authenticated/dashboard/offers/index"
+import { Route as AuthenticatedDashboardOffersOfferIdRouteImport } from "./routes/_authenticated/dashboard/offers/$offerId"
 import { Route as AuthenticatedDashboardRegistrationsIndexRouteImport } from "./routes/_authenticated/dashboard/registrations/index"
 import { Route as AuthenticatedDashboardRegistrationsNewRouteImport } from "./routes/_authenticated/dashboard/registrations/new"
+import { Route as AuthenticatedDashboardSessionsIndexRouteImport } from "./routes/_authenticated/dashboard/sessions/index"
+import { Route as AuthenticatedDashboardSessionsSessionIdRouteImport } from "./routes/_authenticated/dashboard/sessions/$sessionId"
+import { Route as AuthenticatedDashboardSessionsNewRouteImport } from "./routes/_authenticated/dashboard/sessions/new"
 import { Route as AuthenticatedDashboardTutorsIndexRouteImport } from "./routes/_authenticated/dashboard/tutors/index"
 import { Route as AuthenticatedDashboardTutorsTutorIdRouteImport } from "./routes/_authenticated/dashboard/tutors/$tutorId"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsIndexRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/index"
 import { Route as AuthenticatedDashboardRegistrationsRegistrationIdIndexRouteImport } from "./routes/_authenticated/dashboard/registrations/$registrationId/index"
 import { Route as AuthenticatedDashboardRegistrationsRegistrationIdEditRouteImport } from "./routes/_authenticated/dashboard/registrations/$registrationId/edit"
+import { Route as AuthenticatedDashboardRegistrationsRegistrationIdMatchingRouteImport } from "./routes/_authenticated/dashboard/registrations/$registrationId/matching"
+import { Route as AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRouteImport } from "./routes/_authenticated/dashboard/registrations/$registrationId/onboarding"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/$levelId/classes"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsLevelIdTariffsRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/$levelId/tariffs"
 
@@ -83,6 +91,12 @@ const AuthenticatedDashboardUsersRoute =
     path: "/dashboard/users",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardJadwalIndexRoute =
+  AuthenticatedDashboardJadwalIndexRouteImport.update({
+    id: "/dashboard/jadwal/",
+    path: "/dashboard/jadwal/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardMasterDataEducationLevelsRouteRoute =
   AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport.update({
     id: "/dashboard/master-data/education-levels",
@@ -95,6 +109,18 @@ const AuthenticatedDashboardMasterDataSubjectsRoute =
     path: "/dashboard/master-data/subjects",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardOffersIndexRoute =
+  AuthenticatedDashboardOffersIndexRouteImport.update({
+    id: "/dashboard/offers/",
+    path: "/dashboard/offers/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardOffersOfferIdRoute =
+  AuthenticatedDashboardOffersOfferIdRouteImport.update({
+    id: "/dashboard/offers/$offerId",
+    path: "/dashboard/offers/$offerId",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRegistrationsIndexRoute =
   AuthenticatedDashboardRegistrationsIndexRouteImport.update({
     id: "/dashboard/registrations/",
@@ -105,6 +131,24 @@ const AuthenticatedDashboardRegistrationsNewRoute =
   AuthenticatedDashboardRegistrationsNewRouteImport.update({
     id: "/dashboard/registrations/new",
     path: "/dashboard/registrations/new",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSessionsIndexRoute =
+  AuthenticatedDashboardSessionsIndexRouteImport.update({
+    id: "/dashboard/sessions/",
+    path: "/dashboard/sessions/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSessionsSessionIdRoute =
+  AuthenticatedDashboardSessionsSessionIdRouteImport.update({
+    id: "/dashboard/sessions/$sessionId",
+    path: "/dashboard/sessions/$sessionId",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardSessionsNewRoute =
+  AuthenticatedDashboardSessionsNewRouteImport.update({
+    id: "/dashboard/sessions/new",
+    path: "/dashboard/sessions/new",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardTutorsIndexRoute =
@@ -138,6 +182,20 @@ const AuthenticatedDashboardRegistrationsRegistrationIdEditRoute =
     path: "/dashboard/registrations/$registrationId/edit",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute =
+  AuthenticatedDashboardRegistrationsRegistrationIdMatchingRouteImport.update({
+    id: "/dashboard/registrations/$registrationId/matching",
+    path: "/dashboard/registrations/$registrationId/matching",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute =
+  AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRouteImport.update(
+    {
+      id: "/dashboard/registrations/$registrationId/onboarding",
+      path: "/dashboard/registrations/$registrationId/onboarding",
+      getParentRoute: () => AuthenticatedRouteRoute,
+    } as any,
+  )
 const AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute =
   AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRouteImport.update(
     {
@@ -169,11 +227,19 @@ export interface FileRoutesByFullPath {
   "/dashboard/": typeof AuthenticatedDashboardIndexRoute
   "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
+  "/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/dashboard/jadwal/": typeof AuthenticatedDashboardJadwalIndexRoute
+  "/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/dashboard/sessions/": typeof AuthenticatedDashboardSessionsIndexRoute
   "/dashboard/tutors/": typeof AuthenticatedDashboardTutorsIndexRoute
   "/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
+  "/dashboard/registrations/$registrationId/matching": typeof AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute
+  "/dashboard/registrations/$registrationId/onboarding": typeof AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute
   "/dashboard/master-data/education-levels/": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
   "/dashboard/registrations/$registrationId/": typeof AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute
   "/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
@@ -190,11 +256,19 @@ export interface FileRoutesByTo {
   "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/dashboard": typeof AuthenticatedDashboardIndexRoute
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
+  "/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/dashboard/jadwal": typeof AuthenticatedDashboardJadwalIndexRoute
+  "/dashboard/offers": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/registrations": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/dashboard/sessions": typeof AuthenticatedDashboardSessionsIndexRoute
   "/dashboard/tutors": typeof AuthenticatedDashboardTutorsIndexRoute
   "/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
+  "/dashboard/registrations/$registrationId/matching": typeof AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute
+  "/dashboard/registrations/$registrationId/onboarding": typeof AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute
   "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
   "/dashboard/registrations/$registrationId": typeof AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute
   "/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
@@ -214,11 +288,19 @@ export interface FileRoutesById {
   "/_authenticated/dashboard/": typeof AuthenticatedDashboardIndexRoute
   "/_authenticated/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   "/_authenticated/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  "/_authenticated/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/_authenticated/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/_authenticated/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
+  "/_authenticated/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/_authenticated/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/_authenticated/dashboard/jadwal/": typeof AuthenticatedDashboardJadwalIndexRoute
+  "/_authenticated/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/_authenticated/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/_authenticated/dashboard/sessions/": typeof AuthenticatedDashboardSessionsIndexRoute
   "/_authenticated/dashboard/tutors/": typeof AuthenticatedDashboardTutorsIndexRoute
   "/_authenticated/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
+  "/_authenticated/dashboard/registrations/$registrationId/matching": typeof AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute
+  "/_authenticated/dashboard/registrations/$registrationId/onboarding": typeof AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute
   "/_authenticated/dashboard/master-data/education-levels/": typeof AuthenticatedDashboardMasterDataEducationLevelsIndexRoute
   "/_authenticated/dashboard/registrations/$registrationId/": typeof AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute
   "/_authenticated/dashboard/master-data/education-levels/$levelId/classes": typeof AuthenticatedDashboardMasterDataEducationLevelsLevelIdClassesRoute
@@ -238,11 +320,19 @@ export interface FileRouteTypes {
     | "/dashboard/"
     | "/dashboard/master-data/education-levels"
     | "/dashboard/master-data/subjects"
+    | "/dashboard/offers/$offerId"
     | "/dashboard/registrations/new"
+    | "/dashboard/sessions/$sessionId"
+    | "/dashboard/sessions/new"
     | "/dashboard/tutors/$tutorId"
+    | "/dashboard/jadwal/"
+    | "/dashboard/offers/"
     | "/dashboard/registrations/"
+    | "/dashboard/sessions/"
     | "/dashboard/tutors/"
     | "/dashboard/registrations/$registrationId/edit"
+    | "/dashboard/registrations/$registrationId/matching"
+    | "/dashboard/registrations/$registrationId/onboarding"
     | "/dashboard/master-data/education-levels/"
     | "/dashboard/registrations/$registrationId/"
     | "/dashboard/master-data/education-levels/$levelId/classes"
@@ -259,11 +349,19 @@ export interface FileRouteTypes {
     | "/dashboard/users"
     | "/dashboard"
     | "/dashboard/master-data/subjects"
+    | "/dashboard/offers/$offerId"
     | "/dashboard/registrations/new"
+    | "/dashboard/sessions/$sessionId"
+    | "/dashboard/sessions/new"
     | "/dashboard/tutors/$tutorId"
+    | "/dashboard/jadwal"
+    | "/dashboard/offers"
     | "/dashboard/registrations"
+    | "/dashboard/sessions"
     | "/dashboard/tutors"
     | "/dashboard/registrations/$registrationId/edit"
+    | "/dashboard/registrations/$registrationId/matching"
+    | "/dashboard/registrations/$registrationId/onboarding"
     | "/dashboard/master-data/education-levels"
     | "/dashboard/registrations/$registrationId"
     | "/dashboard/master-data/education-levels/$levelId/classes"
@@ -282,11 +380,19 @@ export interface FileRouteTypes {
     | "/_authenticated/dashboard/"
     | "/_authenticated/dashboard/master-data/education-levels"
     | "/_authenticated/dashboard/master-data/subjects"
+    | "/_authenticated/dashboard/offers/$offerId"
     | "/_authenticated/dashboard/registrations/new"
+    | "/_authenticated/dashboard/sessions/$sessionId"
+    | "/_authenticated/dashboard/sessions/new"
     | "/_authenticated/dashboard/tutors/$tutorId"
+    | "/_authenticated/dashboard/jadwal/"
+    | "/_authenticated/dashboard/offers/"
     | "/_authenticated/dashboard/registrations/"
+    | "/_authenticated/dashboard/sessions/"
     | "/_authenticated/dashboard/tutors/"
     | "/_authenticated/dashboard/registrations/$registrationId/edit"
+    | "/_authenticated/dashboard/registrations/$registrationId/matching"
+    | "/_authenticated/dashboard/registrations/$registrationId/onboarding"
     | "/_authenticated/dashboard/master-data/education-levels/"
     | "/_authenticated/dashboard/registrations/$registrationId/"
     | "/_authenticated/dashboard/master-data/education-levels/$levelId/classes"
@@ -372,6 +478,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    "/_authenticated/dashboard/jadwal/": {
+      id: "/_authenticated/dashboard/jadwal/"
+      path: "/dashboard/jadwal"
+      fullPath: "/dashboard/jadwal/"
+      preLoaderRoute: typeof AuthenticatedDashboardJadwalIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     "/_authenticated/dashboard/master-data/education-levels": {
       id: "/_authenticated/dashboard/master-data/education-levels"
       path: "/dashboard/master-data/education-levels"
@@ -386,6 +499,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardMasterDataSubjectsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    "/_authenticated/dashboard/offers/": {
+      id: "/_authenticated/dashboard/offers/"
+      path: "/dashboard/offers"
+      fullPath: "/dashboard/offers/"
+      preLoaderRoute: typeof AuthenticatedDashboardOffersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/offers/$offerId": {
+      id: "/_authenticated/dashboard/offers/$offerId"
+      path: "/dashboard/offers/$offerId"
+      fullPath: "/dashboard/offers/$offerId"
+      preLoaderRoute: typeof AuthenticatedDashboardOffersOfferIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     "/_authenticated/dashboard/registrations/": {
       id: "/_authenticated/dashboard/registrations/"
       path: "/dashboard/registrations"
@@ -398,6 +525,27 @@ declare module "@tanstack/react-router" {
       path: "/dashboard/registrations/new"
       fullPath: "/dashboard/registrations/new"
       preLoaderRoute: typeof AuthenticatedDashboardRegistrationsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/sessions/": {
+      id: "/_authenticated/dashboard/sessions/"
+      path: "/dashboard/sessions"
+      fullPath: "/dashboard/sessions/"
+      preLoaderRoute: typeof AuthenticatedDashboardSessionsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/sessions/$sessionId": {
+      id: "/_authenticated/dashboard/sessions/$sessionId"
+      path: "/dashboard/sessions/$sessionId"
+      fullPath: "/dashboard/sessions/$sessionId"
+      preLoaderRoute: typeof AuthenticatedDashboardSessionsSessionIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/sessions/new": {
+      id: "/_authenticated/dashboard/sessions/new"
+      path: "/dashboard/sessions/new"
+      fullPath: "/dashboard/sessions/new"
+      preLoaderRoute: typeof AuthenticatedDashboardSessionsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/tutors/": {
@@ -433,6 +581,20 @@ declare module "@tanstack/react-router" {
       path: "/dashboard/registrations/$registrationId/edit"
       fullPath: "/dashboard/registrations/$registrationId/edit"
       preLoaderRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/registrations/$registrationId/matching": {
+      id: "/_authenticated/dashboard/registrations/$registrationId/matching"
+      path: "/dashboard/registrations/$registrationId/matching"
+      fullPath: "/dashboard/registrations/$registrationId/matching"
+      preLoaderRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdMatchingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/registrations/$registrationId/onboarding": {
+      id: "/_authenticated/dashboard/registrations/$registrationId/onboarding"
+      path: "/dashboard/registrations/$registrationId/onboarding"
+      fullPath: "/dashboard/registrations/$registrationId/onboarding"
+      preLoaderRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/master-data/education-levels/$levelId/classes": {
@@ -479,11 +641,19 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardMasterDataEducationLevelsRouteRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   AuthenticatedDashboardMasterDataSubjectsRoute: typeof AuthenticatedDashboardMasterDataSubjectsRoute
+  AuthenticatedDashboardOffersOfferIdRoute: typeof AuthenticatedDashboardOffersOfferIdRoute
   AuthenticatedDashboardRegistrationsNewRoute: typeof AuthenticatedDashboardRegistrationsNewRoute
+  AuthenticatedDashboardSessionsSessionIdRoute: typeof AuthenticatedDashboardSessionsSessionIdRoute
+  AuthenticatedDashboardSessionsNewRoute: typeof AuthenticatedDashboardSessionsNewRoute
   AuthenticatedDashboardTutorsTutorIdRoute: typeof AuthenticatedDashboardTutorsTutorIdRoute
+  AuthenticatedDashboardJadwalIndexRoute: typeof AuthenticatedDashboardJadwalIndexRoute
+  AuthenticatedDashboardOffersIndexRoute: typeof AuthenticatedDashboardOffersIndexRoute
   AuthenticatedDashboardRegistrationsIndexRoute: typeof AuthenticatedDashboardRegistrationsIndexRoute
+  AuthenticatedDashboardSessionsIndexRoute: typeof AuthenticatedDashboardSessionsIndexRoute
   AuthenticatedDashboardTutorsIndexRoute: typeof AuthenticatedDashboardTutorsIndexRoute
   AuthenticatedDashboardRegistrationsRegistrationIdEditRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
+  AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute
+  AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute
   AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute
 }
 
@@ -496,16 +666,32 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren,
   AuthenticatedDashboardMasterDataSubjectsRoute:
     AuthenticatedDashboardMasterDataSubjectsRoute,
+  AuthenticatedDashboardOffersOfferIdRoute:
+    AuthenticatedDashboardOffersOfferIdRoute,
   AuthenticatedDashboardRegistrationsNewRoute:
     AuthenticatedDashboardRegistrationsNewRoute,
+  AuthenticatedDashboardSessionsSessionIdRoute:
+    AuthenticatedDashboardSessionsSessionIdRoute,
+  AuthenticatedDashboardSessionsNewRoute:
+    AuthenticatedDashboardSessionsNewRoute,
   AuthenticatedDashboardTutorsTutorIdRoute:
     AuthenticatedDashboardTutorsTutorIdRoute,
+  AuthenticatedDashboardJadwalIndexRoute:
+    AuthenticatedDashboardJadwalIndexRoute,
+  AuthenticatedDashboardOffersIndexRoute:
+    AuthenticatedDashboardOffersIndexRoute,
   AuthenticatedDashboardRegistrationsIndexRoute:
     AuthenticatedDashboardRegistrationsIndexRoute,
+  AuthenticatedDashboardSessionsIndexRoute:
+    AuthenticatedDashboardSessionsIndexRoute,
   AuthenticatedDashboardTutorsIndexRoute:
     AuthenticatedDashboardTutorsIndexRoute,
   AuthenticatedDashboardRegistrationsRegistrationIdEditRoute:
     AuthenticatedDashboardRegistrationsRegistrationIdEditRoute,
+  AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute:
+    AuthenticatedDashboardRegistrationsRegistrationIdMatchingRoute,
+  AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute:
+    AuthenticatedDashboardRegistrationsRegistrationIdOnboardingRoute,
   AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute:
     AuthenticatedDashboardRegistrationsRegistrationIdIndexRoute,
 }

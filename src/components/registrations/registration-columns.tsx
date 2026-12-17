@@ -84,11 +84,11 @@ export function createRegistrationColumns({
       ),
     },
     {
-      accessorKey: "status",
+      accessorKey: "workflowStatus",
       header: "Status",
-      meta: { title: "Status", sortable: true, sortKey: "status" },
+      meta: { title: "Status" },
       cell: ({ row }) => (
-        <RegistrationStatusBadge status={row.original.status} />
+        <RegistrationStatusBadge status={row.original.workflowStatus} />
       ),
     },
   ]

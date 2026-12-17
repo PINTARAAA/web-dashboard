@@ -48,8 +48,13 @@ export const registrationsSearchSchema = z.object({
     .optional()
     .catch(undefined),
   sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
-  status: z
-    .enum(["PENDING", "VERIFIED", "REJECTED"])
+  workflowStatus: z
+    .enum([
+      "PENDING_VERIFICATION",
+      "TUTOR_OFFERING",
+      "COMPLETED",
+      "REJECTED",
+    ])
     .optional()
     .catch(undefined),
   gradeId: z.string().optional().catch(undefined),
@@ -88,6 +93,38 @@ export const subjectsSearchSchema = z.object({
   isActive: z.enum(["true", "false"]).optional().catch(undefined),
 })
 
+
+export const matchingSearchSchema = z.object({
+  maxDistanceKm: z.number().min(0).optional().catch(undefined),
+})
+
+export const offersSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  status: z
+    .enum(["PENDING", "ACCEPTED", "REJECTED"])
+    .optional()
+    .catch(undefined),
+  registrationId: z.string().optional().catch(undefined),
+})
+
+export const sessionsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  status: z
+    .enum(["SCHEDULED", "COMPLETED", "ABSENT", "CANCELLED"])
+    .optional()
+    .catch(undefined),
+  dateFrom: z.string().optional().catch(undefined),
+  dateTo: z.string().optional().catch(undefined),
+  studentId: z.string().optional().catch(undefined),
+})
+
+
+export const newSessionSearchSchema = z.object({
+  assignmentId: z.string().optional().catch(undefined),
+})
+
 export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
 export type SignupSearch = z.output<typeof signupSearchSchema>
@@ -95,3 +132,7 @@ export type UsersSearch = z.output<typeof usersSearchSchema>
 export type RegistrationsSearch = z.output<typeof registrationsSearchSchema>
 export type TutorsSearch = z.output<typeof tutorsSearchSchema>
 export type SubjectsSearch = z.output<typeof subjectsSearchSchema>
+export type MatchingSearch = z.output<typeof matchingSearchSchema>
+export type OffersSearch = z.output<typeof offersSearchSchema>
+export type SessionsSearch = z.output<typeof sessionsSearchSchema>
+export type NewSessionSearch = z.output<typeof newSessionSearchSchema>

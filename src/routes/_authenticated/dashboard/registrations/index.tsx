@@ -26,11 +26,11 @@ import { getErrorMessage } from "@/lib/http"
 import { educationLevelsQuery } from "@/lib/master-data"
 import { sessionQuery } from "@/lib/queries"
 import {
-  registrationStatusLabels,
+  registrationWorkflowStatusLabels,
   registrationsQuery,
   type RegistrationListParams,
   type RegistrationSortKey,
-  type RegistrationStatus,
+  type RegistrationWorkflowStatus,
 } from "@/lib/registrations"
 import {
   registrationsSearchSchema,
@@ -53,16 +53,21 @@ export const Route = createFileRoute("/_authenticated/dashboard/registrations/")
 })
 
 const statusOptions = (
-  Object.keys(registrationStatusLabels) as RegistrationStatus[]
+  Object.keys(registrationWorkflowStatusLabels) as RegistrationWorkflowStatus[]
 ).map((status) => ({
-  label: registrationStatusLabels[status],
+  label: registrationWorkflowStatusLabels[status],
   value: status,
 }))
 
-function isRegistrationStatus(
+function isRegistrationWorkflowStatus(
   value: string | undefined
-): value is RegistrationStatus {
-  return value === "PENDING" || value === "VERIFIED" || value === "REJECTED"
+): value is RegistrationWorkflowStatus {
+  return (
+    value === "PENDING_VERIFICATION" ||
+    value === "TUTOR_OFFERING" ||
+    value === "COMPLETED" ||
+    value === "REJECTED"
+  )
 }
 
 function RegistrationsPage() {
@@ -91,7 +96,7 @@ function RegistrationsPage() {
       search,
       sortBy,
       sortOrder,
-      status: routeSearch.status,
+      workflowStatus: routeSearch.workflowStatus,
       gradeId: routeSearch.gradeId,
     }),
     [
@@ -100,7 +105,7 @@ function RegistrationsPage() {
       search,
       sortBy,
       sortOrder,
-      routeSearch.status,
+      routeSearch.workflowStatus,
       routeSearch.gradeId,
     ]
   )
@@ -195,16 +200,16 @@ function RegistrationsPage() {
 
   const filterValues = useMemo<DataTableFilterValues>(
     () => ({
-      status: routeSearch.status ?? "",
+      status: routeSearch.workflowStatus ?? "",
       gradeId: routeSearch.gradeId ?? "",
     }),
-    [routeSearch.status, routeSearch.gradeId]
+    [routeSearch.workflowStatus, routeSearch.gradeId]
   )
 
   const handleFilterValuesChange = useCallback(
     (values: DataTableFilterValues) => {
       updateSearch({
-        status: isRegistrationStatus(values.status)
+        workflowStatus: isRegistrationWorkflowStatus(values.status)
           ? values.status
           : undefined,
         gradeId: values.gradeId || undefined,
@@ -265,7 +270,7 @@ function RegistrationsPage() {
   }
 
   const hasActiveFilters = Boolean(
-    search || routeSearch.status || routeSearch.gradeId
+    search || routeSearch.workflowStatus || routeSearch.gradeId
   )
 
   return (

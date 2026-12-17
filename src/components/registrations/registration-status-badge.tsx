@@ -1,26 +1,27 @@
 import { Badge } from "@/components/ui/badge"
 import {
-  registrationStatusLabels,
-  type RegistrationStatus,
+  registrationWorkflowStatusLabels,
+  type RegistrationWorkflowStatus,
 } from "@/lib/registrations"
 
 const statusVariants: Record<
-  RegistrationStatus,
-  "secondary" | "default" | "destructive"
+  RegistrationWorkflowStatus,
+  "secondary" | "default" | "destructive" | "outline"
 > = {
-  PENDING: "secondary",
-  VERIFIED: "default",
+  PENDING_VERIFICATION: "secondary",
+  TUTOR_OFFERING: "default",
+  COMPLETED: "outline",
   REJECTED: "destructive",
 }
 
 export function RegistrationStatusBadge({
   status,
 }: {
-  status: RegistrationStatus
+  status: RegistrationWorkflowStatus
 }) {
   return (
     <Badge variant={statusVariants[status]}>
-      {registrationStatusLabels[status]}
+      {registrationWorkflowStatusLabels[status]}
     </Badge>
   )
 }

@@ -3,6 +3,11 @@ import { queryOptions } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/http"
 
 export type RegistrationStatus = "PENDING" | "VERIFIED" | "REJECTED"
+export type RegistrationWorkflowStatus =
+  | "PENDING_VERIFICATION"
+  | "TUTOR_OFFERING"
+  | "COMPLETED"
+  | "REJECTED"
 export type StudentGender = "MALE" | "FEMALE"
 
 export type RegistrationSortKey =
@@ -14,6 +19,7 @@ export type RegistrationSortKey =
 export type RegistrationSummary = {
   id: string
   status: RegistrationStatus
+  workflowStatus: RegistrationWorkflowStatus
   sessionsPerWeek: number
   studentId: string
   studentName: string
@@ -41,11 +47,14 @@ export type RegistrationScheduleSlot = {
   dayOfWeek: number
   startTime: string
   endTime: string
+  subjects: RegistrationSubject[]
+  tutor: { id: string; name: string } | null
 }
 
 export type RegistrationDetail = {
   id: string
   status: RegistrationStatus
+  workflowStatus: RegistrationWorkflowStatus
   sessionsPerWeek: number
   rejectionReason: string | null
   reviewedBy: string | null
@@ -79,7 +88,6 @@ export type RegistrationDetail = {
     longitude: number
     identityNotes: string | null
   }
-  subjects: RegistrationSubject[]
   scheduleSlots: RegistrationScheduleSlot[]
 }
 
@@ -98,13 +106,14 @@ export type RegistrationListParams = {
   sortBy?: RegistrationSortKey
   sortOrder?: "asc" | "desc"
   status?: RegistrationStatus
+  workflowStatus?: RegistrationWorkflowStatus
   gradeId?: string
 }
 
 export type ScheduleSlotInput = {
   dayOfWeek: number
   startTime: string
-  endTime: string
+  subjectIds: string[]
 }
 
 export type CreateStudentInput = {
@@ -122,8 +131,6 @@ export type CreateStudentInput = {
 export type CreateRegistrationInput = {
   parentId?: string
   student: CreateStudentInput
-  sessionsPerWeek: number
-  subjects: string[]
   scheduleSlots: ScheduleSlotInput[]
 }
 
@@ -131,14 +138,22 @@ export type UpdateStudentInput = Partial<CreateStudentInput>
 
 export type UpdateRegistrationInput = {
   student?: UpdateStudentInput
-  sessionsPerWeek?: number
-  subjects?: string[]
   scheduleSlots?: ScheduleSlotInput[]
 }
 
 export const registrationStatusLabels: Record<RegistrationStatus, string> = {
   PENDING: "Menunggu Verifikasi",
   VERIFIED: "Terverifikasi",
+  REJECTED: "Ditolak",
+}
+
+export const registrationWorkflowStatusLabels: Record<
+  RegistrationWorkflowStatus,
+  string
+> = {
+  PENDING_VERIFICATION: "Menunggu Verifikasi",
+  TUTOR_OFFERING: "Penawaran Tutor",
+  COMPLETED: "Selesai",
   REJECTED: "Ditolak",
 }
 
@@ -179,6 +194,7 @@ export function listRegistrations(params: RegistrationListParams = {}) {
       sortBy: params.sortBy,
       sortOrder: params.sortOrder,
       status: params.status,
+      workflowStatus: params.workflowStatus,
       gradeId: params.gradeId,
     })}`
   )

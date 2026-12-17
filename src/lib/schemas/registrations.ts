@@ -35,81 +35,37 @@ const coordinateSchema = (label: string, min: number, max: number) =>
       return Number.isFinite(number) && number >= min && number <= max
     }, `${label} harus di antara ${min} dan ${max}.`)
 
-export const scheduleSlotFormSchema = z
-  .object({
-    dayOfWeek: z
-      .string()
-      .refine(
-        (value) => /^[1-7]$/.test(value),
-        "Pilih hari yang valid."
-      ),
-    startTime: z
-      .string()
-      .refine((value) => timePattern.test(value), "Format jam harus HH:mm."),
-    endTime: z
-      .string()
-      .refine((value) => timePattern.test(value), "Format jam harus HH:mm."),
-  })
-  .superRefine((slot, context) => {
-    if (
-      timePattern.test(slot.startTime) &&
-      timePattern.test(slot.endTime) &&
-      slot.endTime <= slot.startTime
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["endTime"],
-        message: "Waktu selesai harus lebih besar dari waktu mulai.",
-      })
-    }
-  })
+export const scheduleSlotFormSchema = z.object({
+  dayOfWeek: z
+    .string()
+    .refine((value) => /^[1-7]$/.test(value), "Pilih hari yang valid."),
+  startTime: z
+    .string()
+    .refine((value) => timePattern.test(value), "Format jam harus HH:mm."),
+  subjectIds: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
+})
 
-export const registrationFormSchema = z
-  .object({
-    parentId: z.string(),
-    student: z.object({
-      name: requiredText("Nama siswa", 2, 120),
-      gender: z.enum(["MALE", "FEMALE"], {
-        message: "Pilih jenis kelamin.",
-      }),
-      birthDate: dateOnlySchema,
-      schoolName: requiredText("Nama sekolah", 1, 160),
-      levelId: z.string().min(1, "Pilih jenjang pendidikan."),
-      gradeId: z.string().min(1, "Pilih kelas."),
-      address: requiredText("Alamat", 1),
-      latitude: coordinateSchema("Latitude", -90, 90),
-      longitude: coordinateSchema("Longitude", -180, 180),
-      identityNotes: z.string(),
+export const registrationFormSchema = z.object({
+  parentId: z.string(),
+  student: z.object({
+    name: requiredText("Nama siswa", 2, 120),
+    gender: z.enum(["MALE", "FEMALE"], {
+      message: "Pilih jenis kelamin.",
     }),
-    sessionsPerWeek: z
-      .string()
-      .refine(
-        (value) => {
-          const number = Number(value)
-          return Number.isInteger(number) && number >= 1 && number <= 7
-        },
-        "Frekuensi harus 1-7 sesi per minggu."
-      ),
-    subjects: z
-      .array(z.string())
-      .min(1, "Pilih minimal satu mata pelajaran."),
-    scheduleSlots: z
-      .array(scheduleSlotFormSchema)
-      .min(1, "Tambahkan minimal satu slot jadwal."),
-  })
-  .superRefine((values, context) => {
-    const sessions = Number(values.sessionsPerWeek)
-    if (
-      Number.isInteger(sessions) &&
-      values.scheduleSlots.length < sessions
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["scheduleSlots"],
-        message: `Jumlah slot jadwal minimal ${sessions} sesuai frekuensi sesi per minggu.`,
-      })
-    }
-  })
+    birthDate: dateOnlySchema,
+    schoolName: requiredText("Nama sekolah", 1, 160),
+    levelId: z.string().min(1, "Pilih jenjang pendidikan."),
+    gradeId: z.string().min(1, "Pilih kelas."),
+    address: requiredText("Alamat", 1),
+    latitude: coordinateSchema("Latitude", -90, 90),
+    longitude: coordinateSchema("Longitude", -180, 180),
+    identityNotes: z.string(),
+  }),
+  scheduleSlots: z
+    .array(scheduleSlotFormSchema)
+    .min(1, "Tambahkan minimal satu slot jadwal.")
+    .max(7, "Maksimal 7 slot jadwal."),
+})
 
 export type RegistrationFormValues = z.infer<typeof registrationFormSchema>
 export type ScheduleSlotFormValues = z.infer<typeof scheduleSlotFormSchema>

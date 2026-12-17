@@ -6,6 +6,7 @@ import {
   RouteNotFound,
   RoutePending,
 } from "@/components/route-fallbacks"
+import { Toaster } from "@/components/ui/sonner"
 import { sessionQuery } from "@/lib/queries"
 import type { RouterContext } from "@/router"
 
@@ -21,8 +22,12 @@ function RootLayout() {
   return (
     <>
       <Outlet />
+      <Toaster />
       {import.meta.env.DEV ? (
-        <TanStackRouterDevtools position="bottom-right" />
+        <TanStackRouterDevtools
+          position="bottom-right"
+          toggleButtonProps={{ style: { bottom: "120px" } }}
+        />
       ) : null}
     </>
   )

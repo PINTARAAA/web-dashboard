@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { GalleryVerticalEndIcon, LayoutDashboardIcon } from "lucide-react"
+import {
+  GalleryVerticalEndIcon,
+  LayoutDashboardIcon,
+  UsersIcon,
+} from "lucide-react"
 
 import { NavMain } from "@/components/sidebar/nav-main"
-import { NavProjects } from "@/components/sidebar/nav-projects"
 import { NavUser } from "@/components/sidebar/nav-user"
 import { TeamSwitcher } from "@/components/sidebar/team-switcher"
 import {
@@ -44,21 +47,16 @@ export function AppSidebar({
         title: "Dashboard",
         url: "/dashboard",
         icon: <LayoutDashboardIcon />,
-        isActive: true,
-        items: [
-          {
-            title: "Ikhtisar",
-            url: "/dashboard",
-          },
-        ],
       },
-    ],
-    projects: [
-      {
-        name: "Dashboard",
-        url: "/dashboard",
-        icon: <LayoutDashboardIcon />,
-      },
+      ...(user.role === "ADMIN"
+        ? [
+            {
+              title: "Pengguna",
+              url: "/dashboard/users",
+              icon: <UsersIcon />,
+            },
+          ]
+        : []),
     ],
   }
 
@@ -69,7 +67,6 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />

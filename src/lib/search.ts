@@ -12,6 +12,31 @@ export const signupSearchSchema = z.object({
   redirect: z.string().optional().catch(undefined),
 })
 
+export const usersSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum([
+      "name",
+      "email",
+      "phone",
+      "role",
+      "status",
+      "createdAt",
+      "updatedAt",
+    ])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  role: z.enum(["ADMIN", "TUTOR", "PARENT"]).optional().catch(undefined),
+  status: z.enum(["ACTIVE", "SUSPENDED"]).optional().catch(undefined),
+})
+
 export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
 export type SignupSearch = z.output<typeof signupSearchSchema>
+export type UsersSearch = z.output<typeof usersSearchSchema>

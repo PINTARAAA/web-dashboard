@@ -17,6 +17,8 @@ import { Route as AuthenticatedDashboardRouteImport } from "./routes/_authentica
 import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password"
 import { Route as AuthLoginRouteImport } from "./routes/auth/login"
 import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
+import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard.index"
+import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard.users"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -57,24 +59,39 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: "/signup",
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthenticatedDashboardIndexRoute =
+  AuthenticatedDashboardIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
+const AuthenticatedDashboardUsersRoute =
+  AuthenticatedDashboardUsersRouteImport.update({
+    id: "/users",
+    path: "/users",
+    getParentRoute: () => AuthenticatedDashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/$": typeof SplatRoute
   "/auth": typeof AuthRouteWithChildren
-  "/dashboard": typeof AuthenticatedDashboardRoute
+  "/dashboard": typeof AuthenticatedDashboardRouteWithChildren
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
+  "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
+  "/dashboard/": typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/$": typeof SplatRoute
   "/auth": typeof AuthRouteWithChildren
-  "/dashboard": typeof AuthenticatedDashboardRoute
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
+  "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
+  "/dashboard": typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -82,10 +99,12 @@ export interface FileRoutesById {
   "/$": typeof SplatRoute
   "/_authenticated": typeof AuthenticatedRouteWithChildren
   "/auth": typeof AuthRouteWithChildren
-  "/_authenticated/dashboard": typeof AuthenticatedDashboardRoute
+  "/_authenticated/dashboard": typeof AuthenticatedDashboardRouteWithChildren
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/signup": typeof AuthSignupRoute
+  "/_authenticated/dashboard/users": typeof AuthenticatedDashboardUsersRoute
+  "/_authenticated/dashboard/": typeof AuthenticatedDashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,15 +116,18 @@ export interface FileRouteTypes {
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
+    | "/dashboard/users"
+    | "/dashboard/"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
     | "/$"
     | "/auth"
-    | "/dashboard"
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
+    | "/dashboard/users"
+    | "/dashboard"
   id:
     | "__root__"
     | "/"
@@ -116,6 +138,8 @@ export interface FileRouteTypes {
     | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/signup"
+    | "/_authenticated/dashboard/users"
+    | "/_authenticated/dashboard/"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -183,15 +207,45 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
+    "/_authenticated/dashboard/": {
+      id: "/_authenticated/dashboard/"
+      path: "/"
+      fullPath: "/dashboard/"
+      preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
+    "/_authenticated/dashboard/users": {
+      id: "/_authenticated/dashboard/users"
+      path: "/users"
+      fullPath: "/dashboard/users"
+      preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
+      parentRoute: typeof AuthenticatedDashboardRoute
+    }
   }
 }
 
+interface AuthenticatedDashboardRouteChildren {
+  AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
+  AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
+}
+
+const AuthenticatedDashboardRouteChildren: AuthenticatedDashboardRouteChildren =
+  {
+    AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,
+    AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
+  }
+
+const AuthenticatedDashboardRouteWithChildren =
+  AuthenticatedDashboardRoute._addFileChildren(
+    AuthenticatedDashboardRouteChildren,
+  )
+
 interface AuthenticatedRouteChildren {
-  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

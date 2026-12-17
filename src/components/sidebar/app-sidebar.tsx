@@ -5,6 +5,8 @@ import {
   BookOpenIcon,
   ClipboardListIcon,
   GalleryVerticalEndIcon,
+  GraduationCapIcon,
+  IdCardIcon,
   LayoutDashboardIcon,
   SchoolIcon,
   UsersIcon,
@@ -51,15 +53,6 @@ export function AppSidebar({
         url: "/dashboard",
         icon: <LayoutDashboardIcon />,
       },
-      ...(user.role === "ADMIN"
-        ? [
-            {
-              title: "Pengguna",
-              url: "/dashboard/users",
-              icon: <UsersIcon />,
-            },
-          ]
-        : []),
       ...(user.role === "ADMIN" || user.role === "PARENT"
         ? [
             {
@@ -69,6 +62,31 @@ export function AppSidebar({
             },
           ]
         : []),
+      ...(user.role === "ADMIN"
+        ? [
+            {
+              title: "Tutor",
+              url: "/dashboard/tutors",
+              icon: <GraduationCapIcon />,
+            },
+          ]
+        : []),
+      ...(user.role === "TUTOR"
+        ? [
+            {
+              title: "Profil Tutor",
+              url: "/dashboard/tutor-profile",
+              icon: <IdCardIcon />,
+            },
+          ]
+        : []),
+    ],
+    navAdministrasi: [
+      {
+        title: "Akun & Akses",
+        url: "/dashboard/users",
+        icon: <UsersIcon />,
+      },
     ],
     navMasterData: [
       {
@@ -91,6 +109,9 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
+        {user.role === "ADMIN" ? (
+          <NavMain label="Administrasi" items={data.navAdministrasi} />
+        ) : null}
         {user.role === "ADMIN" ? (
           <NavMain label="Master Data" items={data.navMasterData} />
         ) : null}

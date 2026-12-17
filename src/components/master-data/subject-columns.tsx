@@ -85,7 +85,10 @@ export function createSubjectColumns({
               >
                 <MoreHorizontalIcon />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent
+                align="end"
+                className="w-auto whitespace-nowrap"
+              >
                 <DropdownMenuItem onClick={() => onEdit(subject)}>
                   <PencilIcon />
                   Edit

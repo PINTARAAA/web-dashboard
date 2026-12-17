@@ -181,7 +181,10 @@ export function createUserColumns({
               >
                 <MoreHorizontalIcon />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent
+                align="end"
+                className="w-auto whitespace-nowrap"
+              >
                 <DropdownMenuItem onClick={() => onResetPassword(user)}>
                   <KeyRoundIcon />
                   Reset password

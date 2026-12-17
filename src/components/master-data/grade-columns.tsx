@@ -65,7 +65,10 @@ export function createGradeColumns({
               >
                 <MoreHorizontalIcon />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent
+                align="end"
+                className="w-auto whitespace-nowrap"
+              >
                 <DropdownMenuItem onClick={() => onEdit(grade)}>
                   <PencilIcon />
                   Edit

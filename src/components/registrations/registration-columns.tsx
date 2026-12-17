@@ -144,7 +144,10 @@ export function createRegistrationColumns({
               >
                 <MoreHorizontalIcon />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent
+                align="end"
+                className="w-auto whitespace-nowrap"
+              >
                 <DropdownMenuItem onClick={() => onView(registration)}>
                   <EyeIcon />
                   Lihat detail

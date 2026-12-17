@@ -294,7 +294,10 @@ function RegistrationDetailPage() {
                     Aksi
                     <ChevronDownIcon />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-auto whitespace-nowrap"
+                  >
                     {canEdit ? (
                       <DropdownMenuItem
                         onClick={() =>

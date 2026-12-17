@@ -93,6 +93,9 @@ export function LocationInput({
   latitudeError,
   longitudeError,
   disabled = false,
+  label = "Titik lokasi les",
+  description = "Klik peta atau geser marker untuk menentukan lokasi les.",
+  optional = false,
 }: {
   latitude: string
   longitude: string
@@ -100,6 +103,9 @@ export function LocationInput({
   latitudeError?: string
   longitudeError?: string
   disabled?: boolean
+  label?: string
+  description?: string
+  optional?: boolean
 }) {
   const mapRef = useRef<MapRef>(null)
   const [initialView] = useState(() =>
@@ -156,21 +162,35 @@ export function LocationInput({
     <Field data-invalid={Boolean(latitudeError || longitudeError)}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <FieldLabel>Titik lokasi les</FieldLabel>
-          <FieldDescription>
-            Klik peta atau geser marker untuk menentukan lokasi les.
-          </FieldDescription>
+          <FieldLabel>{label}</FieldLabel>
+          <FieldDescription>{description}</FieldDescription>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={disabled || locating}
-          onClick={handleLocate}
-        >
-          <LocateFixedIcon data-icon="inline-start" />
-          {locating ? "Mengambil lokasi..." : "Gunakan lokasi saat ini"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {optional && hasPoint ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disabled}
+              onClick={() => {
+                setLocationError(null)
+                onChange("", "")
+              }}
+            >
+              Hapus titik
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled || locating}
+            onClick={handleLocate}
+          >
+            <LocateFixedIcon data-icon="inline-start" />
+            {locating ? "Mengambil lokasi..." : "Gunakan lokasi saat ini"}
+          </Button>
+        </div>
       </div>
       <div className="h-[300px] w-full overflow-hidden rounded-md border">
         <Map

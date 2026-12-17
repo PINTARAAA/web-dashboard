@@ -218,7 +218,7 @@ function UsersPage() {
 
   return (
     <>
-      <PageHeader items={[{ label: "Pengguna" }]} />
+      <PageHeader items={[{ label: "Akun & Akses" }]} />
       <PageContent>
         {query.isError ? (
           <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">

@@ -1,0 +1,236 @@
+import { queryOptions } from "@tanstack/react-query"
+
+import { apiFetch } from "@/lib/http"
+
+export type RegistrationStatus = "PENDING" | "VERIFIED" | "REJECTED"
+export type StudentGender = "MALE" | "FEMALE"
+
+export type RegistrationSortKey =
+  | "createdAt"
+  | "submittedAt"
+  | "updatedAt"
+  | "status"
+
+export type RegistrationSummary = {
+  id: string
+  status: RegistrationStatus
+  sessionsPerWeek: number
+  studentId: string
+  studentName: string
+  gradeId: string
+  gradeName: string
+  levelId: string
+  levelCode: string
+  levelName: string
+  parentId: string
+  parentName: string
+  submittedAt: string
+  reviewedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type RegistrationSubject = {
+  id: string
+  code: string
+  name: string
+}
+
+export type RegistrationScheduleSlot = {
+  id: string
+  dayOfWeek: number
+  startTime: string
+  endTime: string
+}
+
+export type RegistrationDetail = {
+  id: string
+  status: RegistrationStatus
+  sessionsPerWeek: number
+  rejectionReason: string | null
+  reviewedBy: string | null
+  reviewedAt: string | null
+  submittedAt: string
+  createdAt: string
+  updatedAt: string
+  parent: {
+    id: string
+    name: string
+    email: string | null
+    phone: string | null
+  }
+  student: {
+    id: string
+    parentId: string
+    name: string
+    gender: StudentGender
+    birthDate: string
+    schoolName: string
+    gradeId: string
+    grade: {
+      id: string
+      name: string
+      levelId: string
+      levelCode: string
+      levelName: string
+    }
+    address: string
+    latitude: number
+    longitude: number
+    identityNotes: string | null
+  }
+  subjects: RegistrationSubject[]
+  scheduleSlots: RegistrationScheduleSlot[]
+}
+
+export type RegistrationListResponse = {
+  data: RegistrationSummary[]
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
+export type RegistrationListParams = {
+  page?: number
+  limit?: number
+  search?: string
+  sortBy?: RegistrationSortKey
+  sortOrder?: "asc" | "desc"
+  status?: RegistrationStatus
+  gradeId?: string
+}
+
+export type ScheduleSlotInput = {
+  dayOfWeek: number
+  startTime: string
+  endTime: string
+}
+
+export type CreateStudentInput = {
+  name: string
+  gender: StudentGender
+  birthDate: string
+  schoolName: string
+  gradeId: string
+  address: string
+  latitude: number
+  longitude: number
+  identityNotes?: string | null
+}
+
+export type CreateRegistrationInput = {
+  parentId?: string
+  student: CreateStudentInput
+  sessionsPerWeek: number
+  subjects: string[]
+  scheduleSlots: ScheduleSlotInput[]
+}
+
+export type UpdateStudentInput = Partial<CreateStudentInput>
+
+export type UpdateRegistrationInput = {
+  student?: UpdateStudentInput
+  sessionsPerWeek?: number
+  subjects?: string[]
+  scheduleSlots?: ScheduleSlotInput[]
+}
+
+export const registrationStatusLabels: Record<RegistrationStatus, string> = {
+  PENDING: "Menunggu Verifikasi",
+  VERIFIED: "Terverifikasi",
+  REJECTED: "Ditolak",
+}
+
+export const studentGenderLabels: Record<StudentGender, string> = {
+  MALE: "Laki-laki",
+  FEMALE: "Perempuan",
+}
+
+export const dayOfWeekLabels: Record<number, string> = {
+  1: "Senin",
+  2: "Selasa",
+  3: "Rabu",
+  4: "Kamis",
+  5: "Jumat",
+  6: "Sabtu",
+  7: "Minggu",
+}
+
+function toQuery(params: Record<string, string | number | undefined>) {
+  const searchParams = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      searchParams.set(key, String(value))
+    }
+  }
+
+  const query = searchParams.toString()
+  return query ? `?${query}` : ""
+}
+
+export function listRegistrations(params: RegistrationListParams = {}) {
+  return apiFetch<RegistrationListResponse>(
+    `/registrations${toQuery({
+      page: params.page,
+      limit: params.limit,
+      search: params.search,
+      sortBy: params.sortBy,
+      sortOrder: params.sortOrder,
+      status: params.status,
+      gradeId: params.gradeId,
+    })}`
+  )
+}
+
+export function getRegistration(id: string) {
+  return apiFetch<RegistrationDetail>(`/registrations/${id}`)
+}
+
+export function createRegistration(input: CreateRegistrationInput) {
+  return apiFetch<RegistrationDetail>("/registrations", {
+    method: "POST",
+    body: input,
+  })
+}
+
+export function updateRegistration(id: string, input: UpdateRegistrationInput) {
+  return apiFetch<RegistrationDetail>(`/registrations/${id}`, {
+    method: "PATCH",
+    body: input,
+  })
+}
+
+export function resubmitRegistration(id: string) {
+  return apiFetch<RegistrationDetail>(`/registrations/${id}/resubmit`, {
+    method: "POST",
+  })
+}
+
+export function verifyRegistration(id: string) {
+  return apiFetch<RegistrationDetail>(`/registrations/${id}/verify`, {
+    method: "POST",
+  })
+}
+
+export function rejectRegistration(id: string, reason: string) {
+  return apiFetch<RegistrationDetail>(`/registrations/${id}/reject`, {
+    method: "POST",
+    body: { reason },
+  })
+}
+
+export function registrationsQuery(params: RegistrationListParams) {
+  return queryOptions({
+    queryKey: ["registrations", params],
+    queryFn: () => listRegistrations(params),
+  })
+}
+
+export function registrationQuery(id: string) {
+  return queryOptions({
+    queryKey: ["registrations", id],
+    queryFn: () => getRegistration(id),
+  })
+}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
 
@@ -28,8 +29,14 @@ function AuthenticatedLayout() {
   }
 
   return (
-    <SidebarProvider>
-      <AppSidebar user={user} />
+    <SidebarProvider
+      style={
+        {
+          "--sidebar-width": "calc(var(--spacing) * 72)",
+        } as CSSProperties
+      }
+    >
+      <AppSidebar user={user} variant="inset" />
       <SidebarInset>
         <Outlet />
       </SidebarInset>

@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   BookOpenIcon,
+  ClipboardListIcon,
   GalleryVerticalEndIcon,
   LayoutDashboardIcon,
   SchoolIcon,
@@ -59,6 +60,15 @@ export function AppSidebar({
             },
           ]
         : []),
+      ...(user.role === "ADMIN" || user.role === "PARENT"
+        ? [
+            {
+              title: "Pendaftaran Siswa",
+              url: "/dashboard/registrations",
+              icon: <ClipboardListIcon />,
+            },
+          ]
+        : []),
     ],
     navMasterData: [
       {
@@ -76,7 +86,7 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="p-3 group-data-[collapsible=icon]:p-2">
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
@@ -85,7 +95,7 @@ export function AppSidebar({
           <NavMain label="Master Data" items={data.navMasterData} />
         ) : null}
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <NavUser user={data.user} />
       </SidebarFooter>
       <SidebarRail />

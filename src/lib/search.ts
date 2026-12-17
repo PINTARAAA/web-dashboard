@@ -36,6 +36,25 @@ export const usersSearchSchema = z.object({
   status: z.enum(["ACTIVE", "SUSPENDED"]).optional().catch(undefined),
 })
 
+export const registrationsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum(["createdAt", "submittedAt", "updatedAt", "status"])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  status: z
+    .enum(["PENDING", "VERIFIED", "REJECTED"])
+    .optional()
+    .catch(undefined),
+  gradeId: z.string().optional().catch(undefined),
+})
+
 export const subjectsSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
@@ -56,4 +75,5 @@ export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
 export type SignupSearch = z.output<typeof signupSearchSchema>
 export type UsersSearch = z.output<typeof usersSearchSchema>
+export type RegistrationsSearch = z.output<typeof registrationsSearchSchema>
 export type SubjectsSearch = z.output<typeof subjectsSearchSchema>

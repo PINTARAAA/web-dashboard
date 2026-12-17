@@ -22,15 +22,27 @@ export function NavMain({
   const pathname = useLocation({ select: (location) => location.pathname })
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className="p-3 group-data-[collapsible=icon]:p-2">
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
             <SidebarMenuButton
-              isActive={pathname === item.url}
+              isActive={
+                item.url === "/dashboard"
+                  ? pathname === item.url
+                  : pathname === item.url ||
+                    pathname.startsWith(`${item.url}/`)
+              }
               tooltip={item.title}
-              render={<Link to={item.url} activeOptions={{ exact: true }} />}
+              render={
+                <Link
+                  to={item.url}
+                  activeOptions={{
+                    exact: item.url === "/dashboard",
+                  }}
+                />
+              }
             >
               {item.icon}
               <span>{item.title}</span>

@@ -6,14 +6,7 @@ import { OfferStatusBadge } from "@/components/offers/offer-status-badge"
 import { Button } from "@/components/ui/button"
 import type { UserRole } from "@/lib/api"
 import type { OfferSummary } from "@/lib/offers"
-
-const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-})
+import { formatDateTime } from "@/lib/utils"
 
 interface OfferColumnActions {
   role: UserRole
@@ -63,7 +56,7 @@ export function createOfferColumns({
       meta: { title: "Ditawarkan" },
       cell: ({ row }) => (
         <span className="text-muted-foreground">
-          {dateTimeFormatter.format(new Date(row.original.createdAt))}
+          {formatDateTime(row.original.createdAt)}
         </span>
       ),
     },
@@ -74,7 +67,7 @@ export function createOfferColumns({
       cell: ({ row }) =>
         row.original.respondedAt ? (
           <span className="text-muted-foreground">
-            {dateTimeFormatter.format(new Date(row.original.respondedAt))}
+            {formatDateTime(row.original.respondedAt)}
           </span>
         ) : (
           <span className="text-muted-foreground">-</span>

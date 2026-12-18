@@ -3,14 +3,19 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   CheckIcon,
   ChevronDownIcon,
+  CopyIcon,
   ExternalLinkIcon,
   MapPinIcon,
+  MessageCircleIcon,
   PencilIcon,
   RotateCcwIcon,
-  XIcon,
+  UserPlusIcon,
+  XCircleIcon,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import {
@@ -19,18 +24,13 @@ import {
   VerifyRegistrationDialog,
 } from "@/components/registrations/registration-dialogs"
 import { RegistrationStatusBadge } from "@/components/registrations/registration-status-badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -40,13 +40,24 @@ import {
   MarkerContent,
 } from "@/components/ui/map"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
+import { educationLevelsQuery } from "@/lib/master-data"
 import { sessionQuery } from "@/lib/queries"
 import {
   dayOfWeekLabels,
   registrationQuery,
   studentGenderLabels,
 } from "@/lib/registrations"
+import { formatDateTime } from "@/lib/utils"
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/registrations/$registrationId/"
@@ -70,25 +81,9 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 })
 
-const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Jakarta",
-})
-
 function formatDateOnly(value: string) {
   const date = new Date(`${value}T00:00:00`)
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
-}
-
-function formatDateTime(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? value
-    : `${dateTimeFormatter.format(date)} WIB`
 }
 
 function getWhatsAppUrl(phone: string) {
@@ -117,43 +112,48 @@ function calculateAge(birthDate: string) {
   return age
 }
 
+async function copyToClipboard(value: string, message: string) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value)
+    } else {
+      const textarea = document.createElement("textarea")
+      textarea.value = value
+      textarea.setAttribute("readonly", "")
+      textarea.style.position = "fixed"
+      textarea.style.opacity = "0"
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand("copy")
+      document.body.removeChild(textarea)
+    }
+    toast.success(message)
+  } catch {
+    toast.error("Gagal menyalin ke clipboard.")
+  }
+}
+
 function DetailSection({
   title,
   description,
   children,
+  withDivider = true,
 }: {
   title: string
   description: string
   children: React.ReactNode
+  withDivider?: boolean
 }) {
   return (
-    <section className="flex flex-col gap-4">
-      <div>
+    <section
+      className={withDivider ? "mb-8 border-b border-border/80 pb-8" : undefined}
+    >
+      <div className="mb-5">
         <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
       </div>
       {children}
     </section>
-  )
-}
-
-function DetailCard({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: React.ReactNode
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
   )
 }
 
@@ -168,7 +168,7 @@ function DetailField({
 }) {
   return (
     <div className={className}>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
   )
@@ -185,6 +185,7 @@ function RegistrationDetailPage() {
 
   const query = useQuery(registrationQuery(registrationId))
   const detail = query.data
+  const levelsQuery = useQuery(educationLevelsQuery(false, true))
 
   if (!user) {
     return null
@@ -198,17 +199,34 @@ function RegistrationDetailPage() {
   const canVerify = detail && user.role === "ADMIN" && detail.status === "PENDING"
   const canReject = canVerify
   const canResubmit = detail?.status === "REJECTED"
-  const hasActions = Boolean(canEdit || canVerify || canReject || canResubmit)
+  const canChooseTutor =
+    detail && user.role === "ADMIN" && detail.status === "VERIFIED"
+  const hasActions = Boolean(canEdit || canReject || canResubmit)
   const age = detail ? calculateAge(detail.student.birthDate) : null
   const whatsAppUrl = detail?.parent.phone
     ? getWhatsAppUrl(detail.parent.phone)
     : null
-  const reviewedLabel =
+  const levelTariff = detail
+    ? ((levelsQuery.data ?? []).find(
+        (level) => level.id === detail.student.grade.levelId
+      )?.activeTariff ?? null)
+    : null
+
+  const reviewedTitle =
     detail?.status === "VERIFIED"
       ? "Ditinjau & Diverifikasi"
       : detail?.status === "REJECTED"
         ? "Ditinjau & Ditolak"
         : "Ditinjau"
+  const reviewedDetail = detail?.reviewedAt
+    ? formatDateTime(detail.reviewedAt)
+    : "Menunggu peninjauan"
+  const reviewedNodeClass =
+    detail?.status === "VERIFIED"
+      ? "size-2.5 rounded-full bg-emerald-500 ring-4 ring-background"
+      : detail?.status === "REJECTED"
+        ? "size-2.5 rounded-full bg-destructive ring-4 ring-background"
+        : "size-3 rounded-full border-2 border-dashed border-amber-500 bg-background ring-4 ring-background"
 
   return (
     <>
@@ -219,61 +237,50 @@ function RegistrationDetailPage() {
         ]}
       />
       <PageContent>
-        {query.isLoading ? (
-          <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-8 w-64" />
+        <div className="mx-auto w-full max-w-6xl">
+          {query.isLoading ? (
+            <div className="flex flex-col gap-6">
+              <div className="border-b border-border/80 pb-7">
+                <Skeleton className="mb-3 h-4 w-32" />
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-8 w-64" />
+                    <Skeleton className="h-4 w-80" />
+                  </div>
+                  <Skeleton className="h-9 w-28" />
+                </div>
               </div>
-              <Skeleton className="h-9 w-24" />
-            </div>
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="flex flex-col gap-6 lg:col-span-8">
-                <Skeleton className="h-48 w-full" />
-                <Skeleton className="h-64 w-full" />
+              <div className="grid gap-10 lg:grid-cols-12">
+                <div className="flex flex-col gap-6 lg:col-span-8">
+                  <Skeleton className="h-48 w-full" />
+                  <Skeleton className="h-40 w-full" />
+                  <Skeleton className="h-72 w-full" />
+                </div>
+                <div className="flex flex-col gap-6 lg:col-span-4">
+                  <Skeleton className="h-40 w-full" />
+                  <Skeleton className="h-32 w-full" />
+                </div>
               </div>
-              <div className="lg:col-span-4">
-                <Skeleton className="h-40 w-full" />
-              </div>
             </div>
-          </div>
-        ) : query.isError || !detail ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              <span>
-                {query.isError
-                  ? getErrorMessage(query.error)
-                  : "Pendaftaran tidak ditemukan."}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void query.refetch()}
-              >
-                Coba lagi
-              </Button>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  void navigate({ to: "/dashboard/registrations" })
-                }
-              >
-                <ArrowLeftIcon data-icon="inline-start" />
-                Kembali ke daftar
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex flex-col gap-2">
+          ) : query.isError || !detail ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                <span>
+                  {query.isError
+                    ? getErrorMessage(query.error)
+                    : "Pendaftaran tidak ditemukan."}
+                </span>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="-ml-2.5 w-fit text-muted-foreground"
+                  onClick={() => void query.refetch()}
+                >
+                  Coba lagi
+                </Button>
+              </div>
+              <div>
+                <Button
+                  variant="outline"
                   onClick={() =>
                     void navigate({ to: "/dashboard/registrations" })
                   }
@@ -281,340 +288,521 @@ function RegistrationDetailPage() {
                   <ArrowLeftIcon data-icon="inline-start" />
                   Kembali ke daftar
                 </Button>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-semibold tracking-tight">
-                    {detail.student.name}
-                  </h1>
-                  <RegistrationStatusBadge status={detail.workflowStatus} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="border-b border-border/80 pb-7">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2.5 mb-3 w-fit text-muted-foreground"
+                  onClick={() =>
+                    void navigate({ to: "/dashboard/registrations" })
+                  }
+                >
+                  <ArrowLeftIcon data-icon="inline-start" />
+                  Kembali ke daftar
+                </Button>
+
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-2xl font-semibold tracking-tight">
+                        {detail.student.name}
+                      </h1>
+                      <RegistrationStatusBadge
+                        status={detail.workflowStatus}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    {canVerify ? (
+                      <Button onClick={() => setAction("verify")}>
+                        <CheckIcon data-icon="inline-start" />
+                        Verifikasi
+                      </Button>
+                    ) : null}
+                    {hasActions ? (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger
+                          render={<Button variant="outline" />}
+                        >
+                          Aksi
+                          <ChevronDownIcon />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-auto whitespace-nowrap"
+                        >
+                          {canEdit ? (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                void navigate({
+                                  to: "/dashboard/registrations/$registrationId/edit",
+                                  params: { registrationId: detail.id },
+                                })
+                              }
+                            >
+                              <PencilIcon />
+                              Edit data siswa
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canResubmit ? (
+                            <DropdownMenuItem
+                              onClick={() => setAction("resubmit")}
+                            >
+                              <RotateCcwIcon />
+                              Ajukan ulang
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canChooseTutor ? (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                void navigate({
+                                  to: "/dashboard/registrations/$registrationId/onboarding",
+                                  params: { registrationId: detail.id },
+                                })
+                              }
+                            >
+                              <UserPlusIcon />
+                              Plot tutor
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canReject ? (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onClick={() => setAction("reject")}
+                              >
+                                <XCircleIcon />
+                                Tolak pendaftaran
+                              </DropdownMenuItem>
+                            </>
+                          ) : null}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    ) : null}
+                  </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                {user.role === "ADMIN" && detail.status === "VERIFIED" ? (
-                  <Button
-                    render={
-                      <Link
-                        to="/dashboard/registrations/$registrationId/onboarding"
-                        params={{ registrationId: detail.id }}
-                      />
-                    }
-                  >
-                    Onboarding & Jadwal
-                  </Button>
-                ) : null}
-                {hasActions ? (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button variant="outline" />}>
-                      Aksi
-                      <ChevronDownIcon />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      className="w-auto whitespace-nowrap"
-                    >
-                      {canEdit ? (
-                        <DropdownMenuItem
-                          onClick={() =>
-                            void navigate({
-                              to: "/dashboard/registrations/$registrationId/edit",
-                              params: { registrationId: detail.id },
-                            })
-                          }
-                        >
-                          <PencilIcon />
-                          Edit
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canResubmit ? (
-                        <DropdownMenuItem onClick={() => setAction("resubmit")}>
-                          <RotateCcwIcon />
-                          Ajukan ulang
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canReject ? (
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={() => setAction("reject")}
-                        >
-                          <XIcon />
-                          Tolak
-                        </DropdownMenuItem>
-                      ) : null}
-                      {canVerify ? (
-                        <DropdownMenuItem onClick={() => setAction("verify")}>
-                          <CheckIcon />
-                          Verifikasi
-                        </DropdownMenuItem>
-                      ) : null}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : null}
-              </div>
-            </div>
 
-            {detail.status === "REJECTED" ? (
-              <div className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                <p className="font-medium">Pendaftaran ditolak</p>
-                <p className="mt-1">
-                  {detail.rejectionReason ??
-                    "Tidak ada alasan penolakan yang tercatat."}
-                </p>
-                {user.role === "PARENT" ? (
-                  <p className="mt-2 text-destructive/80">
-                    Perbaiki data pendaftaran lalu ajukan ulang untuk ditinjau
-                    kembali oleh Admin.
+              {detail.status === "REJECTED" ? (
+                <div className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                  <p className="font-medium">Pendaftaran ditolak</p>
+                  <p className="mt-1">
+                    {detail.rejectionReason ??
+                      "Tidak ada alasan penolakan yang tercatat."}
                   </p>
-                ) : null}
-              </div>
-            ) : null}
+                  {user.role === "PARENT" ? (
+                    <p className="mt-2 text-destructive/80">
+                      Perbaiki data pendaftaran lalu ajukan ulang untuk ditinjau
+                      kembali oleh Admin.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
-            <div className="grid gap-10 lg:grid-cols-12">
-              <div className="flex flex-col gap-6 lg:col-span-8">
-                <DetailCard
-                  title="Data Siswa & Akademik"
-                  description="Informasi identitas dan jenjang pendidikan siswa."
-                >
-                  <dl className="grid gap-5 sm:grid-cols-2">
-                    <DetailField label="Nama siswa">
-                      {detail.student.name}
-                    </DetailField>
-                    <DetailField label="Jenis kelamin">
-                      {studentGenderLabels[detail.student.gender]}
-                    </DetailField>
-                    <DetailField label="Tanggal lahir">
-                      {formatDateOnly(detail.student.birthDate)}
-                      {age !== null ? ` (${age} tahun)` : ""}
-                    </DetailField>
-                    <DetailField label="Nama sekolah">
-                      {detail.student.schoolName}
-                    </DetailField>
-                    <DetailField label="Jenjang">
-                      {detail.student.grade.levelName} (
-                      {detail.student.grade.levelCode})
-                    </DetailField>
-                    <DetailField label="Kelas">
-                      {detail.student.grade.name}
-                    </DetailField>
-                    <DetailField label="Catatan identitas" className="sm:col-span-2">
-                      {detail.student.identityNotes ? (
-                        detail.student.identityNotes
-                      ) : (
-                        <span className="font-normal text-muted-foreground">
-                          — Tidak ada catatan tambahan
-                        </span>
-                      )}
-                    </DetailField>
-                  </dl>
-                </DetailCard>
-
-                <DetailCard
-                  title="Data Wali Murid"
-                  description="Informasi kontak wali murid yang terhubung dengan siswa."
-                >
-                  <dl className="grid gap-5 sm:grid-cols-2">
-                    <DetailField label="Nama wali murid">
-                      {detail.parent.name}
-                    </DetailField>
-                    <DetailField label="Email">
-                      {detail.parent.email ?? (
-                        <span className="font-normal text-muted-foreground">
-                          —
-                        </span>
-                      )}
-                    </DetailField>
-                    <DetailField label="Nomor telepon">
-                      {detail.parent.phone ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="tabular-nums">
-                            {detail.parent.phone}
+              <div className="grid grid-cols-1 gap-10 pt-8 lg:grid-cols-12 lg:gap-12">
+                <main className="min-w-0 lg:col-span-8">
+                  <DetailSection
+                    title="Data Siswa & Akademik"
+                    description="Informasi identitas dan jenjang pendidikan siswa."
+                  >
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                      <DetailField label="Nama siswa">
+                        {detail.student.name}
+                      </DetailField>
+                      <DetailField label="Jenis kelamin">
+                        {studentGenderLabels[detail.student.gender]}
+                      </DetailField>
+                      <DetailField label="Tanggal lahir">
+                        {formatDateOnly(detail.student.birthDate)}
+                        {age !== null ? (
+                          <span className="font-normal text-muted-foreground">
+                            {" "}
+                            ({age} tahun)
                           </span>
-                          {whatsAppUrl ? (
-                            <a
-                              href={whatsAppUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className={buttonVariants({
-                                variant: "link",
-                                size: "sm",
-                              })}
+                        ) : null}
+                      </DetailField>
+                      <DetailField label="Nama sekolah">
+                        {detail.student.schoolName}
+                      </DetailField>
+                      <DetailField label="Jenjang">
+                        {detail.student.grade.levelName} (
+                        {detail.student.grade.levelCode})
+                      </DetailField>
+                      <DetailField label="Kelas">
+                        {detail.student.grade.name}
+                      </DetailField>
+                      <DetailField
+                        label="Catatan identitas"
+                        className="sm:col-span-2"
+                      >
+                        {detail.student.identityNotes ? (
+                          detail.student.identityNotes
+                        ) : (
+                          <span className="text-sm font-normal text-muted-foreground italic">
+                            Tidak ada catatan tambahan
+                          </span>
+                        )}
+                      </DetailField>
+                    </dl>
+                  </DetailSection>
+
+                  <DetailSection
+                    title="Data Wali Murid"
+                    description="Informasi kontak wali murid yang terhubung dengan siswa."
+                  >
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                      <DetailField label="Nama wali murid">
+                        {detail.parent.name}
+                      </DetailField>
+                      <DetailField label="Email">
+                        {detail.parent.email ? (
+                          <span className="flex items-center gap-1.5">
+                            <span>{detail.parent.email}</span>
+                            <button
+                              type="button"
+                              title="Salin email"
+                              aria-label="Salin email"
+                              onClick={() =>
+                                void copyToClipboard(
+                                  detail.parent.email ?? "",
+                                  "Email wali murid berhasil disalin."
+                                )
+                              }
+                              className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                             >
-                              Hubungi di WhatsApp
-                              <ExternalLinkIcon />
-                            </a>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <span className="font-normal text-muted-foreground">
-                          —
-                        </span>
-                      )}
-                    </DetailField>
-                  </dl>
-                </DetailCard>
+                              <CopyIcon className="size-3.5" />
+                            </button>
+                          </span>
+                        ) : (
+                          <span className="font-normal text-muted-foreground">
+                            —
+                          </span>
+                        )}
+                      </DetailField>
+                      <DetailField
+                        label="Nomor telepon"
+                        className="sm:col-span-2"
+                      >
+                        {detail.parent.phone ? (
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="font-mono tabular-nums">
+                              {detail.parent.phone}
+                            </span>
+                            {whatsAppUrl ? (
+                              <a
+                                href={whatsAppUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 transition-colors hover:bg-emerald-100/70 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20"
+                              >
+                                <MessageCircleIcon className="size-3" />
+                                WhatsApp
+                              </a>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <span className="font-normal text-muted-foreground">
+                            —
+                          </span>
+                        )}
+                      </DetailField>
+                    </dl>
+                  </DetailSection>
 
-                <DetailCard
-                  title="Alamat & Titik Lokasi"
-                  description="Lokasi tempat tinggal dan titik koordinat untuk pelaksanaan les."
-                >
-                  <dl className="flex flex-col gap-5">
-                    <DetailField label="Alamat lengkap">
-                      {detail.student.address}
-                    </DetailField>
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <dt className="text-sm text-muted-foreground">
-                          Titik Lokasi
-                        </dt>
-                        <a
-                          href={`https://www.google.com/maps?q=${detail.student.latitude},${detail.student.longitude}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className={buttonVariants({
-                            variant: "link",
-                            size: "sm",
-                          })}
-                        >
-                          Buka di Maps
-                          <ExternalLinkIcon />
-                        </a>
+                  <DetailSection
+                    title="Alamat & Titik Lokasi"
+                    description="Lokasi tempat tinggal dan titik koordinat untuk pelaksanaan les."
+                  >
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Alamat lengkap
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {detail.student.address}
+                        </p>
                       </div>
-                      <dd className="mt-2 h-72 w-full overflow-hidden rounded-md border">
-                        <Map
-                          center={[
-                            detail.student.longitude,
-                            detail.student.latitude,
-                          ]}
-                          zoom={15}
-                          className="h-full w-full"
-                        >
-                          <MapControls
-                            position="top-right"
-                            showZoom
-                            showFullscreen
-                          />
-                          <MapMarker
-                            longitude={detail.student.longitude}
-                            latitude={detail.student.latitude}
-                          >
-                            <MarkerContent>
-                              <div className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-lg">
-                                <MapPinIcon className="size-4" />
-                              </div>
-                            </MarkerContent>
-                          </MapMarker>
-                        </Map>
-                      </dd>
-                    </div>
-                  </dl>
-                </DetailCard>
 
-                <DetailCard
-                  title="Jadwal Les Rutin Mingguan"
-                  description="Slot jadwal beserta mata pelajaran yang ditempuh pada tiap slot."
-                >
-                  <dl className="flex flex-col gap-5">
-                    <DetailField label="Frekuensi">
-                      {detail.sessionsPerWeek} sesi per minggu
-                    </DetailField>
-                    <div className="flex flex-col gap-3 text-sm">
-                      {detail.scheduleSlots.map((slot) => (
-                        <div key={slot.id} className="rounded-md border p-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
-                            <span>{dayOfWeekLabels[slot.dayOfWeek] ?? "Hari"}</span>
-                            <span className="tabular-nums">
-                              {slot.startTime} – {slot.endTime}
+                      <div>
+                        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            Titik Lokasi
+                          </span>
+                          <a
+                            href={`https://www.google.com/maps?q=${detail.student.latitude},${detail.student.longitude}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                          >
+                            Buka di Maps
+                            <ExternalLinkIcon className="size-3" />
+                          </a>
+                        </div>
+
+                        <div className="h-[250px] w-full overflow-hidden rounded-lg border">
+                          <Map
+                            center={[
+                              detail.student.longitude,
+                              detail.student.latitude,
+                            ]}
+                            zoom={15}
+                            scrollZoom={false}
+                            className="h-full w-full"
+                          >
+                            <MapControls position="top-right" showZoom />
+                            <MapMarker
+                              longitude={detail.student.longitude}
+                              latitude={detail.student.latitude}
+                            >
+                              <MarkerContent>
+                                <div className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground shadow-lg">
+                                  <MapPinIcon className="size-4" />
+                                </div>
+                              </MarkerContent>
+                            </MapMarker>
+                          </Map>
+                        </div>
+                      </div>
+                    </div>
+                  </DetailSection>
+
+                  <DetailSection
+                    title="Jadwal Les"
+                    description="Slot jadwal beserta mata pelajaran yang ditempuh pada tiap slot."
+                    withDivider={false}
+                  >
+                    {detail.scheduleSlots.length === 0 ? (
+                      <p className="rounded-md border py-4 text-center text-sm text-muted-foreground">
+                        Belum ada slot jadwal.
+                      </p>
+                    ) : (
+                      <div className="overflow-hidden rounded-md border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="hover:bg-transparent">
+                              <TableHead className="pl-4">Hari</TableHead>
+                              <TableHead>Jam</TableHead>
+                              <TableHead>Mata Pelajaran</TableHead>
+                              <TableHead>Tutor</TableHead>
+                              {canChooseTutor ? (
+                                <TableHead className="w-28 pr-4 text-right">
+                                  Aksi
+                                </TableHead>
+                              ) : null}
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {detail.scheduleSlots.map((slot) => (
+                              <TableRow
+                                key={slot.id}
+                                className="hover:bg-transparent"
+                              >
+                                <TableCell className="py-3 pl-4 font-semibold">
+                                  {dayOfWeekLabels[slot.dayOfWeek] ?? "Hari"}
+                                </TableCell>
+                                <TableCell className="py-3 font-mono text-[13px] text-muted-foreground tabular-nums">
+                                  {slot.startTime} – {slot.endTime}
+                                </TableCell>
+                                <TableCell className="min-w-40 py-3 whitespace-normal">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {slot.subjects.length === 0 ? (
+                                      <span className="text-sm text-muted-foreground">
+                                        Belum ada mapel
+                                      </span>
+                                    ) : (
+                                      slot.subjects.map((subject) => (
+                                        <Badge
+                                          key={subject.id}
+                                          variant="secondary"
+                                          className="rounded-full border border-border/70 px-2.5 text-xs font-medium"
+                                        >
+                                          {subject.name}
+                                        </Badge>
+                                      ))
+                                    )}
+                                  </div>
+                                </TableCell>
+                                <TableCell className="min-w-40 py-3 whitespace-normal">
+                                  {slot.tutor ? (
+                                    <span className="text-sm font-medium">
+                                      {slot.tutor.name}
+                                    </span>
+                                  ) : (
+                                    <span className="text-sm text-muted-foreground">
+                                      Belum ada tutor yang dipilih
+                                    </span>
+                                  )}
+                                </TableCell>
+                                {canChooseTutor ? (
+                                  <TableCell className="py-3 pr-4 text-right">
+                                    <Link
+                                      to="/dashboard/registrations/$registrationId/onboarding"
+                                      params={{ registrationId: detail.id }}
+                                      className="inline-flex items-center gap-1 text-[13px] font-medium text-primary hover:underline"
+                                    >
+                                      Pilih Tutor
+                                      <ArrowRightIcon className="size-3.5" />
+                                    </Link>
+                                  </TableCell>
+                                ) : null}
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </DetailSection>
+                </main>
+
+                <aside className="min-w-0 lg:col-span-4">
+                  <div className="space-y-6 lg:sticky lg:top-20">
+                    <div>
+                      <h2 className="text-sm font-semibold">
+                        Informasi Pendaftaran
+                      </h2>
+                      <p className="mt-0.5 mb-5 text-[13px] text-muted-foreground">
+                        Riwayat waktu pengajuan dan verifikasi.
+                      </p>
+
+                      <ol className="relative ml-2 space-y-6 border-l border-border">
+                        <li className="relative pl-5">
+                          <span className="absolute top-1 left-0 flex size-3 -translate-x-1/2 items-center justify-center">
+                            <span className="size-2.5 rounded-full bg-primary ring-4 ring-background" />
+                          </span>
+                          <p className="text-[13px] font-medium">
+                            Terakhir diperbarui
+                          </p>
+                          <p className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatDateTime(detail.updatedAt)}
+                          </p>
+                        </li>
+                        <li className="relative pl-5">
+                          <span className="absolute top-1 left-0 flex size-3 -translate-x-1/2 items-center justify-center">
+                            <span className={reviewedNodeClass} />
+                          </span>
+                          <p className="text-[13px] font-medium">
+                            {reviewedTitle}
+                          </p>
+                          <p
+                            className={
+                              detail.status === "PENDING"
+                                ? "mt-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+                                : "mt-0.5 font-mono text-xs text-muted-foreground tabular-nums"
+                            }
+                          >
+                            {reviewedDetail}
+                          </p>
+                        </li>
+                        <li className="relative pl-5">
+                          <span className="absolute top-1 left-0 flex size-3 -translate-x-1/2 items-center justify-center">
+                            <span className="size-2.5 rounded-full bg-foreground ring-4 ring-background" />
+                          </span>
+                          <p className="text-[13px] font-medium">
+                            Dikirim oleh Wali Murid
+                          </p>
+                          <p className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                            {formatDateTime(detail.submittedAt)}
+                          </p>
+                        </li>
+                      </ol>
+                    </div>
+
+                    <div className="rounded-lg bg-muted/50 p-4">
+                      <p className="mb-3 text-xs font-semibold">
+                        Ringkasan Biaya
+                      </p>
+                      {levelsQuery.isLoading ? (
+                        <div className="space-y-2">
+                          <Skeleton className="h-4 w-full" />
+                          <Skeleton className="h-4 w-full" />
+                          <Skeleton className="h-4 w-full" />
+                        </div>
+                      ) : levelTariff ? (
+                        <>
+                          <div className="space-y-2 text-[13px]">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-muted-foreground">
+                                Tarif per sesi
+                                {levelTariff.sessionDurationMinutes
+                                  ? ` (${levelTariff.sessionDurationMinutes} menit)`
+                                  : ""}
+                              </span>
+                              <span className="font-mono tabular-nums">
+                                {formatRupiah(levelTariff.pricePerSession)}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-muted-foreground">
+                                Total/minggu
+                              </span>
+                              <span className="font-mono tabular-nums">
+                                {formatRupiah(
+                                  levelTariff.pricePerSession *
+                                    detail.sessionsPerWeek
+                                )}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="my-3 border-t border-border/80" />
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[13px] font-medium">
+                              Estimasi/bulan
+                            </span>
+                            <span className="font-mono text-sm font-semibold tabular-nums">
+                              {formatRupiah(
+                                levelTariff.pricePerSession *
+                                  detail.sessionsPerWeek *
+                                  4
+                              )}
                             </span>
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {slot.subjects.map((subject) => (
-                              <span
-                                key={subject.id}
-                                className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
-                              >
-                                {subject.name}
-                              </span>
-                            ))}
-                          </div>
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {slot.tutor
-                              ? `Tutor: ${slot.tutor.name}`
-                              : "Belum ada tutor yang diplot"}
-                          </p>
-                        </div>
-                      ))}
+                        </>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Tarif untuk jenjang ini belum tersedia.
+                        </p>
+                      )}
                     </div>
-                  </dl>
-                </DetailCard>
+                  </div>
+                </aside>
               </div>
 
-              <aside className="lg:col-span-4">
-                <DetailSection
-                  title="Informasi Pendaftaran"
-                  description="Riwayat waktu pengajuan dan verifikasi."
-                >
-                  <ol className="ml-1.5 flex flex-col gap-6 border-l pl-5">
-                    <li className="relative">
-                      <span className="absolute top-1 -left-[26px] size-2.5 rounded-full border-2 border-background bg-primary" />
-                      <p className="text-sm text-muted-foreground">
-                        Terakhir diperbarui
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {formatDateTime(detail.updatedAt)}
-                      </p>
-                    </li>
-                    <li className="relative">
-                      <span className="absolute top-1 -left-[26px] size-2.5 rounded-full border-2 border-background bg-primary" />
-                      <p className="text-sm text-muted-foreground">
-                        {reviewedLabel}
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {detail.reviewedAt
-                          ? formatDateTime(detail.reviewedAt)
-                          : "—"}
-                      </p>
-                    </li>
-                    <li className="relative">
-                      <span className="absolute top-1 -left-[26px] size-2.5 rounded-full border-2 border-background bg-primary" />
-                      <p className="text-sm text-muted-foreground">
-                        Dikirim oleh Wali Murid
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {formatDateTime(detail.submittedAt)}
-                      </p>
-                    </li>
-                  </ol>
-                </DetailSection>
-              </aside>
-            </div>
-
-            {action === "verify" ? (
-              <VerifyRegistrationDialog
-                registration={{
-                  id: detail.id,
-                  studentName: detail.student.name,
-                }}
-                onClose={() => setAction(null)}
-              />
-            ) : null}
-            {action === "reject" ? (
-              <RejectRegistrationDialog
-                registration={{
-                  id: detail.id,
-                  studentName: detail.student.name,
-                }}
-                onClose={() => setAction(null)}
-              />
-            ) : null}
-            {action === "resubmit" ? (
-              <ResubmitRegistrationDialog
-                registration={{
-                  id: detail.id,
-                  studentName: detail.student.name,
-                }}
-                onClose={() => setAction(null)}
-              />
-            ) : null}
-          </>
-        )}
+              {action === "verify" ? (
+                <VerifyRegistrationDialog
+                  registration={{
+                    id: detail.id,
+                    studentName: detail.student.name,
+                  }}
+                  onClose={() => setAction(null)}
+                />
+              ) : null}
+              {action === "reject" ? (
+                <RejectRegistrationDialog
+                  registration={{
+                    id: detail.id,
+                    studentName: detail.student.name,
+                  }}
+                  onClose={() => setAction(null)}
+                />
+              ) : null}
+              {action === "resubmit" ? (
+                <ResubmitRegistrationDialog
+                  registration={{
+                    id: detail.id,
+                    studentName: detail.student.name,
+                  }}
+                  onClose={() => setAction(null)}
+                />
+              ) : null}
+            </>
+          )}
+        </div>
       </PageContent>
     </>
   )

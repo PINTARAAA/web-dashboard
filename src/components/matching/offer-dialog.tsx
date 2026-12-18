@@ -36,6 +36,9 @@ export function OfferDialog({
       void queryClient.invalidateQueries({
         queryKey: ["matching", registrationId],
       })
+      void queryClient.invalidateQueries({
+        queryKey: ["registrations", registrationId],
+      })
       void queryClient.invalidateQueries({ queryKey: ["offers"] })
       onClose()
     },

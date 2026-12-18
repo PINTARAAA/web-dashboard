@@ -31,6 +31,7 @@ import { getErrorMessage } from "@/lib/http"
 import { offerQuery } from "@/lib/offers"
 import { sessionQuery } from "@/lib/queries"
 import { dayOfWeekLabels } from "@/lib/registrations"
+import { formatDateTime } from "@/lib/utils"
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/offers/$offerId"
@@ -48,20 +49,7 @@ export const Route = createFileRoute(
   component: OfferDetailPage,
 })
 
-const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-})
 
-function formatDateTime(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? value
-    : dateTimeFormatter.format(date)
-}
 
 function DetailField({
   label,

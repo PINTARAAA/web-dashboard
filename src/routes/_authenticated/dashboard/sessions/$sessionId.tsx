@@ -26,6 +26,7 @@ import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
 import { sessionQuery as lessonSessionQuery } from "@/lib/sessions"
+import { formatDateTime } from "@/lib/utils"
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/sessions/$sessionId"
@@ -39,25 +40,9 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 })
 
-const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Asia/Jakarta",
-})
-
 function formatDateOnly(value: string) {
   const date = new Date(`${value}T00:00:00`)
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
-}
-
-function formatDateTime(value: string) {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime())
-    ? value
-    : `${dateTimeFormatter.format(date)} WIB`
 }
 
 function DetailField({

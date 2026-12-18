@@ -19,14 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type { UserRole } from "@/lib/api"
 import type { RegistrationSummary } from "@/lib/registrations"
-
-const dateTimeFormatter = new Intl.DateTimeFormat("id-ID", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-})
+import { formatDateTime } from "@/lib/utils"
 
 type RegistrationColumnActions = {
   role: UserRole
@@ -113,7 +106,7 @@ export function createRegistrationColumns({
       },
       cell: ({ row }) => (
         <span className="text-muted-foreground">
-          {dateTimeFormatter.format(new Date(row.original.submittedAt))}
+          {formatDateTime(row.original.submittedAt)}
         </span>
       ),
     },

@@ -407,7 +407,7 @@ export function RegistrationForm({
   return (
     <form
       noValidate
-      className="flex flex-1 flex-col"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col"
       onSubmit={(event) => {
         event.preventDefault()
         submitForm(false)

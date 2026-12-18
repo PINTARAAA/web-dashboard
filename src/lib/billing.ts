@@ -3,6 +3,17 @@ import { queryOptions } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/http"
 
 export type InvoiceStatus = "ISSUED" | "PAID"
+export type InvoicePaymentMethod = "CASH" | "PAYMENT_GATEWAY"
+export type PaymentProvider = "MIDTRANS"
+export type PaymentTransactionStatus =
+  | "PENDING"
+  | "PENDING_REVIEW"
+  | "SETTLED"
+  | "EXPIRED"
+  | "CANCELLED"
+  | "DENIED"
+  | "FAILED"
+  | "REFUNDED"
 export type TutorPayoutStatus = "ISSUED" | "PAID"
 
 export type InvoiceListItem = {
@@ -19,6 +30,9 @@ export type InvoiceListItem = {
   dueDate: string
   issuedAt: string
   paidAt: string | null
+  paymentMethod: InvoicePaymentMethod | null
+  paymentProvider: PaymentProvider | null
+  paidBy: string | null
 }
 
 export type InvoiceListResponse = {
@@ -84,7 +98,29 @@ export type InvoiceStudentGroup = {
   items: InvoiceItem[]
 }
 
+export type InvoicePayment = {
+  id: string
+  provider: PaymentProvider
+  orderId: string
+  status: PaymentTransactionStatus
+  amount: number
+  paymentType: string | null
+  transactionId: string | null
+  redirectUrl: string | null
+  expiresAt: string | null
+  settledAt: string | null
+  createdAt: string
+}
+
+export type InvoicePaymentInit = {
+  paymentId: string
+  orderId: string
+  token: string
+  redirectUrl: string
+}
+
 export type InvoiceDetail = InvoiceListItem & {
+  payment: InvoicePayment | null
   students: InvoiceStudentGroup[]
 }
 
@@ -274,6 +310,29 @@ export const invoiceStatusLabels: Record<InvoiceStatus, string> = {
   PAID: "Lunas",
 }
 
+export const invoicePaymentMethodLabels: Record<InvoicePaymentMethod, string> = {
+  CASH: "Tunai",
+  PAYMENT_GATEWAY: "Payment Gateway",
+}
+
+export const paymentTransactionStatusLabels: Record<
+  PaymentTransactionStatus,
+  string
+> = {
+  PENDING: "Menunggu Pembayaran",
+  PENDING_REVIEW: "Menunggu Peninjauan",
+  SETTLED: "Lunas",
+  EXPIRED: "Kedaluwarsa",
+  CANCELLED: "Dibatalkan",
+  DENIED: "Ditolak",
+  FAILED: "Gagal",
+  REFUNDED: "Dikembalikan",
+}
+
+export function isActivePaymentStatus(status: PaymentTransactionStatus) {
+  return status === "PENDING" || status === "PENDING_REVIEW"
+}
+
 export const tutorPayoutStatusLabels: Record<TutorPayoutStatus, string> = {
   ISSUED: "Belum Dibayar",
   PAID: "Sudah Dibayar",
@@ -386,6 +445,26 @@ export function getInvoice(id: string) {
 
 export function getMyInvoice(id: string) {
   return apiFetch<InvoiceDetail>(`/invoices/my/${id}`)
+}
+
+export function createInvoicePayment(id: string) {
+  return apiFetch<InvoicePaymentInit>(`/invoices/my/${id}/payment`, {
+    method: "POST",
+  })
+}
+
+export function syncMyInvoicePayment(id: string, orderId?: string) {
+  return apiFetch<InvoiceDetail>(`/invoices/my/${id}/payment/sync`, {
+    method: "POST",
+    body: orderId ? { orderId } : {},
+  })
+}
+
+export function syncInvoicePayment(id: string, orderId?: string) {
+  return apiFetch<InvoiceDetail>(`/invoices/${id}/payment/sync`, {
+    method: "POST",
+    body: orderId ? { orderId } : {},
+  })
 }
 
 export function payInvoice(id: string) {

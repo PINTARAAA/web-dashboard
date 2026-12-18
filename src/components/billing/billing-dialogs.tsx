@@ -55,9 +55,11 @@ function SummaryRow({
 
 export function PayInvoiceDialog({
   invoice,
+  hasPendingPayment = false,
   onClose,
 }: {
   invoice: PayInvoiceTarget
+  hasPendingPayment?: boolean
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
@@ -84,15 +86,19 @@ export function PayInvoiceDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Tandai invoice sebagai lunas?</DialogTitle>
+          <DialogTitle>Tandai invoice lunas via tunai?</DialogTitle>
           <DialogDescription>
             Invoice {invoice.invoiceNumber} milik {invoice.parentName} akan
-            ditandai sudah dibayar.
+            ditandai sudah dibayar secara tunai.
+            {hasPendingPayment
+              ? " Pembayaran online yang masih menunggu akan dihentikan otomatis."
+              : ""}
           </DialogDescription>
         </DialogHeader>
         <dl className="grid gap-2.5 rounded-md border border-border/80 bg-muted/50 p-3 text-sm">
           <SummaryRow label="No. Invoice">{invoice.invoiceNumber}</SummaryRow>
           <SummaryRow label="Wali Murid">{invoice.parentName}</SummaryRow>
+          <SummaryRow label="Metode">Tunai</SummaryRow>
           <SummaryRow label="Total Tagihan">
             {formatRupiah(invoice.total)}
           </SummaryRow>

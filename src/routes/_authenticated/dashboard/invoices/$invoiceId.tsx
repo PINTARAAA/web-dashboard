@@ -1,7 +1,18 @@
-import { useState } from "react"
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
+import { useEffect, useRef, useState } from "react"
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
-import { ArrowLeftIcon, CheckCircle2Icon } from "lucide-react"
+import {
+  ArrowLeftIcon,
+  CheckCircle2Icon,
+  CreditCardIcon,
+  RefreshCwIcon,
+} from "lucide-react"
+import { toast } from "sonner"
 
 import {
   PayInvoiceDialog,
@@ -26,10 +37,16 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
+  createInvoicePayment,
   formatDateOnly,
   formatPeriodLabel,
   formatShortDate,
   invoiceDetailQuery,
+  invoicePaymentMethodLabels,
+  isActivePaymentStatus,
+  paymentTransactionStatusLabels,
+  syncInvoicePayment,
+  syncMyInvoicePayment,
 } from "@/lib/billing"
 import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
@@ -39,6 +56,23 @@ import { formatDateTime } from "@/lib/utils"
 export const Route = createFileRoute(
   "/_authenticated/dashboard/invoices/$invoiceId"
 )({
+  validateSearch: (
+    search: Record<string, unknown>
+  ): {
+    payment?: string
+    order_id?: string
+    status_code?: string
+    transaction_status?: string
+  } => ({
+    payment: typeof search.payment === "string" ? search.payment : undefined,
+    order_id: typeof search.order_id === "string" ? search.order_id : undefined,
+    status_code:
+      typeof search.status_code === "string" ? search.status_code : undefined,
+    transaction_status:
+      typeof search.transaction_status === "string"
+        ? search.transaction_status
+        : undefined,
+  }),
   beforeLoad: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery)
 
@@ -54,13 +88,94 @@ export const Route = createFileRoute(
 
 function InvoiceDetailPage() {
   const { invoiceId } = Route.useParams()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const queryClient = useQueryClient()
   const { data: session } = useSuspenseQuery(sessionQuery)
   const user = session.user
   const [payOpen, setPayOpen] = useState(false)
+  const [isRedirecting, setIsRedirecting] = useState(false)
+  const syncedOrderRef = useRef<string | null>(null)
 
   const scope = user?.role === "PARENT" ? "parent" : "admin"
-  const query = useQuery(invoiceDetailQuery(invoiceId, scope))
+  const query = useQuery({
+    ...invoiceDetailQuery(invoiceId, scope),
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: (current) => {
+      const data = current.state.data
+      if (
+        data?.status === "ISSUED" &&
+        data.payment &&
+        isActivePaymentStatus(data.payment.status)
+      ) {
+        return 5000
+      }
+      return false
+    },
+  })
   const item = query.data
+  const paymentMutation = useMutation({
+    mutationFn: () => createInvoicePayment(invoiceId),
+    onSuccess: (data) => {
+      setIsRedirecting(true)
+      window.location.assign(data.redirectUrl)
+    },
+    onError: (error) => {
+      setIsRedirecting(false)
+      toast.error(getErrorMessage(error))
+    },
+  })
+  const syncMutation = useMutation({
+    mutationFn: (orderId?: string) =>
+      scope === "parent"
+        ? syncMyInvoicePayment(invoiceId, orderId)
+        : syncInvoicePayment(invoiceId, orderId),
+    onSuccess: (detail) => {
+      queryClient.setQueryData(
+        invoiceDetailQuery(invoiceId, scope).queryKey,
+        detail
+      )
+      void queryClient.invalidateQueries({ queryKey: ["invoices"] })
+      if (detail.status === "PAID") {
+        toast.success("Pembayaran berhasil dikonfirmasi. Invoice telah lunas.")
+      } else if (detail.payment?.status === "EXPIRED") {
+        toast.info("Transaksi pembayaran sudah kedaluwarsa.")
+      } else if (
+        detail.payment &&
+        isActivePaymentStatus(detail.payment.status)
+      ) {
+        toast.info("Pembayaran masih menunggu konfirmasi dari Midtrans.")
+      } else if (detail.payment) {
+        toast.info(
+          `Status pembayaran: ${paymentTransactionStatusLabels[detail.payment.status]}.`
+        )
+      }
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error))
+    },
+  })
+
+  const syncPaymentStatus = syncMutation.mutate
+
+  useEffect(() => {
+    if (search.payment !== "finish" || !search.order_id) return
+    const orderId = search.order_id
+    if (syncedOrderRef.current === orderId) return
+    syncedOrderRef.current = orderId
+    syncPaymentStatus(orderId)
+    void navigate({
+      search: (previous) => ({
+        ...previous,
+        payment: undefined,
+        order_id: undefined,
+        status_code: undefined,
+        transaction_status: undefined,
+      }),
+      replace: true,
+    })
+  }, [search.payment, search.order_id, navigate, syncPaymentStatus])
 
   if (!user) {
     return null
@@ -68,6 +183,9 @@ function InvoiceDetailPage() {
 
   const pageLabel = user.role === "ADMIN" ? "Tagihan Wali" : "Tagihan"
   const canPay = user.role === "ADMIN" && item?.status === "ISSUED"
+  const paymentActive = item?.payment
+    ? isActivePaymentStatus(item.payment.status)
+    : false
   const payTarget: PayInvoiceTarget | null = item
     ? {
         id: item.id,
@@ -167,14 +285,30 @@ function InvoiceDetailPage() {
                     </p>
                   </div>
 
-                  {canPay && payTarget ? (
-                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {user.role === "PARENT" &&
+                    item.status === "ISSUED" ? (
+                      <Button
+                        disabled={
+                          paymentMutation.isPending || isRedirecting
+                        }
+                        onClick={() => paymentMutation.mutate()}
+                      >
+                        <CreditCardIcon data-icon="inline-start" />
+                        {paymentMutation.isPending || isRedirecting
+                          ? "Mengarahkan..."
+                          : paymentActive
+                            ? "Lanjutkan Pembayaran"
+                            : "Bayar Online"}
+                      </Button>
+                    ) : null}
+                    {canPay && payTarget ? (
                       <Button onClick={() => setPayOpen(true)}>
                         <CheckCircle2Icon data-icon="inline-start" />
                         Tandai Lunas
                       </Button>
-                    </div>
-                  ) : null}
+                    ) : null}
+                  </div>
                 </div>
               </div>
 
@@ -213,8 +347,88 @@ function InvoiceDetailPage() {
                           </span>
                         )}
                       </DetailField>
+                      {item.status === "PAID" ? (
+                        <DetailField label="Metode pembayaran">
+                          {item.paymentMethod
+                            ? invoicePaymentMethodLabels[item.paymentMethod]
+                            : "-"}
+                        </DetailField>
+                      ) : null}
                     </dl>
                   </DetailSection>
+
+                  {item.payment ? (
+                    <DetailSection
+                      title="Pembayaran Online"
+                      description="Transaksi payment gateway terakhir untuk invoice ini."
+                    >
+                      <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                        <DetailField label="Order ID">
+                          <span className="font-mono text-xs">
+                            {item.payment.orderId}
+                          </span>
+                        </DetailField>
+                        <DetailField label="Status">
+                          {paymentTransactionStatusLabels[
+                            item.payment.status
+                          ]}
+                        </DetailField>
+                        <DetailField label="Tipe pembayaran">
+                          {item.payment.paymentType ?? "-"}
+                        </DetailField>
+                        <DetailField label="Kedaluwarsa">
+                          {item.payment.expiresAt
+                            ? formatDateTime(item.payment.expiresAt)
+                            : "-"}
+                        </DetailField>
+                        {item.payment.transactionId ? (
+                          <DetailField label="Transaction ID">
+                            <span className="font-mono text-xs">
+                              {item.payment.transactionId}
+                            </span>
+                          </DetailField>
+                        ) : null}
+                        {item.payment.settledAt ? (
+                          <DetailField label="Waktu lunas">
+                            {formatDateTime(item.payment.settledAt)}
+                          </DetailField>
+                        ) : null}
+                      </dl>
+                      {item.status === "ISSUED" && paymentActive ? (
+                        <p className="mt-4 rounded-md border border-border/80 bg-muted/40 px-3 py-2 text-[13px] text-muted-foreground">
+                          Selesaikan pembayaran di halaman Midtrans. Status
+                          invoice akan diperbarui otomatis setelah pembayaran
+                          diterima.
+                        </p>
+                      ) : null}
+                      {item.status === "ISSUED" &&
+                      item.payment.status === "EXPIRED" ? (
+                        <p className="mt-4 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-700 dark:text-amber-400">
+                          Transaksi sebelumnya sudah kedaluwarsa. Buat
+                          pembayaran online baru untuk melanjutkan.
+                        </p>
+                      ) : null}
+                      {item.status === "ISSUED" ? (
+                        <div className="mt-4">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={syncMutation.isPending}
+                            onClick={() => {
+                              if (item.payment) {
+                                syncMutation.mutate(item.payment.orderId)
+                              }
+                            }}
+                          >
+                            <RefreshCwIcon data-icon="inline-start" />
+                            {syncMutation.isPending
+                              ? "Memeriksa..."
+                              : "Cek Status Pembayaran"}
+                          </Button>
+                        </div>
+                      ) : null}
+                    </DetailSection>
+                  ) : null}
 
                   <DetailSection
                     title="Rincian Tagihan"
@@ -307,8 +521,14 @@ function InvoiceDetailPage() {
                           title="Pembayaran"
                           detail={
                             item.paidAt
-                              ? formatDateTime(item.paidAt)
-                              : "Menunggu pembayaran"
+                              ? `${formatDateTime(item.paidAt)}${
+                                  item.paymentMethod
+                                    ? ` · ${invoicePaymentMethodLabels[item.paymentMethod]}`
+                                    : ""
+                                }`
+                              : paymentActive
+                                ? "Menunggu konfirmasi pembayaran"
+                                : "Menunggu pembayaran"
                           }
                         />
                       </ol>
@@ -328,6 +548,7 @@ function InvoiceDetailPage() {
               {payOpen && payTarget ? (
                 <PayInvoiceDialog
                   invoice={payTarget}
+                  hasPendingPayment={paymentActive}
                   onClose={() => setPayOpen(false)}
                 />
               ) : null}

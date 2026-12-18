@@ -61,6 +61,19 @@ export function createTutorColumns({
         ),
     },
     {
+      accessorKey: "lastEducation",
+      header: "Pendidikan Terakhir",
+      meta: { title: "Pendidikan Terakhir" },
+      cell: ({ row }) =>
+        row.original.lastEducation ? (
+          <span className="max-w-56 whitespace-normal">
+            {row.original.lastEducation}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
+    },
+    {
       accessorKey: "status",
       header: "Status",
       meta: { title: "Status", sortable: true },

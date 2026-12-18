@@ -90,6 +90,7 @@ export function TutorProfileEditor({
   const [profileValues, setProfileValues] = useState<TutorProfileFormValues>(
     () => ({
       bio: tutor.bio ?? "",
+      lastEducation: tutor.lastEducation ?? "",
       address: tutor.address ?? "",
       latitude: tutor.latitude === null ? "" : String(tutor.latitude),
       longitude: tutor.longitude === null ? "" : String(tutor.longitude),
@@ -212,6 +213,7 @@ export function TutorProfileEditor({
 
     updateProfileMutation.mutate({
       bio: data.bio.trim() || null,
+      lastEducation: data.lastEducation,
       address: data.address.trim() || null,
       latitude: hasCoordinates ? Number(data.latitude) : null,
       longitude: hasCoordinates ? Number(data.longitude) : null,
@@ -259,6 +261,7 @@ export function TutorProfileEditor({
 
   const isProfileIncomplete =
     !tutor.bio ||
+    !tutor.lastEducation ||
     tutor.latitude === null ||
     tutor.subjects.length === 0 ||
     tutor.availability.length === 0
@@ -273,61 +276,64 @@ export function TutorProfileEditor({
         <div className="mb-6 rounded-md border bg-muted/40 px-4 py-3 text-sm">
           <p className="font-medium">Profil tutor belum lengkap</p>
           <p className="mt-1 text-muted-foreground">
-            Lengkapi bio, alamat dan titik lokasi, kemampuan ajar, serta
-            ketersediaan waktu agar tutor dapat masuk kandidat pencocokan siswa.
+            Lengkapi bio, pendidikan terakhir, alamat dan titik lokasi,
+            kemampuan ajar, serta ketersediaan waktu agar tutor dapat masuk
+            kandidat pencocokan siswa.
           </p>
         </div>
       ) : null}
 
-      <FormSection
-        title="Data Akun"
-        description="Nama, email, dan nomor telepon mengikuti data akun yang dikelola Admin."
-      >
-        <FieldGroup>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="tutor-name">Nama</FieldLabel>
-              <Input id="tutor-name" value={tutor.name} readOnly />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="tutor-email">Email</FieldLabel>
-              <Input
-                id="tutor-email"
-                value={tutor.email ?? ""}
-                placeholder="—"
-                readOnly
-              />
-            </Field>
-          </div>
-          <Field>
-            <FieldLabel htmlFor="tutor-phone">Nomor telepon</FieldLabel>
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                id="tutor-phone"
-                value={tutor.phone ?? ""}
-                placeholder="—"
-                readOnly
-                className="sm:max-w-xs"
-              />
-              {tutor.phone && getWhatsAppUrl(tutor.phone) ? (
-                <a
-                  href={getWhatsAppUrl(tutor.phone) ?? undefined}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={buttonVariants({ variant: "link" })}
-                >
-                  Hubungi di WhatsApp
-                  <ExternalLinkIcon />
-                </a>
-              ) : null}
+      {!isSelf ? (
+        <FormSection
+          title="Data Akun"
+          description="Nama, email, dan nomor telepon mengikuti data akun yang dikelola Admin."
+        >
+          <FieldGroup>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="tutor-name">Nama</FieldLabel>
+                <Input id="tutor-name" value={tutor.name} readOnly />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="tutor-email">Email</FieldLabel>
+                <Input
+                  id="tutor-email"
+                  value={tutor.email ?? ""}
+                  placeholder="—"
+                  readOnly
+                />
+              </Field>
             </div>
-          </Field>
-        </FieldGroup>
-      </FormSection>
+            <Field>
+              <FieldLabel htmlFor="tutor-phone">Nomor telepon</FieldLabel>
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  id="tutor-phone"
+                  value={tutor.phone ?? ""}
+                  placeholder="—"
+                  readOnly
+                  className="sm:max-w-xs"
+                />
+                {tutor.phone && getWhatsAppUrl(tutor.phone) ? (
+                  <a
+                    href={getWhatsAppUrl(tutor.phone) ?? undefined}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonVariants({ variant: "link" })}
+                  >
+                    Hubungi di WhatsApp
+                    <ExternalLinkIcon />
+                  </a>
+                ) : null}
+              </div>
+            </Field>
+          </FieldGroup>
+        </FormSection>
+      ) : null}
 
       <FormSection
         title="Profil & Lokasi"
-        description="Informasi singkat serta alamat dan titik lokasi tempat tinggal atau lokasi mengajar."
+        description="Informasi singkat, pendidikan terakhir, serta alamat dan titik lokasi tempat tinggal atau lokasi mengajar."
       >
         <form noValidate onSubmit={handleProfileSubmit}>
           <FieldGroup>
@@ -345,6 +351,25 @@ export function TutorProfileEditor({
               />
               {profileErrors.bio ? (
                 <FieldError>{profileErrors.bio}</FieldError>
+              ) : null}
+            </Field>
+
+            <Field data-invalid={Boolean(profileErrors.lastEducation)}>
+              <FieldLabel htmlFor="tutor-last-education">
+                Pendidikan terakhir
+              </FieldLabel>
+              <Input
+                id="tutor-last-education"
+                placeholder="Contoh: S1 Teknik Informatika Universitas Negeri Surabaya"
+                value={profileValues.lastEducation}
+                disabled={isSavingProfile}
+                aria-invalid={Boolean(profileErrors.lastEducation)}
+                onChange={(event) =>
+                  updateProfileField("lastEducation", event.target.value)
+                }
+              />
+              {profileErrors.lastEducation ? (
+                <FieldError>{profileErrors.lastEducation}</FieldError>
               ) : null}
             </Field>
 

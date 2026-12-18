@@ -17,6 +17,11 @@ const optionalCoordinateSchema = (label: string, min: number, max: number) =>
 export const tutorProfileFormSchema = z
   .object({
     bio: z.string(),
+    lastEducation: z
+      .string()
+      .trim()
+      .min(1, "Pendidikan terakhir wajib diisi.")
+      .max(160, "Pendidikan terakhir maksimal 160 karakter."),
     address: z.string(),
     latitude: optionalCoordinateSchema("Latitude", -90, 90),
     longitude: optionalCoordinateSchema("Longitude", -180, 180),

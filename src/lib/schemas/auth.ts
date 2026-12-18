@@ -59,6 +59,45 @@ export const forgotPasswordSchema = z.object({
     ),
 })
 
+export const profileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Nama minimal 2 karakter.")
+    .max(120, "Nama maksimal 120 karakter."),
+})
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter.")
+      .max(72, "Password baru maksimal 72 karakter."),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Password tidak sama.",
+    path: ["confirmPassword"],
+  })
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(8, "Password minimal 8 karakter.")
+      .max(72, "Password maksimal 72 karakter."),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Password tidak sama.",
+    path: ["confirmPassword"],
+  })
+
+export type ProfileValues = z.input<typeof profileSchema>
+export type ChangePasswordValues = z.input<typeof changePasswordSchema>
+export type ResetPasswordValues = z.input<typeof resetPasswordSchema>
+
 export type LoginValues = z.input<typeof loginSchema>
 export type SignupValues = z.input<typeof signupSchema>
 

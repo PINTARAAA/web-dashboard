@@ -15,9 +15,10 @@ import { Route as AuthenticatedRouteRouteImport } from "./routes/_authenticated/
 import { Route as AuthRouteRouteImport } from "./routes/auth/route"
 import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password"
 import { Route as AuthLoginRouteImport } from "./routes/auth/login"
+import { Route as AuthResetPasswordRouteImport } from "./routes/auth/reset-password"
 import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
 import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard/index"
-import { Route as AuthenticatedDashboardTutorProfileRouteImport } from "./routes/_authenticated/dashboard/tutor-profile"
+import { Route as AuthenticatedDashboardProfileRouteImport } from "./routes/_authenticated/dashboard/profile"
 import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard/users"
 import { Route as AuthenticatedDashboardActivitiesIndexRouteImport } from "./routes/_authenticated/dashboard/activities/index"
 import { Route as AuthenticatedDashboardInvoicesIndexRouteImport } from "./routes/_authenticated/dashboard/invoices/index"
@@ -77,6 +78,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: "/login",
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: "/reset-password",
+  path: "/reset-password",
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: "/signup",
   path: "/signup",
@@ -88,10 +94,10 @@ const AuthenticatedDashboardIndexRoute =
     path: "/dashboard/",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedDashboardTutorProfileRoute =
-  AuthenticatedDashboardTutorProfileRouteImport.update({
-    id: "/dashboard/tutor-profile",
-    path: "/dashboard/tutor-profile",
+const AuthenticatedDashboardProfileRoute =
+  AuthenticatedDashboardProfileRouteImport.update({
+    id: "/dashboard/profile",
+    path: "/dashboard/profile",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardUsersRoute =
@@ -284,8 +290,9 @@ export interface FileRoutesByFullPath {
   "/$": typeof SplatRoute
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/signup": typeof AuthSignupRoute
-  "/dashboard/tutor-profile": typeof AuthenticatedDashboardTutorProfileRoute
+  "/dashboard/profile": typeof AuthenticatedDashboardProfileRoute
   "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/dashboard/": typeof AuthenticatedDashboardIndexRoute
   "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
@@ -323,8 +330,9 @@ export interface FileRoutesByTo {
   "/$": typeof SplatRoute
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/signup": typeof AuthSignupRoute
-  "/dashboard/tutor-profile": typeof AuthenticatedDashboardTutorProfileRoute
+  "/dashboard/profile": typeof AuthenticatedDashboardProfileRoute
   "/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/dashboard": typeof AuthenticatedDashboardIndexRoute
   "/dashboard/invoices/$invoiceId": typeof AuthenticatedDashboardInvoicesInvoiceIdRoute
@@ -363,8 +371,9 @@ export interface FileRoutesById {
   "/$": typeof SplatRoute
   "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/signup": typeof AuthSignupRoute
-  "/_authenticated/dashboard/tutor-profile": typeof AuthenticatedDashboardTutorProfileRoute
+  "/_authenticated/dashboard/profile": typeof AuthenticatedDashboardProfileRoute
   "/_authenticated/dashboard/users": typeof AuthenticatedDashboardUsersRoute
   "/_authenticated/dashboard/": typeof AuthenticatedDashboardIndexRoute
   "/_authenticated/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
@@ -404,8 +413,9 @@ export interface FileRouteTypes {
     | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
+    | "/auth/reset-password"
     | "/auth/signup"
-    | "/dashboard/tutor-profile"
+    | "/dashboard/profile"
     | "/dashboard/users"
     | "/dashboard/"
     | "/dashboard/master-data/education-levels"
@@ -443,8 +453,9 @@ export interface FileRouteTypes {
     | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
+    | "/auth/reset-password"
     | "/auth/signup"
-    | "/dashboard/tutor-profile"
+    | "/dashboard/profile"
     | "/dashboard/users"
     | "/dashboard"
     | "/dashboard/invoices/$invoiceId"
@@ -482,8 +493,9 @@ export interface FileRouteTypes {
     | "/$"
     | "/auth/forgot-password"
     | "/auth/login"
+    | "/auth/reset-password"
     | "/auth/signup"
-    | "/_authenticated/dashboard/tutor-profile"
+    | "/_authenticated/dashboard/profile"
     | "/_authenticated/dashboard/users"
     | "/_authenticated/dashboard/"
     | "/_authenticated/dashboard/master-data/education-levels"
@@ -567,6 +579,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    "/auth/reset-password": {
+      id: "/auth/reset-password"
+      path: "/reset-password"
+      fullPath: "/auth/reset-password"
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     "/auth/signup": {
       id: "/auth/signup"
       path: "/signup"
@@ -581,11 +600,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    "/_authenticated/dashboard/tutor-profile": {
-      id: "/_authenticated/dashboard/tutor-profile"
-      path: "/dashboard/tutor-profile"
-      fullPath: "/dashboard/tutor-profile"
-      preLoaderRoute: typeof AuthenticatedDashboardTutorProfileRouteImport
+    "/_authenticated/dashboard/profile": {
+      id: "/_authenticated/dashboard/profile"
+      path: "/dashboard/profile"
+      fullPath: "/dashboard/profile"
+      preLoaderRoute: typeof AuthenticatedDashboardProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/users": {
@@ -816,7 +835,7 @@ const AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren =
   )
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedDashboardTutorProfileRoute: typeof AuthenticatedDashboardTutorProfileRoute
+  AuthenticatedDashboardProfileRoute: typeof AuthenticatedDashboardProfileRoute
   AuthenticatedDashboardUsersRoute: typeof AuthenticatedDashboardUsersRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardMasterDataEducationLevelsRouteRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
@@ -847,8 +866,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedDashboardTutorProfileRoute:
-    AuthenticatedDashboardTutorProfileRoute,
+  AuthenticatedDashboardProfileRoute: AuthenticatedDashboardProfileRoute,
   AuthenticatedDashboardUsersRoute: AuthenticatedDashboardUsersRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedDashboardMasterDataEducationLevelsRouteRoute:
@@ -909,12 +927,14 @@ const AuthenticatedRouteRouteWithChildren =
 interface AuthRouteRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSignupRoute: typeof AuthSignupRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSignupRoute: AuthSignupRoute,
 }
 

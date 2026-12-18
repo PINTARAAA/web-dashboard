@@ -1,6 +1,7 @@
 import {
   ApiError,
   apiFetch,
+  apiFetchBlob,
   setAccessToken,
   setAuthRefreshHandler,
 } from "@/lib/http"
@@ -15,6 +16,7 @@ export type PublicUser = {
   phone: string | null
   role: UserRole
   status: UserStatus
+  avatarUrl: string | null
   createdAt: string
   updatedAt: string
 }
@@ -115,6 +117,55 @@ export async function forgotPassword(email: string) {
   return apiFetch<MessageResponse>("/auth/forgot-password", {
     method: "POST",
     body: { email },
+    auth: false,
+    skipRefresh: true,
+  })
+}
+
+export async function updateMe(input: { name: string }) {
+  return apiFetch<PublicUser>("/auth/me", {
+    method: "PATCH",
+    body: input,
+  })
+}
+
+export async function uploadAvatar(photo: File) {
+  const formData = new FormData()
+  formData.set("photo", photo)
+
+  return apiFetch<PublicUser>("/auth/me/avatar", {
+    method: "POST",
+    body: formData,
+  })
+}
+
+export async function deleteAvatar() {
+  return apiFetch<PublicUser>("/auth/me/avatar", {
+    method: "DELETE",
+  })
+}
+
+export function fetchUserAvatar(avatarUrl: string) {
+  return apiFetchBlob(avatarUrl)
+}
+
+export async function changePassword(input: {
+  currentPassword: string
+  newPassword: string
+}) {
+  return apiFetch<MessageResponse>("/auth/me/change-password", {
+    method: "POST",
+    body: input,
+  })
+}
+
+export async function resetPassword(input: {
+  token: string
+  newPassword: string
+}) {
+  return apiFetch<MessageResponse>("/auth/reset-password", {
+    method: "POST",
+    body: input,
     auth: false,
     skipRefresh: true,
   })

@@ -4,12 +4,7 @@ import { apiFetch } from "@/lib/http"
 import type { UserStatus } from "@/lib/api"
 
 export type TutorSortKey =
-  | "name"
-  | "email"
-  | "phone"
-  | "status"
-  | "createdAt"
-  | "updatedAt"
+  "name" | "email" | "phone" | "status" | "createdAt" | "updatedAt"
 
 export type TutorSubject = {
   subjectId: string
@@ -34,6 +29,7 @@ export type TutorProfileDetail = {
   phone: string | null
   status: UserStatus
   bio: string | null
+  lastEducation: string | null
   address: string | null
   latitude: number | null
   longitude: number | null
@@ -50,6 +46,7 @@ export type TutorSummary = {
   phone: string | null
   status: UserStatus
   bio: string | null
+  lastEducation: string | null
   subjectCount: number
   availabilityCount: number
   hasLocation: boolean
@@ -78,6 +75,7 @@ export type TutorListParams = {
 
 export type UpdateTutorProfileInput = {
   bio?: string | null
+  lastEducation?: string | null
   address?: string | null
   latitude?: number | null
   longitude?: number | null

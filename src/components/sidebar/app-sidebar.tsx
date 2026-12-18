@@ -11,7 +11,6 @@ import {
   GraduationCapIcon,
   HandCoinsIcon,
   HistoryIcon,
-  IdCardIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
   SchoolIcon,
@@ -170,15 +169,8 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
       ],
     },
     {
-      label: "Akun & Keuangan",
-      items: [
-        {
-          title: "Profil Tutor",
-          url: "/dashboard/tutor-profile",
-          icon: <IdCardIcon />,
-        },
-        payoutsItem,
-      ],
+      label: "Keuangan",
+      items: [payoutsItem],
     },
   ],
   PARENT: [
@@ -217,7 +209,7 @@ export function AppSidebar({
     user: {
       name: user.name,
       email: user.email ?? user.phone ?? "",
-      avatar: undefined as string | undefined,
+      avatar: user.avatarUrl,
     },
     teams: [
       {

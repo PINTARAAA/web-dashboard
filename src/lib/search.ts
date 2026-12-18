@@ -12,6 +12,10 @@ export const signupSearchSchema = z.object({
   redirect: z.string().optional().catch(undefined),
 })
 
+export const resetPasswordSearchSchema = z.object({
+  token: z.string().optional().catch(undefined),
+})
+
 export const usersSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),

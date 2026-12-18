@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { PlusIcon, Trash2Icon } from "lucide-react"
+import { InfoIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { LocationInput } from "@/components/registrations/location-input"
 import { ParentCombobox } from "@/components/registrations/parent-combobox"
+import { ScheduleSlotEditor } from "@/components/registrations/schedule-slot-editor"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
   FieldDescription,
@@ -26,11 +27,11 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import type { PublicUser, UserRole } from "@/lib/api"
+import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
 import { educationLevelsQuery, subjectsQuery } from "@/lib/master-data"
 import {
   createRegistration,
-  dayOfWeekLabels,
   registrationQuery,
   resubmitRegistration,
   studentGenderLabels,
@@ -49,10 +50,6 @@ import {
 
 const PLACEHOLDER_VALUE = "__placeholder__"
 
-const dayItems = Object.fromEntries(
-  Object.entries(dayOfWeekLabels).map(([value, label]) => [value, label])
-)
-
 function createDefaultValues(): RegistrationFormValues {
   return {
     parentId: "",
@@ -68,9 +65,7 @@ function createDefaultValues(): RegistrationFormValues {
       longitude: "",
       identityNotes: "",
     },
-    scheduleSlots: [
-      { dayOfWeek: "1", startTime: "15:00", subjectIds: [] },
-    ],
+    scheduleSlots: [{ dayOfWeek: "1", startTime: "15:00", subjectIds: [] }],
   }
 }
 
@@ -156,7 +151,7 @@ export function RegistrationForm({
   const [serverError, setServerError] = useState<string | null>(null)
   const [selectedParent, setSelectedParent] = useState<PublicUser | null>(null)
 
-  const levelsQuery = useQuery(educationLevelsQuery(true))
+  const levelsQuery = useQuery(educationLevelsQuery(true, true))
   const levels = useMemo(() => {
     return [...(levelsQuery.data ?? [])]
       .filter((level) => level.isActive || level.id === values.student.levelId)
@@ -171,6 +166,8 @@ export function RegistrationForm({
       .filter((grade) => grade.isActive || grade.id === values.student.gradeId)
       .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
   }, [selectedLevel, values.student.gradeId])
+  const activeTariff = selectedLevel?.activeTariff ?? null
+  const durationMinutes = activeTariff?.sessionDurationMinutes ?? null
 
   const subjectsQueryResult = useQuery({
     ...subjectsQuery({
@@ -245,19 +242,6 @@ export function RegistrationForm({
     clearErrors("student.levelId", "student.gradeId", "scheduleSlots")
   }
 
-  function toggleSlotSubject(
-    index: number,
-    subjectId: string,
-    checked: boolean
-  ) {
-    const current = values.scheduleSlots[index]?.subjectIds ?? []
-    updateSlot(index, {
-      subjectIds: checked
-        ? [...current, subjectId]
-        : current.filter((id) => id !== subjectId),
-    })
-  }
-
   function updateSlot(index: number, updates: Partial<ScheduleSlotFormValues>) {
     setValues((previous) => ({
       ...previous,
@@ -268,19 +252,14 @@ export function RegistrationForm({
     clearErrors("scheduleSlots", `scheduleSlots.${index}`)
   }
 
-  function addSlot() {
+  function addSlot(slot: ScheduleSlotFormValues) {
     setValues((previous) => {
-      const nextDay = (previous.scheduleSlots.length % 7) + 1
+      if (previous.scheduleSlots.length >= 7) {
+        return previous
+      }
       return {
         ...previous,
-        scheduleSlots: [
-          ...previous.scheduleSlots,
-          {
-            dayOfWeek: String(nextDay),
-            startTime: "15:00",
-            subjectIds: [],
-          },
-        ],
+        scheduleSlots: [...previous.scheduleSlots, slot],
       }
     })
     clearErrors("scheduleSlots")
@@ -727,7 +706,14 @@ export function RegistrationForm({
         >
           <FieldGroup>
             <Field data-invalid={Boolean(errors.scheduleSlots)}>
-              <FieldLabel>Slot jadwal rutin</FieldLabel>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <FieldLabel>Slot jadwal rutin</FieldLabel>
+                {durationMinutes && selectedLevel ? (
+                  <Badge variant="secondary">
+                    Durasi {durationMinutes} menit/sesi
+                  </Badge>
+                ) : null}
+              </div>
               {!values.student.levelId ? (
                 <FieldDescription>
                   Pilih jenjang pendidikan terlebih dahulu untuk melihat mata
@@ -741,170 +727,93 @@ export function RegistrationForm({
                   {getErrorMessage(subjectsQueryResult.error)}
                 </FieldError>
               ) : null}
-              <div className="mt-2 flex flex-col gap-4">
-                {values.scheduleSlots.map((slot, index) => (
-                  <div
-                    key={index}
-                    className="rounded-md border p-4"
-                  >
-                    <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr_36px] sm:items-start">
-                      <Field
-                        className="gap-1.5"
-                        data-invalid={Boolean(
-                          errors[`scheduleSlots.${index}.dayOfWeek`]
-                        )}
-                      >
-                        <FieldLabel
-                          htmlFor={`schedule-slot-day-${index}`}
-                          className="text-xs text-muted-foreground"
-                        >
-                          Hari
-                        </FieldLabel>
-                        <Select
-                          items={dayItems}
-                          value={slot.dayOfWeek}
-                          disabled={pending}
-                          onValueChange={(value) => {
-                            if (value) {
-                              updateSlot(index, { dayOfWeek: String(value) })
-                            }
-                          }}
-                        >
-                          <SelectTrigger
-                            id={`schedule-slot-day-${index}`}
-                            className="w-full"
-                            aria-invalid={Boolean(
-                              errors[`scheduleSlots.${index}.dayOfWeek`]
-                            )}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              {Object.entries(dayOfWeekLabels).map(
-                                ([value, label]) => (
-                                  <SelectItem key={value} value={value}>
-                                    {label}
-                                  </SelectItem>
-                                )
-                              )}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                        {errors[`scheduleSlots.${index}.dayOfWeek`] ? (
-                          <FieldError>
-                            {errors[`scheduleSlots.${index}.dayOfWeek`]}
-                          </FieldError>
-                        ) : null}
-                      </Field>
-                      <Field
-                        className="gap-1.5"
-                        data-invalid={Boolean(
-                          errors[`scheduleSlots.${index}.startTime`]
-                        )}
-                      >
-                        <FieldLabel
-                          htmlFor={`schedule-slot-start-${index}`}
-                          className="text-xs text-muted-foreground"
-                        >
-                          Jam mulai
-                        </FieldLabel>
-                        <Input
-                          id={`schedule-slot-start-${index}`}
-                          type="time"
-                          value={slot.startTime}
-                          disabled={pending}
-                          aria-invalid={Boolean(
-                            errors[`scheduleSlots.${index}.startTime`]
-                          )}
-                          onChange={(event) =>
-                            updateSlot(index, { startTime: event.target.value })
-                          }
-                        />
-                        {errors[`scheduleSlots.${index}.startTime`] ? (
-                          <FieldError>
-                            {errors[`scheduleSlots.${index}.startTime`]}
-                          </FieldError>
-                        ) : null}
-                      </Field>
-                      <div className="flex justify-end sm:pt-6">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={pending || values.scheduleSlots.length <= 1}
-                          aria-label={`Hapus slot jadwal ${index + 1}`}
-                          onClick={() => removeSlot(index)}
-                        >
-                          <Trash2Icon />
-                        </Button>
-                      </div>
-                    </div>
-                    <div className="mt-4">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        Mata pelajaran
-                      </p>
-                      {subjects.length === 0 ? (
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          Tidak ada mata pelajaran yang tersedia untuk jenjang
-                          ini.
-                        </p>
-                      ) : (
-                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                          {subjects.map((subject) => {
-                            const id = `slot-${index}-subject-${subject.id}`
-                            return (
-                              <div key={subject.id} className="flex items-center gap-2">
-                                <Checkbox
-                                  id={id}
-                                  checked={slot.subjectIds.includes(subject.id)}
-                                  disabled={pending}
-                                  onCheckedChange={(checked) =>
-                                    toggleSlotSubject(
-                                      index,
-                                      subject.id,
-                                      checked === true
-                                    )
-                                  }
-                                />
-                                <FieldLabel htmlFor={id} className="font-normal">
-                                  {subject.name}
-                                </FieldLabel>
-                              </div>
-                            )
-                          })}
-                        </div>
-                      )}
-                      {errors[`scheduleSlots.${index}.subjectIds`] ? (
-                        <FieldError>
-                          {errors[`scheduleSlots.${index}.subjectIds`]}
-                        </FieldError>
-                      ) : null}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={pending || values.scheduleSlots.length >= 7}
-                  onClick={addSlot}
-                >
-                  <PlusIcon data-icon="inline-start" />
-                  Tambah slot jadwal
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  {values.scheduleSlots.length} slot ={" "}
-                  {values.scheduleSlots.length} sesi per minggu
-                </span>
-              </div>
+              <ScheduleSlotEditor
+                slots={values.scheduleSlots}
+                subjects={subjects}
+                durationMinutes={durationMinutes}
+                errors={errors}
+                disabled={pending}
+                canAdd={
+                  Boolean(values.student.levelId) &&
+                  !subjectsQueryResult.isLoading &&
+                  !subjectsQueryResult.isError &&
+                  subjects.length > 0
+                }
+                onAddSlot={addSlot}
+                onUpdateSlot={updateSlot}
+                onRemoveSlot={removeSlot}
+              />
               {errors.scheduleSlots ? (
                 <FieldError>{errors.scheduleSlots}</FieldError>
               ) : null}
             </Field>
           </FieldGroup>
+        </FormSection>
+
+        <FormSection
+          title="Rincian Biaya"
+          description="Estimasi biaya berdasarkan tarif aktif jenjang dan jumlah slot jadwal mingguan."
+        >
+          {!selectedLevel ? (
+            <p className="text-sm text-muted-foreground">
+              Pilih jenjang pendidikan terlebih dahulu untuk melihat rincian
+              biaya.
+            </p>
+          ) : !activeTariff ? (
+            <p className="text-sm text-muted-foreground">
+              Tarif untuk jenjang ini belum tersedia.
+            </p>
+          ) : (
+            <>
+              <div className="space-y-2.5 text-[13px]">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">
+                    Tarif per sesi
+                    {durationMinutes ? ` (${durationMinutes} menit)` : ""}
+                  </span>
+                  <span className="font-mono font-medium tabular-nums">
+                    {formatRupiah(activeTariff.pricePerSession)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Jumlah sesi</span>
+                  <span className="font-mono font-medium tabular-nums">
+                    {values.scheduleSlots.length} sesi/minggu
+                  </span>
+                </div>
+              </div>
+
+              <div className="my-3.5 border-t" />
+
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-semibold">Estimasi per bulan</p>
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground tabular-nums">
+                    (4 minggu &middot;{" "}
+                    {formatRupiah(
+                      activeTariff.pricePerSession * values.scheduleSlots.length
+                    )}
+                    /minggu)
+                  </p>
+                </div>
+                <p className="font-mono text-xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
+                  {formatRupiah(
+                    activeTariff.pricePerSession *
+                      values.scheduleSlots.length *
+                      4
+                  )}
+                </p>
+              </div>
+
+              <div className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+                <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/70" />
+                <p>
+                  Estimasi biaya dapat berubah mengikuti tarif aktif jenjang.
+                  Biaya final mengacu pada tarif saat sesi tercatat.
+                </p>
+              </div>
+            </>
+          )}
         </FormSection>
 
         {serverError ? (

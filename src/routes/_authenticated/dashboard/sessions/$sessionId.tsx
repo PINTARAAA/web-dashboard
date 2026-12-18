@@ -1,16 +1,20 @@
 import { useState } from "react"
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import {
   ArrowLeftIcon,
   CalendarClockIcon,
   CheckCircle2Icon,
+  FileTextIcon,
+  ImageIcon,
+  ShieldCheckIcon,
   UserIcon,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { AttendanceDialog } from "@/components/sessions/attendance-dialog"
-import { ScheduleDialog } from "@/components/sessions/schedule-dialog"
+import { SessionPhoto } from "@/components/sessions/session-photo"
 import { SessionStatusBadge } from "@/components/sessions/session-status-badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -21,11 +25,13 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { assignmentsQuery } from "@/lib/assignments"
 import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
-import { sessionQuery as lessonSessionQuery } from "@/lib/sessions"
+import {
+  sessionQuery as lessonSessionQuery,
+  verifySession,
+} from "@/lib/sessions"
 import { formatDateTime } from "@/lib/utils"
 
 export const Route = createFileRoute(
@@ -62,37 +68,45 @@ function DetailField({
 
 function SessionDetailPage() {
   const { sessionId } = Route.useParams()
-  const { data: authSession } = useSuspenseQuery(sessionQuery)
-  const user = authSession.user
-  const [scheduleOpen, setScheduleOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const { data: authSession } = useQuery(sessionQuery)
+  const user = authSession?.user
   const [attendanceOpen, setAttendanceOpen] = useState(false)
 
   const query = useQuery(lessonSessionQuery(sessionId))
   const item = query.data
-  const canManage =
-    user?.role === "ADMIN" || user?.role === "TUTOR"
 
-  const assignmentQueryResult = useQuery({
-    ...assignmentsQuery({
-      assignmentId: item?.assignmentId,
-      limit: 1,
-    }),
-    enabled: Boolean(item?.assignmentId && canManage),
+  const verifyMutation = useMutation({
+    mutationFn: () => verifySession(sessionId),
+    onSuccess: (updated) => {
+      toast.success(
+        updated.status === "COMPLETED"
+          ? "Sesi terverifikasi dan tercatat terlaksana."
+          : "Verifikasi Anda tersimpan. Menunggu verifikasi pihak lain."
+      )
+      void queryClient.invalidateQueries({ queryKey: ["sessions"] })
+      void queryClient.invalidateQueries({
+        queryKey: ["sessions", "detail", sessionId],
+      })
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error))
+    },
   })
-  const assignment = assignmentQueryResult.data?.data[0]
 
   if (!user) {
     return null
   }
 
-  const canReschedule =
-    canManage && item?.status === "SCHEDULED"
-  const canRecordAttendance =
-    (user.role === "TUTOR" && item?.status === "SCHEDULED") ||
-    user.role === "ADMIN"
+  const canVerify =
+    item?.status === "PENDING_VERIFICATION" &&
+    ((user.role === "TUTOR" &&
+      item.tutorId === user.id &&
+      !item.tutorVerifiedAt) ||
+      (user.role === "PARENT" && !item.parentVerifiedAt))
 
-  const subjectOptions =
-    assignment?.subjects ?? item?.subjects ?? []
+  const canCorrectAttendance =
+    user.role === "ADMIN" && item !== undefined
 
   return (
     <>
@@ -157,38 +171,40 @@ function SessionDetailPage() {
                   <SessionStatusBadge status={item.status} />
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {formatDateOnly(item.sessionDate)} · {item.startTime} ·{" "}
-                  {item.tutorName}
+                  {formatDateOnly(item.sessionDate)} · {item.startTime}
+                  {item.endTime ? `–${item.endTime}` : ""} · {item.tutorName}
                 </p>
               </div>
 
-              {canReschedule || canRecordAttendance ? (
+              {canVerify || canCorrectAttendance ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  {canReschedule ? (
+                  {canVerify ? (
                     <Button
-                      variant="outline"
-                      onClick={() => setScheduleOpen(true)}
+                      disabled={verifyMutation.isPending}
+                      onClick={() => verifyMutation.mutate()}
                     >
-                      Ubah Jadwal
+                      <CheckCircle2Icon data-icon="inline-start" />
+                      {verifyMutation.isPending
+                        ? "Memverifikasi..."
+                        : "Verifikasi Sesi"}
                     </Button>
                   ) : null}
-                  {canRecordAttendance ? (
-                    <Button onClick={() => setAttendanceOpen(true)}>
-                      <CheckCircle2Icon data-icon="inline-start" />
-                      {item.status === "SCHEDULED"
-                        ? "Catat Kehadiran"
-                        : "Koreksi Kehadiran"}
+                  {canCorrectAttendance ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => setAttendanceOpen(true)}
+                    >
+                      Koreksi Kehadiran
                     </Button>
                   ) : null}
                 </div>
               ) : null}
             </div>
 
-            {item.status !== "SCHEDULED" &&
-            user.role === "TUTOR" ? (
+            {item.status === "PENDING_VERIFICATION" ? (
               <div className="rounded-md border px-4 py-3 text-sm text-muted-foreground">
-                Sesi ini sudah tercatat. Perubahan status hanya dapat dilakukan
-                oleh Admin.
+                Sesi menunggu verifikasi Tutor dan Wali. Sesi baru dihitung
+                sebagai terlaksana setelah kedua pihak memverifikasi.
               </div>
             ) : null}
 
@@ -209,8 +225,9 @@ function SessionDetailPage() {
                       <DetailField label="Tanggal sesi">
                         {formatDateOnly(item.sessionDate)}
                       </DetailField>
-                      <DetailField label="Jam mulai">
+                      <DetailField label="Jam">
                         {item.startTime}
+                        {item.endTime ? ` – ${item.endTime}` : ""}
                       </DetailField>
                       <DetailField label="Siswa">
                         {item.studentName}
@@ -222,9 +239,11 @@ function SessionDetailPage() {
                         <SessionStatusBadge status={item.status} />
                       </DetailField>
                       <DetailField label="Mata pelajaran">
-                        {item.subjects
-                          .map((subject) => subject.name)
-                          .join(", ")}
+                        {item.subjects.length > 0
+                          ? item.subjects
+                              .map((subject) => subject.name)
+                              .join(", ")
+                          : "-"}
                       </DetailField>
                     </dl>
                   </CardContent>
@@ -233,15 +252,66 @@ function SessionDetailPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <UserIcon className="size-4" />
-                      Absensi & Tarif
+                      <FileTextIcon className="size-4" />
+                      Materi & Dokumentasi
                     </CardTitle>
                     <CardDescription>
-                      Snapshot tarif dan honor ditentukan saat sesi tercatat
-                      terlaksana.
+                      Materi yang dibahas dan foto dokumentasi sesi.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
+                    <dl className="mb-5">
+                      <DetailField label="Materi">
+                        {item.material ? (
+                          <span className="whitespace-pre-wrap font-normal">
+                            {item.material}
+                          </span>
+                        ) : (
+                          "-"
+                        )}
+                      </DetailField>
+                    </dl>
+                    <div>
+                      <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <ImageIcon className="size-4" />
+                        Foto dokumentasi
+                      </p>
+                      {item.hasPhoto ? (
+                        <SessionPhoto sessionId={item.id} />
+                      ) : (
+                        <p className="rounded-md border px-4 py-6 text-center text-sm text-muted-foreground">
+                          Sesi ini belum memiliki foto dokumentasi.
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <ShieldCheckIcon className="size-4" />
+                      Verifikasi & Tarif
+                    </CardTitle>
+                    <CardDescription>
+                      Sesi terlaksana setelah diverifikasi Tutor dan Wali.
+                      Snapshot tarif mengikuti tanggal sesi.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex flex-col gap-5">
+                    <dl className="grid gap-5 sm:grid-cols-2">
+                      <DetailField label="Verifikasi Tutor">
+                        {item.tutorVerifiedAt
+                          ? formatDateTime(item.tutorVerifiedAt)
+                          : "Belum diverifikasi"}
+                      </DetailField>
+                      <DetailField label="Verifikasi Wali">
+                        {item.parentVerifiedAt
+                          ? formatDateTime(item.parentVerifiedAt)
+                          : "Belum diverifikasi"}
+                      </DetailField>
+                    </dl>
+
                     {item.status === "COMPLETED" ? (
                       <dl className="grid gap-5 sm:grid-cols-2">
                         <DetailField label="Durasi">
@@ -278,8 +348,9 @@ function SessionDetailPage() {
                       </dl>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        Sesi belum tercatat terlaksana sehingga belum memiliki
-                        tagihan maupun honor.
+                        {item.status === "PENDING_VERIFICATION"
+                          ? "Belum memiliki tagihan maupun honor karena menunggu verifikasi kedua pihak."
+                          : "Sesi tidak ditagihkan dan tidak menghasilkan honor."}
                       </p>
                     )}
                   </CardContent>
@@ -289,7 +360,10 @@ function SessionDetailPage() {
               <aside className="lg:col-span-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Informasi Pencatatan</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                      <UserIcon className="size-4" />
+                      Informasi Pencatatan
+                    </CardTitle>
                     <CardDescription>
                       Waktu perubahan terakhir data sesi.
                     </CardDescription>
@@ -313,17 +387,9 @@ function SessionDetailPage() {
               </aside>
             </div>
 
-            {scheduleOpen ? (
-              <ScheduleDialog
-                session={item}
-                subjects={subjectOptions}
-                onClose={() => setScheduleOpen(false)}
-              />
-            ) : null}
             {attendanceOpen ? (
               <AttendanceDialog
                 session={item}
-                role={user.role}
                 onClose={() => setAttendanceOpen(false)}
               />
             ) : null}

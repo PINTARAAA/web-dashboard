@@ -9,6 +9,7 @@ const variantByStatus: Record<
   "secondary" | "default" | "destructive" | "outline"
 > = {
   SCHEDULED: "secondary",
+  PENDING_VERIFICATION: "secondary",
   COMPLETED: "default",
   ABSENT: "destructive",
   CANCELLED: "outline",

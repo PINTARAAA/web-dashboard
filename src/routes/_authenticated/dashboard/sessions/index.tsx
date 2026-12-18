@@ -4,8 +4,7 @@ import {
   useQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query"
-import { Link, createFileRoute } from "@tanstack/react-router"
-import { PlusIcon } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type {
@@ -275,19 +274,6 @@ function SessionsPage() {
                 : currentUser.role === "PARENT"
                   ? "Belum ada sesi les untuk anak Anda."
                   : "Belum ada sesi les."
-          }
-          toolbarActions={
-            currentUser.role === "ADMIN" || currentUser.role === "TUTOR" ? (
-              <Button
-                size="icon"
-                className="sm:w-auto sm:gap-1.5 sm:px-2.5"
-                aria-label="Buat sesi les"
-                render={<Link to="/dashboard/sessions/new" />}
-              >
-                <PlusIcon data-icon="inline-start" />
-                <span className="hidden sm:inline">Buat sesi</span>
-              </Button>
-            ) : null
           }
         />
       </PageContent>

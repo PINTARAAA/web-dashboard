@@ -1,14 +1,21 @@
 import { queryOptions } from "@tanstack/react-query"
 
-import { apiFetch } from "@/lib/http"
+import { apiFetch, apiFetchBlob } from "@/lib/http"
 
 export type LessonSessionStatus =
   | "SCHEDULED"
+  | "PENDING_VERIFICATION"
   | "COMPLETED"
   | "ABSENT"
   | "CANCELLED"
 
-export type AttendanceStatus = "COMPLETED" | "ABSENT" | "CANCELLED"
+export type AttendanceOutcome = "PRESENT" | "ABSENT" | "CANCELLED"
+
+export type AttendanceCorrectionStatus =
+  | "PENDING_VERIFICATION"
+  | "COMPLETED"
+  | "ABSENT"
+  | "CANCELLED"
 
 export type LessonSession = {
   id: string
@@ -20,10 +27,17 @@ export type LessonSession = {
   tutorName: string
   sessionDate: string
   startTime: string
+  endTime: string | null
   status: LessonSessionStatus
+  material: string | null
+  hasPhoto: boolean
   subjects: Array<{ id: string; name: string }>
   recordedBy: string | null
   recordedAt: string | null
+  tutorVerifiedBy: string | null
+  tutorVerifiedAt: string | null
+  parentVerifiedBy: string | null
+  parentVerifiedAt: string | null
   tariffId: string | null
   pricePerSession: number | null
   tutorFee: number | null
@@ -45,22 +59,18 @@ export type SessionListParams = {
   page?: number
   limit?: number
   assignmentId?: string
+  scheduleSlotId?: string
   status?: LessonSessionStatus
   dateFrom?: string
   dateTo?: string
   studentId?: string
 }
 
-export type CreateSessionInput = {
+export type SubmitAttendanceInput = {
   sessionDate: string
-  startTime: string
-  subjectIds: string[]
-}
-
-export type UpdateSessionScheduleInput = {
-  sessionDate?: string
-  startTime?: string
-  subjectIds?: string[]
+  status: AttendanceOutcome
+  material?: string
+  photo?: File | null
 }
 
 export type LessonScheduleSubject = {
@@ -88,13 +98,14 @@ export type LessonSchedule = {
 
 export const sessionStatusLabels: Record<LessonSessionStatus, string> = {
   SCHEDULED: "Terjadwal",
+  PENDING_VERIFICATION: "Menunggu Verifikasi",
   COMPLETED: "Terlaksana",
   ABSENT: "Tidak Hadir",
   CANCELLED: "Dibatalkan",
 }
 
-export const attendanceStatusLabels: Record<AttendanceStatus, string> = {
-  COMPLETED: "Terlaksana",
+export const attendanceStatusLabels: Record<AttendanceOutcome, string> = {
+  PRESENT: "Terlaksana",
   ABSENT: "Tidak Hadir",
   CANCELLED: "Dibatalkan",
 }
@@ -118,6 +129,7 @@ export function listSessions(params: SessionListParams = {}) {
       page: params.page,
       limit: params.limit,
       assignmentId: params.assignmentId,
+      scheduleSlotId: params.scheduleSlotId,
       status: params.status,
       dateFrom: params.dateFrom,
       dateTo: params.dateTo,
@@ -130,27 +142,43 @@ export function getSession(id: string) {
   return apiFetch<LessonSession>(`/sessions/${id}`)
 }
 
-export function createSession(
-  assignmentId: string,
-  input: CreateSessionInput
+export function submitAttendance(
+  scheduleSlotId: string,
+  input: SubmitAttendanceInput
 ) {
-  return apiFetch<LessonSession>(`/assignments/${assignmentId}/sessions`, {
+  const formData = new FormData()
+  formData.set("sessionDate", input.sessionDate)
+  formData.set("status", input.status)
+  if (input.material) {
+    formData.set("material", input.material)
+  }
+  if (input.photo) {
+    formData.set("photo", input.photo)
+  }
+
+  return apiFetch<LessonSession>(
+    `/schedule-slots/${scheduleSlotId}/attendance`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  )
+}
+
+export function verifySession(id: string) {
+  return apiFetch<LessonSession>(`/sessions/${id}/verify`, {
     method: "POST",
-    body: input,
   })
 }
 
-export function updateSessionSchedule(
+export function fetchSessionPhoto(id: string) {
+  return apiFetchBlob(`/sessions/${id}/photo`)
+}
+
+export function updateSessionAttendance(
   id: string,
-  input: UpdateSessionScheduleInput
+  status: AttendanceCorrectionStatus
 ) {
-  return apiFetch<LessonSession>(`/sessions/${id}/schedule`, {
-    method: "PATCH",
-    body: input,
-  })
-}
-
-export function updateSessionAttendance(id: string, status: AttendanceStatus) {
   return apiFetch<LessonSession>(`/sessions/${id}/attendance`, {
     method: "PATCH",
     body: { status },
@@ -174,6 +202,14 @@ export function sessionQuery(id: string) {
   return queryOptions({
     queryKey: ["sessions", "detail", id],
     queryFn: () => getSession(id),
+  })
+}
+
+export function sessionPhotoQuery(id: string) {
+  return queryOptions({
+    queryKey: ["sessions", "photo", id],
+    queryFn: () => fetchSessionPhoto(id),
+    staleTime: 5 * 60 * 1000,
   })
 }
 

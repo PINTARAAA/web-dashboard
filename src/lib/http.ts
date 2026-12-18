@@ -72,8 +72,9 @@ async function refreshAccessToken(): Promise<string | null> {
 
 async function send(path: string, options: RequestOptions) {
   const headers = new Headers()
+  const isFormData = options.body instanceof FormData
 
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !isFormData) {
     headers.set("Content-Type", "application/json")
   }
 
@@ -84,7 +85,12 @@ async function send(path: string, options: RequestOptions) {
   return fetch(`${API_BASE_URL}${path}`, {
     method: options.method ?? "GET",
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body:
+      options.body === undefined
+        ? undefined
+        : isFormData
+          ? (options.body as FormData)
+          : JSON.stringify(options.body),
     credentials: "include",
   })
 }
@@ -126,6 +132,39 @@ export async function apiFetch<T>(
   }
 
   return parseResponse<T>(response)
+}
+
+export async function apiFetchBlob(
+  path: string,
+  options: RequestOptions = {}
+): Promise<Blob> {
+  const { auth = true, skipRefresh = false, ...init } = options
+  let response = await send(path, init)
+
+  if (response.status === 401 && auth && !skipRefresh) {
+    const token = await refreshAccessToken()
+    if (token) {
+      response = await send(path, init)
+    }
+  }
+
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type") ?? ""
+    const data: unknown = contentType.includes("application/json")
+      ? await response.json()
+      : undefined
+    const body = (data ?? {}) as ApiErrorBody
+    const errors = Array.isArray(body.message)
+      ? body.message
+      : body.message
+        ? [body.message]
+        : []
+    const message =
+      errors[0] ?? body.error ?? `Request failed (${response.status})`
+    throw new ApiError(response.status, message, errors)
+  }
+
+  return response.blob()
 }
 
 export function getErrorMessage(

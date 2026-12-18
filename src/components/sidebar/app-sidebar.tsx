@@ -94,7 +94,7 @@ export function AppSidebar({
         : []),
       {
         title: "Jadwal Les",
-        url: "/dashboard/jadwal",
+        url: "/dashboard/schedule",
         icon: <CalendarClockIcon />,
       },
       {

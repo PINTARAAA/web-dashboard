@@ -1,10 +1,18 @@
 import type { ColumnDef } from "@tanstack/react-table"
+import { ClipboardCheckIcon } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { dayOfWeekLabels } from "@/lib/registrations"
 import type { ScheduleSlotItem } from "@/lib/schedules"
 
-export function createScheduleColumns(): ColumnDef<ScheduleSlotItem>[] {
-  return [
+export function createScheduleColumns({
+  canRecordAttendance,
+  onRecordAttendance,
+}: {
+  canRecordAttendance: (item: ScheduleSlotItem) => boolean
+  onRecordAttendance: (item: ScheduleSlotItem) => void
+}): ColumnDef<ScheduleSlotItem>[] {
+  const columns: ColumnDef<ScheduleSlotItem>[] = [
     {
       accessorKey: "dayOfWeek",
       header: "Hari",
@@ -69,4 +77,30 @@ export function createScheduleColumns(): ColumnDef<ScheduleSlotItem>[] {
         ),
     },
   ]
+
+  columns.push({
+    id: "actions",
+    header: "Aksi",
+    meta: { headerClassName: "text-right", className: "text-right" },
+    cell: ({ row }) =>
+      canRecordAttendance(row.original) ? (
+        <div className="flex justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={(event) => {
+              event.stopPropagation()
+              onRecordAttendance(row.original)
+            }}
+          >
+            <ClipboardCheckIcon data-icon="inline-start" />
+            Catat Absensi
+          </Button>
+        </div>
+      ) : (
+        <span className="block text-right text-muted-foreground">-</span>
+      ),
+  })
+
+  return columns
 }

@@ -116,7 +116,13 @@ export const sessionsSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
   status: z
-    .enum(["SCHEDULED", "COMPLETED", "ABSENT", "CANCELLED"])
+    .enum([
+      "SCHEDULED",
+      "PENDING_VERIFICATION",
+      "COMPLETED",
+      "ABSENT",
+      "CANCELLED",
+    ])
     .optional()
     .catch(undefined),
   dateFrom: z.string().optional().catch(undefined),
@@ -124,10 +130,6 @@ export const sessionsSearchSchema = z.object({
   studentId: z.string().optional().catch(undefined),
 })
 
-
-export const newSessionSearchSchema = z.object({
-  assignmentId: z.string().optional().catch(undefined),
-})
 
 export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
@@ -139,4 +141,3 @@ export type SubjectsSearch = z.output<typeof subjectsSearchSchema>
 export type MatchingSearch = z.output<typeof matchingSearchSchema>
 export type OffersSearch = z.output<typeof offersSearchSchema>
 export type SessionsSearch = z.output<typeof sessionsSearchSchema>
-export type NewSessionSearch = z.output<typeof newSessionSearchSchema>

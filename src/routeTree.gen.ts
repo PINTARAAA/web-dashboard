@@ -19,16 +19,16 @@ import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
 import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard/index"
 import { Route as AuthenticatedDashboardTutorProfileRouteImport } from "./routes/_authenticated/dashboard/tutor-profile"
 import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard/users"
-import { Route as AuthenticatedDashboardJadwalIndexRouteImport } from "./routes/_authenticated/dashboard/jadwal/index"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/route"
 import { Route as AuthenticatedDashboardMasterDataSubjectsRouteImport } from "./routes/_authenticated/dashboard/master-data/subjects"
 import { Route as AuthenticatedDashboardOffersIndexRouteImport } from "./routes/_authenticated/dashboard/offers/index"
 import { Route as AuthenticatedDashboardOffersOfferIdRouteImport } from "./routes/_authenticated/dashboard/offers/$offerId"
 import { Route as AuthenticatedDashboardRegistrationsIndexRouteImport } from "./routes/_authenticated/dashboard/registrations/index"
 import { Route as AuthenticatedDashboardRegistrationsNewRouteImport } from "./routes/_authenticated/dashboard/registrations/new"
+import { Route as AuthenticatedDashboardScheduleIndexRouteImport } from "./routes/_authenticated/dashboard/schedule/index"
+import { Route as AuthenticatedDashboardScheduleScheduleSlotIdRouteImport } from "./routes/_authenticated/dashboard/schedule/$scheduleSlotId"
 import { Route as AuthenticatedDashboardSessionsIndexRouteImport } from "./routes/_authenticated/dashboard/sessions/index"
 import { Route as AuthenticatedDashboardSessionsSessionIdRouteImport } from "./routes/_authenticated/dashboard/sessions/$sessionId"
-import { Route as AuthenticatedDashboardSessionsNewRouteImport } from "./routes/_authenticated/dashboard/sessions/new"
 import { Route as AuthenticatedDashboardTutorsIndexRouteImport } from "./routes/_authenticated/dashboard/tutors/index"
 import { Route as AuthenticatedDashboardTutorsTutorIdRouteImport } from "./routes/_authenticated/dashboard/tutors/$tutorId"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsIndexRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/index"
@@ -91,12 +91,6 @@ const AuthenticatedDashboardUsersRoute =
     path: "/dashboard/users",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedDashboardJadwalIndexRoute =
-  AuthenticatedDashboardJadwalIndexRouteImport.update({
-    id: "/dashboard/jadwal/",
-    path: "/dashboard/jadwal/",
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedDashboardMasterDataEducationLevelsRouteRoute =
   AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport.update({
     id: "/dashboard/master-data/education-levels",
@@ -133,6 +127,18 @@ const AuthenticatedDashboardRegistrationsNewRoute =
     path: "/dashboard/registrations/new",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardScheduleIndexRoute =
+  AuthenticatedDashboardScheduleIndexRouteImport.update({
+    id: "/dashboard/schedule/",
+    path: "/dashboard/schedule/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardScheduleScheduleSlotIdRoute =
+  AuthenticatedDashboardScheduleScheduleSlotIdRouteImport.update({
+    id: "/dashboard/schedule/$scheduleSlotId",
+    path: "/dashboard/schedule/$scheduleSlotId",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardSessionsIndexRoute =
   AuthenticatedDashboardSessionsIndexRouteImport.update({
     id: "/dashboard/sessions/",
@@ -143,12 +149,6 @@ const AuthenticatedDashboardSessionsSessionIdRoute =
   AuthenticatedDashboardSessionsSessionIdRouteImport.update({
     id: "/dashboard/sessions/$sessionId",
     path: "/dashboard/sessions/$sessionId",
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardSessionsNewRoute =
-  AuthenticatedDashboardSessionsNewRouteImport.update({
-    id: "/dashboard/sessions/new",
-    path: "/dashboard/sessions/new",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardTutorsIndexRoute =
@@ -229,12 +229,12 @@ export interface FileRoutesByFullPath {
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
-  "/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
-  "/dashboard/jadwal/": typeof AuthenticatedDashboardJadwalIndexRoute
   "/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/dashboard/schedule/": typeof AuthenticatedDashboardScheduleIndexRoute
   "/dashboard/sessions/": typeof AuthenticatedDashboardSessionsIndexRoute
   "/dashboard/tutors/": typeof AuthenticatedDashboardTutorsIndexRoute
   "/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
@@ -258,12 +258,12 @@ export interface FileRoutesByTo {
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
-  "/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
-  "/dashboard/jadwal": typeof AuthenticatedDashboardJadwalIndexRoute
   "/dashboard/offers": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/registrations": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/dashboard/schedule": typeof AuthenticatedDashboardScheduleIndexRoute
   "/dashboard/sessions": typeof AuthenticatedDashboardSessionsIndexRoute
   "/dashboard/tutors": typeof AuthenticatedDashboardTutorsIndexRoute
   "/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
@@ -290,12 +290,12 @@ export interface FileRoutesById {
   "/_authenticated/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/_authenticated/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/_authenticated/dashboard/registrations/new": typeof AuthenticatedDashboardRegistrationsNewRoute
+  "/_authenticated/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/_authenticated/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
-  "/_authenticated/dashboard/sessions/new": typeof AuthenticatedDashboardSessionsNewRoute
   "/_authenticated/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
-  "/_authenticated/dashboard/jadwal/": typeof AuthenticatedDashboardJadwalIndexRoute
   "/_authenticated/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/_authenticated/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
+  "/_authenticated/dashboard/schedule/": typeof AuthenticatedDashboardScheduleIndexRoute
   "/_authenticated/dashboard/sessions/": typeof AuthenticatedDashboardSessionsIndexRoute
   "/_authenticated/dashboard/tutors/": typeof AuthenticatedDashboardTutorsIndexRoute
   "/_authenticated/dashboard/registrations/$registrationId/edit": typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
@@ -322,12 +322,12 @@ export interface FileRouteTypes {
     | "/dashboard/master-data/subjects"
     | "/dashboard/offers/$offerId"
     | "/dashboard/registrations/new"
+    | "/dashboard/schedule/$scheduleSlotId"
     | "/dashboard/sessions/$sessionId"
-    | "/dashboard/sessions/new"
     | "/dashboard/tutors/$tutorId"
-    | "/dashboard/jadwal/"
     | "/dashboard/offers/"
     | "/dashboard/registrations/"
+    | "/dashboard/schedule/"
     | "/dashboard/sessions/"
     | "/dashboard/tutors/"
     | "/dashboard/registrations/$registrationId/edit"
@@ -351,12 +351,12 @@ export interface FileRouteTypes {
     | "/dashboard/master-data/subjects"
     | "/dashboard/offers/$offerId"
     | "/dashboard/registrations/new"
+    | "/dashboard/schedule/$scheduleSlotId"
     | "/dashboard/sessions/$sessionId"
-    | "/dashboard/sessions/new"
     | "/dashboard/tutors/$tutorId"
-    | "/dashboard/jadwal"
     | "/dashboard/offers"
     | "/dashboard/registrations"
+    | "/dashboard/schedule"
     | "/dashboard/sessions"
     | "/dashboard/tutors"
     | "/dashboard/registrations/$registrationId/edit"
@@ -382,12 +382,12 @@ export interface FileRouteTypes {
     | "/_authenticated/dashboard/master-data/subjects"
     | "/_authenticated/dashboard/offers/$offerId"
     | "/_authenticated/dashboard/registrations/new"
+    | "/_authenticated/dashboard/schedule/$scheduleSlotId"
     | "/_authenticated/dashboard/sessions/$sessionId"
-    | "/_authenticated/dashboard/sessions/new"
     | "/_authenticated/dashboard/tutors/$tutorId"
-    | "/_authenticated/dashboard/jadwal/"
     | "/_authenticated/dashboard/offers/"
     | "/_authenticated/dashboard/registrations/"
+    | "/_authenticated/dashboard/schedule/"
     | "/_authenticated/dashboard/sessions/"
     | "/_authenticated/dashboard/tutors/"
     | "/_authenticated/dashboard/registrations/$registrationId/edit"
@@ -478,13 +478,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    "/_authenticated/dashboard/jadwal/": {
-      id: "/_authenticated/dashboard/jadwal/"
-      path: "/dashboard/jadwal"
-      fullPath: "/dashboard/jadwal/"
-      preLoaderRoute: typeof AuthenticatedDashboardJadwalIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     "/_authenticated/dashboard/master-data/education-levels": {
       id: "/_authenticated/dashboard/master-data/education-levels"
       path: "/dashboard/master-data/education-levels"
@@ -527,6 +520,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardRegistrationsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    "/_authenticated/dashboard/schedule/": {
+      id: "/_authenticated/dashboard/schedule/"
+      path: "/dashboard/schedule"
+      fullPath: "/dashboard/schedule/"
+      preLoaderRoute: typeof AuthenticatedDashboardScheduleIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/schedule/$scheduleSlotId": {
+      id: "/_authenticated/dashboard/schedule/$scheduleSlotId"
+      path: "/dashboard/schedule/$scheduleSlotId"
+      fullPath: "/dashboard/schedule/$scheduleSlotId"
+      preLoaderRoute: typeof AuthenticatedDashboardScheduleScheduleSlotIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     "/_authenticated/dashboard/sessions/": {
       id: "/_authenticated/dashboard/sessions/"
       path: "/dashboard/sessions"
@@ -539,13 +546,6 @@ declare module "@tanstack/react-router" {
       path: "/dashboard/sessions/$sessionId"
       fullPath: "/dashboard/sessions/$sessionId"
       preLoaderRoute: typeof AuthenticatedDashboardSessionsSessionIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    "/_authenticated/dashboard/sessions/new": {
-      id: "/_authenticated/dashboard/sessions/new"
-      path: "/dashboard/sessions/new"
-      fullPath: "/dashboard/sessions/new"
-      preLoaderRoute: typeof AuthenticatedDashboardSessionsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/tutors/": {
@@ -643,12 +643,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardMasterDataSubjectsRoute: typeof AuthenticatedDashboardMasterDataSubjectsRoute
   AuthenticatedDashboardOffersOfferIdRoute: typeof AuthenticatedDashboardOffersOfferIdRoute
   AuthenticatedDashboardRegistrationsNewRoute: typeof AuthenticatedDashboardRegistrationsNewRoute
+  AuthenticatedDashboardScheduleScheduleSlotIdRoute: typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   AuthenticatedDashboardSessionsSessionIdRoute: typeof AuthenticatedDashboardSessionsSessionIdRoute
-  AuthenticatedDashboardSessionsNewRoute: typeof AuthenticatedDashboardSessionsNewRoute
   AuthenticatedDashboardTutorsTutorIdRoute: typeof AuthenticatedDashboardTutorsTutorIdRoute
-  AuthenticatedDashboardJadwalIndexRoute: typeof AuthenticatedDashboardJadwalIndexRoute
   AuthenticatedDashboardOffersIndexRoute: typeof AuthenticatedDashboardOffersIndexRoute
   AuthenticatedDashboardRegistrationsIndexRoute: typeof AuthenticatedDashboardRegistrationsIndexRoute
+  AuthenticatedDashboardScheduleIndexRoute: typeof AuthenticatedDashboardScheduleIndexRoute
   AuthenticatedDashboardSessionsIndexRoute: typeof AuthenticatedDashboardSessionsIndexRoute
   AuthenticatedDashboardTutorsIndexRoute: typeof AuthenticatedDashboardTutorsIndexRoute
   AuthenticatedDashboardRegistrationsRegistrationIdEditRoute: typeof AuthenticatedDashboardRegistrationsRegistrationIdEditRoute
@@ -670,18 +670,18 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardOffersOfferIdRoute,
   AuthenticatedDashboardRegistrationsNewRoute:
     AuthenticatedDashboardRegistrationsNewRoute,
+  AuthenticatedDashboardScheduleScheduleSlotIdRoute:
+    AuthenticatedDashboardScheduleScheduleSlotIdRoute,
   AuthenticatedDashboardSessionsSessionIdRoute:
     AuthenticatedDashboardSessionsSessionIdRoute,
-  AuthenticatedDashboardSessionsNewRoute:
-    AuthenticatedDashboardSessionsNewRoute,
   AuthenticatedDashboardTutorsTutorIdRoute:
     AuthenticatedDashboardTutorsTutorIdRoute,
-  AuthenticatedDashboardJadwalIndexRoute:
-    AuthenticatedDashboardJadwalIndexRoute,
   AuthenticatedDashboardOffersIndexRoute:
     AuthenticatedDashboardOffersIndexRoute,
   AuthenticatedDashboardRegistrationsIndexRoute:
     AuthenticatedDashboardRegistrationsIndexRoute,
+  AuthenticatedDashboardScheduleIndexRoute:
+    AuthenticatedDashboardScheduleIndexRoute,
   AuthenticatedDashboardSessionsIndexRoute:
     AuthenticatedDashboardSessionsIndexRoute,
   AuthenticatedDashboardTutorsIndexRoute:

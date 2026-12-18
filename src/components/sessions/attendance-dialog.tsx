@@ -21,16 +21,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { UserRole } from "@/lib/api"
 import { getErrorMessage } from "@/lib/http"
 import {
-  attendanceStatusLabels,
+  sessionStatusLabels,
   updateSessionAttendance,
-  type AttendanceStatus,
+  type AttendanceCorrectionStatus,
   type LessonSession,
 } from "@/lib/sessions"
 
-const ALL_ATTENDANCE_STATUSES: AttendanceStatus[] = [
+const CORRECTION_STATUSES: AttendanceCorrectionStatus[] = [
+  "PENDING_VERIFICATION",
   "COMPLETED",
   "ABSENT",
   "CANCELLED",
@@ -38,35 +38,32 @@ const ALL_ATTENDANCE_STATUSES: AttendanceStatus[] = [
 
 export function AttendanceDialog({
   session,
-  role,
   onClose,
 }: {
   session: LessonSession
-  role: UserRole
   onClose: () => void
 }) {
   const queryClient = useQueryClient()
-  const options = useMemo(() => {
-    if (session.status === "SCHEDULED") {
-      return ALL_ATTENDANCE_STATUSES
-    }
-    return ALL_ATTENDANCE_STATUSES.filter(
-      (status) => status !== session.status
-    )
-  }, [session.status])
+  const options = useMemo(
+    () =>
+      CORRECTION_STATUSES.filter((status) => status !== session.status),
+    [session.status]
+  )
 
-  const [selected, setSelected] = useState<AttendanceStatus>(options[0])
+  const [selected, setSelected] = useState<AttendanceCorrectionStatus>(
+    options[0] ?? "ABSENT"
+  )
   const [serverError, setServerError] = useState<string | null>(null)
   const items = Object.fromEntries(
-    options.map((status) => [status, attendanceStatusLabels[status]])
+    options.map((status) => [status, sessionStatusLabels[status]])
   )
 
   const mutation = useMutation({
-    mutationFn: (status: AttendanceStatus) =>
+    mutationFn: (status: AttendanceCorrectionStatus) =>
       updateSessionAttendance(session.id, status),
     onSuccess: (updated) => {
       toast.success(
-        `Status sesi diperbarui menjadi ${attendanceStatusLabels[updated.status as AttendanceStatus]}.`
+        `Status sesi diperbarui menjadi ${sessionStatusLabels[updated.status]}.`
       )
       void queryClient.invalidateQueries({ queryKey: ["sessions"] })
       void queryClient.invalidateQueries({
@@ -90,11 +87,7 @@ export function AttendanceDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {session.status === "SCHEDULED"
-              ? "Catat kehadiran sesi"
-              : "Koreksi status sesi"}
-          </DialogTitle>
+          <DialogTitle>Koreksi status sesi</DialogTitle>
           <DialogDescription>
             Sesi {session.studentName} pada {session.sessionDate} pukul{" "}
             {session.startTime}. Hanya sesi berstatus Terlaksana yang
@@ -102,12 +95,12 @@ export function AttendanceDialog({
           </DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="attendance-status">Status kehadiran</FieldLabel>
+          <FieldLabel htmlFor="attendance-status">Status sesi</FieldLabel>
           <Select
             items={items}
             value={selected}
             onValueChange={(value) =>
-              setSelected(String(value) as AttendanceStatus)
+              setSelected(String(value) as AttendanceCorrectionStatus)
             }
           >
             <SelectTrigger id="attendance-status" className="w-full">
@@ -117,19 +110,17 @@ export function AttendanceDialog({
               <SelectGroup>
                 {options.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {attendanceStatusLabels[status]}
+                    {sessionStatusLabels[status]}
                   </SelectItem>
                 ))}
               </SelectGroup>
             </SelectContent>
           </Select>
         </Field>
-        {role === "ADMIN" && session.status !== "SCHEDULED" ? (
-          <p className="text-sm text-muted-foreground">
-            Sebagai Admin, Anda dapat mengoreksi status sesi yang sudah
-            tercatat.
-          </p>
-        ) : null}
+        <p className="text-sm text-muted-foreground">
+          Status Terlaksana hanya dapat dipilih setelah Tutor dan Wali
+          memverifikasi sesi.
+        </p>
         {serverError ? (
           <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             {serverError}

@@ -31,6 +31,32 @@ export type ScheduleSlotItem = {
   isActive: boolean
 }
 
+export type ScheduleSessionStats = {
+  totalSessions: number
+  scheduled: number
+  pendingVerification: number
+  completed: number
+  absent: number
+  cancelled: number
+}
+
+export type ScheduleDetail = ScheduleSlotItem & {
+  parent: {
+    id: string
+    name: string
+    email: string | null
+    phone: string | null
+  }
+  location: {
+    address: string
+    latitude: number
+    longitude: number
+  }
+  stats: ScheduleSessionStats
+  createdAt: string
+  updatedAt: string
+}
+
 export type ScheduleListResponse = {
   data: ScheduleSlotItem[]
   total: number
@@ -78,5 +104,16 @@ export function schedulesQuery(params: ScheduleListParams = {}) {
   return queryOptions({
     queryKey: ["schedules", params],
     queryFn: () => listSchedules(params),
+  })
+}
+
+export function getScheduleSlot(id: string) {
+  return apiFetch<ScheduleDetail>(`/schedules/${id}`)
+}
+
+export function scheduleSlotQuery(id: string) {
+  return queryOptions({
+    queryKey: ["schedules", "detail", id],
+    queryFn: () => getScheduleSlot(id),
   })
 }

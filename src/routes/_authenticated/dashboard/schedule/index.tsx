@@ -17,6 +17,7 @@ import {
 import { DataTable } from "@/components/data-table/data-table"
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { createScheduleColumns } from "@/components/schedules/schedule-columns"
+import { AttendanceFormDialog } from "@/components/sessions/attendance-form-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -40,9 +41,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
 import { dayOfWeekLabels } from "@/lib/registrations"
-import { schedulesQuery } from "@/lib/schedules"
+import { schedulesQuery, type ScheduleSlotItem } from "@/lib/schedules"
 
-export const Route = createFileRoute("/_authenticated/dashboard/jadwal/")({
+export const Route = createFileRoute("/_authenticated/dashboard/schedule/")({
   component: SchedulePage,
 })
 
@@ -79,6 +80,7 @@ function getInitials(name: string) {
 }
 
 function SchedulePage() {
+  const navigate = Route.useNavigate()
   const { data: session } = useSuspenseQuery(sessionQuery)
   const user = session.user
   const [todayDay] = useState(getTodayDayOfWeek)
@@ -86,6 +88,19 @@ function SchedulePage() {
   const [search, setSearch] = useState("")
   const [dayFilter, setDayFilter] = useState<DayFilter>("today")
   const [view, setView] = useState<ViewMode>("table")
+  const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotItem | null>(
+    null
+  )
+
+  function canRecordAttendance(slot: ScheduleSlotItem) {
+    if (!user) {
+      return false
+    }
+    return (
+      user.role === "ADMIN" ||
+      (user.role === "TUTOR" && slot.tutor.id === user.id)
+    )
+  }
 
   useEffect(() => {
     const trimmed = searchInput.trim()
@@ -117,7 +132,15 @@ function SchedulePage() {
     placeholderData: keepPreviousData,
   })
   const schedules = useMemo(() => query.data?.data ?? [], [query.data])
-  const columns = useMemo(() => createScheduleColumns(), [])
+  const columns = useMemo(
+    () =>
+      createScheduleColumns({
+        canRecordAttendance,
+        onRecordAttendance: (slot) => setSelectedSlot(slot),
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user]
+  )
 
   if (!user) {
     return null
@@ -251,6 +274,12 @@ function SchedulePage() {
             loading={loading}
             features={{ sort: true, pagination: true }}
             getRowId={(item) => item.id}
+            onRowClick={(item) =>
+              void navigate({
+                to: "/dashboard/schedule/$scheduleSlotId",
+                params: { scheduleSlotId: item.id },
+              })
+            }
             emptyMessage={emptyMessage}
           />
         ) : loading ? (
@@ -266,7 +295,17 @@ function SchedulePage() {
         ) : (
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {schedules.map((item) => (
-              <Card key={item.id} size="sm" className="gap-3">
+              <Card
+                key={item.id}
+                size="sm"
+                className="cursor-pointer gap-3 transition-colors hover:bg-muted/40"
+                onClick={() =>
+                  void navigate({
+                    to: "/dashboard/schedule/$scheduleSlotId",
+                    params: { scheduleSlotId: item.id },
+                  })
+                }
+              >
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <span className="font-medium">
                     {dayOfWeekLabels[item.dayOfWeek]}
@@ -314,11 +353,38 @@ function SchedulePage() {
                       ))}
                     </div>
                   ) : null}
+                  {canRecordAttendance(item) ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-fit"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setSelectedSlot(item)
+                      }}
+                    >
+                      Catat Absensi
+                    </Button>
+                  ) : null}
                 </CardContent>
               </Card>
             ))}
           </div>
         )}
+
+        {selectedSlot ? (
+          <AttendanceFormDialog
+            slot={selectedSlot}
+            onClose={() => setSelectedSlot(null)}
+            onCreated={(created) => {
+              setSelectedSlot(null)
+              void navigate({
+                to: "/dashboard/sessions/$sessionId",
+                params: { sessionId: created.id },
+              })
+            }}
+          />
+        ) : null}
       </PageContent>
     </>
   )

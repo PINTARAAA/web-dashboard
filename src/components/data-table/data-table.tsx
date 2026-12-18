@@ -74,6 +74,7 @@ export type DataTableProps<TData> = {
   onPageChange?: (page: number) => void
   onPageSizeChange?: (pageSize: number) => void
   getRowId?: (row: TData) => string
+  onRowClick?: (row: TData) => void
   onReorder?: (orderedIds: string[]) => void
 }
 
@@ -81,10 +82,12 @@ function SortableRow<TData>({
   row,
   dragEnabled,
   dragDisabled,
+  onRowClick,
 }: {
   row: Row<TData>
   dragEnabled: boolean
   dragDisabled: boolean
+  onRowClick?: (row: TData) => void
 }) {
   const {
     attributes,
@@ -102,7 +105,21 @@ function SortableRow<TData>({
         transform: CSS.Transform.toString(transform),
         transition,
       }}
-      className={cn(isDragging && "relative z-10 bg-muted")}
+      className={cn(
+        isDragging && "relative z-10 bg-muted",
+        onRowClick && "cursor-pointer"
+      )}
+      onClick={
+        onRowClick
+          ? (event) => {
+              const target = event.target as HTMLElement
+              if (target.closest("button, a, input, select, textarea")) {
+                return
+              }
+              onRowClick(row.original)
+            }
+          : undefined
+      }
     >
       {dragEnabled ? (
         <TableCell className="w-8 pr-0">
@@ -153,6 +170,7 @@ export function DataTable<TData>({
   onPageChange,
   onPageSizeChange,
   getRowId,
+  onRowClick,
   onReorder,
 }: DataTableProps<TData>) {
   const searchEnabled = features.search ?? false
@@ -406,6 +424,7 @@ export function DataTable<TData>({
                     row={row}
                     dragEnabled={dragEnabled}
                     dragDisabled={dragDisabled}
+                    onRowClick={onRowClick}
                   />
                 ))}
               </SortableContext>

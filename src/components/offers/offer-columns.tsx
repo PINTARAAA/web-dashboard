@@ -48,7 +48,14 @@ export function createOfferColumns({
       accessorKey: "status",
       header: "Status",
       meta: { title: "Status" },
-      cell: ({ row }) => <OfferStatusBadge status={row.original.status} />,
+      cell: ({ row }) => (
+        <div className="flex flex-col items-start gap-1">
+          <OfferStatusBadge status={row.original.status} />
+          {row.original.supersededAt ? (
+            <span className="text-xs text-muted-foreground">Digantikan</span>
+          ) : null}
+        </div>
+      ),
     },
     {
       accessorKey: "createdAt",

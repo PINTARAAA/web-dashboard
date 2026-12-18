@@ -345,6 +345,11 @@ function SessionDetailPage() {
                       <DetailField label="Status">
                         <SessionStatusBadge status={item.status} />
                       </DetailField>
+                      {item.scheduleAdjustmentId ? (
+                        <DetailField label="Penyesuaian jadwal">
+                          Sesi mengikuti penyesuaian jadwal pada slot ini.
+                        </DetailField>
+                      ) : null}
                       <DetailField label="Mata pelajaran">
                         {item.subjects.length === 0 ? (
                           <span className="font-normal text-muted-foreground">

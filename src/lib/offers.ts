@@ -44,6 +44,7 @@ export type OfferSummary = {
   scheduleSlotId: string | null
   status: OfferStatus
   respondedAt: string | null
+  supersededAt: string | null
   createdAt: string
   updatedAt: string
 }

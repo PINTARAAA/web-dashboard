@@ -1,9 +1,14 @@
 import type { ColumnDef } from "@tanstack/react-table"
 import { ClipboardCheckIcon } from "lucide-react"
 
+import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
 import { Button } from "@/components/ui/button"
 import { dayOfWeekLabels } from "@/lib/registrations"
-import type { ScheduleSlotItem } from "@/lib/schedules"
+import {
+  resolveSlotSchedule,
+  type ScheduleSlotItem,
+} from "@/lib/schedules"
+import { todayUtcDateOnly } from "@/lib/utils"
 
 export function createScheduleColumns({
   canRecordAttendance,
@@ -75,6 +80,31 @@ export function createScheduleColumns({
             ))}
           </div>
         ),
+    },
+    {
+      id: "effectiveState",
+      accessorFn: (row) => row.effectiveState,
+      header: "Status",
+      meta: { title: "Status" },
+      cell: ({ row }) => {
+        const slot = row.original
+        const pattern = resolveSlotSchedule(slot, todayUtcDateOnly())
+        return (
+          <div className="flex flex-col items-start gap-1">
+            <ScheduleEffectiveStateBadge state={slot.effectiveState} />
+            {pattern.blocked ? (
+              <span className="text-xs text-muted-foreground">
+                Absensi diblokir
+              </span>
+            ) : pattern.adjustment ? (
+              <span className="text-xs text-muted-foreground tabular-nums">
+                Efektif: {dayOfWeekLabels[pattern.dayOfWeek] ?? "-"}{" "}
+                {pattern.startTime}–{pattern.endTime}
+              </span>
+            ) : null}
+          </div>
+        )
+      },
     },
   ]
 

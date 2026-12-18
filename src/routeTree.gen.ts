@@ -19,9 +19,12 @@ import { Route as AuthSignupRouteImport } from "./routes/auth/signup"
 import { Route as AuthenticatedDashboardIndexRouteImport } from "./routes/_authenticated/dashboard/index"
 import { Route as AuthenticatedDashboardTutorProfileRouteImport } from "./routes/_authenticated/dashboard/tutor-profile"
 import { Route as AuthenticatedDashboardUsersRouteImport } from "./routes/_authenticated/dashboard/users"
+import { Route as AuthenticatedDashboardActivitiesIndexRouteImport } from "./routes/_authenticated/dashboard/activities/index"
 import { Route as AuthenticatedDashboardInvoicesIndexRouteImport } from "./routes/_authenticated/dashboard/invoices/index"
 import { Route as AuthenticatedDashboardInvoicesInvoiceIdRouteImport } from "./routes/_authenticated/dashboard/invoices/$invoiceId"
 import { Route as AuthenticatedDashboardInvoicesIssueRouteImport } from "./routes/_authenticated/dashboard/invoices/issue"
+import { Route as AuthenticatedDashboardLessonRequestsIndexRouteImport } from "./routes/_authenticated/dashboard/lesson-requests/index"
+import { Route as AuthenticatedDashboardLessonRequestsRequestIdRouteImport } from "./routes/_authenticated/dashboard/lesson-requests/$requestId"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/route"
 import { Route as AuthenticatedDashboardMasterDataSubjectsRouteImport } from "./routes/_authenticated/dashboard/master-data/subjects"
 import { Route as AuthenticatedDashboardOffersIndexRouteImport } from "./routes/_authenticated/dashboard/offers/index"
@@ -97,6 +100,12 @@ const AuthenticatedDashboardUsersRoute =
     path: "/dashboard/users",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardActivitiesIndexRoute =
+  AuthenticatedDashboardActivitiesIndexRouteImport.update({
+    id: "/dashboard/activities/",
+    path: "/dashboard/activities/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardInvoicesIndexRoute =
   AuthenticatedDashboardInvoicesIndexRouteImport.update({
     id: "/dashboard/invoices/",
@@ -113,6 +122,18 @@ const AuthenticatedDashboardInvoicesIssueRoute =
   AuthenticatedDashboardInvoicesIssueRouteImport.update({
     id: "/dashboard/invoices/issue",
     path: "/dashboard/invoices/issue",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardLessonRequestsIndexRoute =
+  AuthenticatedDashboardLessonRequestsIndexRouteImport.update({
+    id: "/dashboard/lesson-requests/",
+    path: "/dashboard/lesson-requests/",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardLessonRequestsRequestIdRoute =
+  AuthenticatedDashboardLessonRequestsRequestIdRouteImport.update({
+    id: "/dashboard/lesson-requests/$requestId",
+    path: "/dashboard/lesson-requests/$requestId",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardMasterDataEducationLevelsRouteRoute =
@@ -270,6 +291,7 @@ export interface FileRoutesByFullPath {
   "/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   "/dashboard/invoices/$invoiceId": typeof AuthenticatedDashboardInvoicesInvoiceIdRoute
   "/dashboard/invoices/issue": typeof AuthenticatedDashboardInvoicesIssueRoute
+  "/dashboard/lesson-requests/$requestId": typeof AuthenticatedDashboardLessonRequestsRequestIdRoute
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/payouts/$payoutId": typeof AuthenticatedDashboardPayoutsPayoutIdRoute
@@ -278,7 +300,9 @@ export interface FileRoutesByFullPath {
   "/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/dashboard/activities/": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/dashboard/invoices/": typeof AuthenticatedDashboardInvoicesIndexRoute
+  "/dashboard/lesson-requests/": typeof AuthenticatedDashboardLessonRequestsIndexRoute
   "/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/payouts/": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -305,6 +329,7 @@ export interface FileRoutesByTo {
   "/dashboard": typeof AuthenticatedDashboardIndexRoute
   "/dashboard/invoices/$invoiceId": typeof AuthenticatedDashboardInvoicesInvoiceIdRoute
   "/dashboard/invoices/issue": typeof AuthenticatedDashboardInvoicesIssueRoute
+  "/dashboard/lesson-requests/$requestId": typeof AuthenticatedDashboardLessonRequestsRequestIdRoute
   "/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/dashboard/payouts/$payoutId": typeof AuthenticatedDashboardPayoutsPayoutIdRoute
@@ -313,7 +338,9 @@ export interface FileRoutesByTo {
   "/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
   "/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/dashboard/activities": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/dashboard/invoices": typeof AuthenticatedDashboardInvoicesIndexRoute
+  "/dashboard/lesson-requests": typeof AuthenticatedDashboardLessonRequestsIndexRoute
   "/dashboard/offers": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/payouts": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/dashboard/registrations": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -343,6 +370,7 @@ export interface FileRoutesById {
   "/_authenticated/dashboard/master-data/education-levels": typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   "/_authenticated/dashboard/invoices/$invoiceId": typeof AuthenticatedDashboardInvoicesInvoiceIdRoute
   "/_authenticated/dashboard/invoices/issue": typeof AuthenticatedDashboardInvoicesIssueRoute
+  "/_authenticated/dashboard/lesson-requests/$requestId": typeof AuthenticatedDashboardLessonRequestsRequestIdRoute
   "/_authenticated/dashboard/master-data/subjects": typeof AuthenticatedDashboardMasterDataSubjectsRoute
   "/_authenticated/dashboard/offers/$offerId": typeof AuthenticatedDashboardOffersOfferIdRoute
   "/_authenticated/dashboard/payouts/$payoutId": typeof AuthenticatedDashboardPayoutsPayoutIdRoute
@@ -351,7 +379,9 @@ export interface FileRoutesById {
   "/_authenticated/dashboard/schedule/$scheduleSlotId": typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   "/_authenticated/dashboard/sessions/$sessionId": typeof AuthenticatedDashboardSessionsSessionIdRoute
   "/_authenticated/dashboard/tutors/$tutorId": typeof AuthenticatedDashboardTutorsTutorIdRoute
+  "/_authenticated/dashboard/activities/": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/_authenticated/dashboard/invoices/": typeof AuthenticatedDashboardInvoicesIndexRoute
+  "/_authenticated/dashboard/lesson-requests/": typeof AuthenticatedDashboardLessonRequestsIndexRoute
   "/_authenticated/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/_authenticated/dashboard/payouts/": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/_authenticated/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -381,6 +411,7 @@ export interface FileRouteTypes {
     | "/dashboard/master-data/education-levels"
     | "/dashboard/invoices/$invoiceId"
     | "/dashboard/invoices/issue"
+    | "/dashboard/lesson-requests/$requestId"
     | "/dashboard/master-data/subjects"
     | "/dashboard/offers/$offerId"
     | "/dashboard/payouts/$payoutId"
@@ -389,7 +420,9 @@ export interface FileRouteTypes {
     | "/dashboard/schedule/$scheduleSlotId"
     | "/dashboard/sessions/$sessionId"
     | "/dashboard/tutors/$tutorId"
+    | "/dashboard/activities/"
     | "/dashboard/invoices/"
+    | "/dashboard/lesson-requests/"
     | "/dashboard/offers/"
     | "/dashboard/payouts/"
     | "/dashboard/registrations/"
@@ -416,6 +449,7 @@ export interface FileRouteTypes {
     | "/dashboard"
     | "/dashboard/invoices/$invoiceId"
     | "/dashboard/invoices/issue"
+    | "/dashboard/lesson-requests/$requestId"
     | "/dashboard/master-data/subjects"
     | "/dashboard/offers/$offerId"
     | "/dashboard/payouts/$payoutId"
@@ -424,7 +458,9 @@ export interface FileRouteTypes {
     | "/dashboard/schedule/$scheduleSlotId"
     | "/dashboard/sessions/$sessionId"
     | "/dashboard/tutors/$tutorId"
+    | "/dashboard/activities"
     | "/dashboard/invoices"
+    | "/dashboard/lesson-requests"
     | "/dashboard/offers"
     | "/dashboard/payouts"
     | "/dashboard/registrations"
@@ -453,6 +489,7 @@ export interface FileRouteTypes {
     | "/_authenticated/dashboard/master-data/education-levels"
     | "/_authenticated/dashboard/invoices/$invoiceId"
     | "/_authenticated/dashboard/invoices/issue"
+    | "/_authenticated/dashboard/lesson-requests/$requestId"
     | "/_authenticated/dashboard/master-data/subjects"
     | "/_authenticated/dashboard/offers/$offerId"
     | "/_authenticated/dashboard/payouts/$payoutId"
@@ -461,7 +498,9 @@ export interface FileRouteTypes {
     | "/_authenticated/dashboard/schedule/$scheduleSlotId"
     | "/_authenticated/dashboard/sessions/$sessionId"
     | "/_authenticated/dashboard/tutors/$tutorId"
+    | "/_authenticated/dashboard/activities/"
     | "/_authenticated/dashboard/invoices/"
+    | "/_authenticated/dashboard/lesson-requests/"
     | "/_authenticated/dashboard/offers/"
     | "/_authenticated/dashboard/payouts/"
     | "/_authenticated/dashboard/registrations/"
@@ -556,6 +595,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthenticatedDashboardUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    "/_authenticated/dashboard/activities/": {
+      id: "/_authenticated/dashboard/activities/"
+      path: "/dashboard/activities"
+      fullPath: "/dashboard/activities/"
+      preLoaderRoute: typeof AuthenticatedDashboardActivitiesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     "/_authenticated/dashboard/invoices/": {
       id: "/_authenticated/dashboard/invoices/"
       path: "/dashboard/invoices"
@@ -575,6 +621,20 @@ declare module "@tanstack/react-router" {
       path: "/dashboard/invoices/issue"
       fullPath: "/dashboard/invoices/issue"
       preLoaderRoute: typeof AuthenticatedDashboardInvoicesIssueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/lesson-requests/": {
+      id: "/_authenticated/dashboard/lesson-requests/"
+      path: "/dashboard/lesson-requests"
+      fullPath: "/dashboard/lesson-requests/"
+      preLoaderRoute: typeof AuthenticatedDashboardLessonRequestsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/lesson-requests/$requestId": {
+      id: "/_authenticated/dashboard/lesson-requests/$requestId"
+      path: "/dashboard/lesson-requests/$requestId"
+      fullPath: "/dashboard/lesson-requests/$requestId"
+      preLoaderRoute: typeof AuthenticatedDashboardLessonRequestsRequestIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/master-data/education-levels": {
@@ -762,6 +822,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardMasterDataEducationLevelsRouteRoute: typeof AuthenticatedDashboardMasterDataEducationLevelsRouteRouteWithChildren
   AuthenticatedDashboardInvoicesInvoiceIdRoute: typeof AuthenticatedDashboardInvoicesInvoiceIdRoute
   AuthenticatedDashboardInvoicesIssueRoute: typeof AuthenticatedDashboardInvoicesIssueRoute
+  AuthenticatedDashboardLessonRequestsRequestIdRoute: typeof AuthenticatedDashboardLessonRequestsRequestIdRoute
   AuthenticatedDashboardMasterDataSubjectsRoute: typeof AuthenticatedDashboardMasterDataSubjectsRoute
   AuthenticatedDashboardOffersOfferIdRoute: typeof AuthenticatedDashboardOffersOfferIdRoute
   AuthenticatedDashboardPayoutsPayoutIdRoute: typeof AuthenticatedDashboardPayoutsPayoutIdRoute
@@ -770,7 +831,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardScheduleScheduleSlotIdRoute: typeof AuthenticatedDashboardScheduleScheduleSlotIdRoute
   AuthenticatedDashboardSessionsSessionIdRoute: typeof AuthenticatedDashboardSessionsSessionIdRoute
   AuthenticatedDashboardTutorsTutorIdRoute: typeof AuthenticatedDashboardTutorsTutorIdRoute
+  AuthenticatedDashboardActivitiesIndexRoute: typeof AuthenticatedDashboardActivitiesIndexRoute
   AuthenticatedDashboardInvoicesIndexRoute: typeof AuthenticatedDashboardInvoicesIndexRoute
+  AuthenticatedDashboardLessonRequestsIndexRoute: typeof AuthenticatedDashboardLessonRequestsIndexRoute
   AuthenticatedDashboardOffersIndexRoute: typeof AuthenticatedDashboardOffersIndexRoute
   AuthenticatedDashboardPayoutsIndexRoute: typeof AuthenticatedDashboardPayoutsIndexRoute
   AuthenticatedDashboardRegistrationsIndexRoute: typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -794,6 +857,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardInvoicesInvoiceIdRoute,
   AuthenticatedDashboardInvoicesIssueRoute:
     AuthenticatedDashboardInvoicesIssueRoute,
+  AuthenticatedDashboardLessonRequestsRequestIdRoute:
+    AuthenticatedDashboardLessonRequestsRequestIdRoute,
   AuthenticatedDashboardMasterDataSubjectsRoute:
     AuthenticatedDashboardMasterDataSubjectsRoute,
   AuthenticatedDashboardOffersOfferIdRoute:
@@ -810,8 +875,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardSessionsSessionIdRoute,
   AuthenticatedDashboardTutorsTutorIdRoute:
     AuthenticatedDashboardTutorsTutorIdRoute,
+  AuthenticatedDashboardActivitiesIndexRoute:
+    AuthenticatedDashboardActivitiesIndexRoute,
   AuthenticatedDashboardInvoicesIndexRoute:
     AuthenticatedDashboardInvoicesIndexRoute,
+  AuthenticatedDashboardLessonRequestsIndexRoute:
+    AuthenticatedDashboardLessonRequestsIndexRoute,
   AuthenticatedDashboardOffersIndexRoute:
     AuthenticatedDashboardOffersIndexRoute,
   AuthenticatedDashboardPayoutsIndexRoute:

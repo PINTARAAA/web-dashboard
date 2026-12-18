@@ -13,11 +13,20 @@ import {
   ExternalLinkIcon,
   MapPinIcon,
   MessageCircleIcon,
+  PlusIcon,
 } from "lucide-react"
 import { toast } from "sonner"
 
 import { DataTable } from "@/components/data-table/data-table"
+import {
+  CreateLessonRequestDialog,
+  LeaveChangeDialog,
+} from "@/components/lesson-requests/create-lesson-request-dialog"
+import { LessonRequestStatusBadge } from "@/components/lesson-requests/lesson-request-status-badge"
+import { LessonRequestTypeBadge } from "@/components/lesson-requests/lesson-request-type-badge"
 import { PageContent, PageHeader } from "@/components/layout/page-header"
+import { ScheduleAdjustmentsTable } from "@/components/schedules/schedule-adjustments"
+import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
 import { createScheduleSessionColumns } from "@/components/schedules/schedule-session-columns"
 import { AttendanceFormDialog } from "@/components/sessions/attendance-form-dialog"
 import { Badge } from "@/components/ui/badge"
@@ -38,11 +47,22 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { getErrorMessage } from "@/lib/http"
+import {
+  formatRequestSummary,
+  getLeaveChangeBounds,
+  isBlockedEffectiveState,
+  isPendingRequestStatus,
+  lessonRequestsQuery,
+  type ScheduleSlotAdjustment,
+} from "@/lib/lesson-requests"
 import { sessionQuery } from "@/lib/queries"
 import { dayOfWeekLabels } from "@/lib/registrations"
-import { scheduleSlotQuery } from "@/lib/schedules"
+import {
+  resolveSlotSchedule,
+  scheduleSlotQuery,
+} from "@/lib/schedules"
 import { sessionsQuery } from "@/lib/sessions"
-import { formatDateTime } from "@/lib/utils"
+import { formatDateTime, todayUtcDateOnly } from "@/lib/utils"
 
 export const Route = createFileRoute(
   "/_authenticated/dashboard/schedule/$scheduleSlotId"
@@ -165,6 +185,9 @@ function ScheduleDetailPage() {
   const { data: session } = useSuspenseQuery(sessionQuery)
   const user = session.user
   const [attendanceOpen, setAttendanceOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [leaveChangeAdjustment, setLeaveChangeAdjustment] =
+    useState<ScheduleSlotAdjustment | null>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -183,6 +206,13 @@ function ScheduleDetailPage() {
     ...sessionsQuery(sessionsParams),
     placeholderData: keepPreviousData,
   })
+  const slotRequestsQuery = useQuery(
+    lessonRequestsQuery({ scheduleSlotId, limit: 20 })
+  )
+  const slotRequests = slotRequestsQuery.data?.data ?? []
+  const pendingRequest = slotRequests.find((request) =>
+    isPendingRequestStatus(request.status)
+  )
 
   const columns = useMemo(
     () =>
@@ -203,8 +233,21 @@ function ScheduleDetailPage() {
   const canRecordAttendance =
     item !== undefined &&
     item.isActive &&
+    !isBlockedEffectiveState(item.effectiveState) &&
     (user.role === "ADMIN" ||
       (user.role === "TUTOR" && item.tutor.id === user.id))
+
+  const canCreateRequest =
+    item !== undefined &&
+    item.isActive &&
+    item.effectiveState !== "STOPPED" &&
+    (user.role === "PARENT" ||
+      (user.role === "TUTOR" && item.tutor.id === user.id))
+
+  const effectivePattern =
+    item !== undefined
+      ? resolveSlotSchedule(item, todayUtcDateOnly())
+      : null
 
   const loading =
     historyQuery.isLoading ||
@@ -292,9 +335,13 @@ function ScheduleDetailPage() {
                       <h1 className="text-2xl font-semibold tracking-tight">
                         Jadwal Les {item.student.name}
                       </h1>
-                      <Badge variant={item.isActive ? "default" : "outline"}>
-                        {item.isActive ? "Aktif" : "Nonaktif"}
-                      </Badge>
+                      {item.isActive ? (
+                        <ScheduleEffectiveStateBadge
+                          state={item.effectiveState}
+                        />
+                      ) : (
+                        <Badge variant="outline">Nonaktif</Badge>
+                      )}
                     </div>
                     <p className="mt-1.5 text-sm text-muted-foreground">
                       {dayOfWeekLabels[item.dayOfWeek] ?? "Hari"}
@@ -305,12 +352,29 @@ function ScheduleDetailPage() {
                     </p>
                   </div>
 
-                  {canRecordAttendance ? (
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Button onClick={() => setAttendanceOpen(true)}>
-                        <ClipboardCheckIcon data-icon="inline-start" />
-                        Catat Absensi
-                      </Button>
+                  {canRecordAttendance || canCreateRequest ? (
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {canCreateRequest ? (
+                        <Button
+                          variant="outline"
+                          disabled={Boolean(pendingRequest)}
+                          title={
+                            pendingRequest
+                              ? "Masih ada permohonan menunggu pada slot ini."
+                              : undefined
+                          }
+                          onClick={() => setCreateOpen(true)}
+                        >
+                          <PlusIcon data-icon="inline-start" />
+                          Ajukan Permohonan
+                        </Button>
+                      ) : null}
+                      {canRecordAttendance ? (
+                        <Button onClick={() => setAttendanceOpen(true)}>
+                          <ClipboardCheckIcon data-icon="inline-start" />
+                          Catat Absensi
+                        </Button>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>
@@ -333,9 +397,13 @@ function ScheduleDetailPage() {
                         {item.tutor.name}
                       </DetailField>
                       <DetailField label="Status jadwal">
-                        <Badge variant={item.isActive ? "default" : "outline"}>
-                          {item.isActive ? "Aktif" : "Nonaktif"}
-                        </Badge>
+                        {item.isActive ? (
+                          <ScheduleEffectiveStateBadge
+                            state={item.effectiveState}
+                          />
+                        ) : (
+                          <Badge variant="outline">Nonaktif</Badge>
+                        )}
                       </DetailField>
                     </dl>
                   </DetailSection>
@@ -447,6 +515,129 @@ function ScheduleDetailPage() {
                         </TableBody>
                       </Table>
                     </div>
+                  </DetailSection>
+
+                  <DetailSection
+                    title="Penyesuaian Jadwal"
+                    description="Perubahan jadwal, cuti, dan berhenti yang berlaku pada slot ini."
+                  >
+                    {effectivePattern?.blocked ? (
+                      <p className="mb-4 rounded-md border border-amber-200/70 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                        Sesi diblokir hari ini karena{" "}
+                        {effectivePattern.reason === "LEAVE"
+                          ? "cuti les"
+                          : "slot sudah berhenti"}
+                        . Absensi tidak dapat dicatat pada tanggal blokir.
+                      </p>
+                    ) : effectivePattern?.adjustment ? (
+                      <p className="mb-4 rounded-md border px-3 py-2 text-sm">
+                        Jadwal efektif hari ini:{" "}
+                        <span className="font-medium">
+                          {dayOfWeekLabels[effectivePattern.dayOfWeek] ??
+                            "-"}{" "}
+                          {effectivePattern.startTime}–
+                          {effectivePattern.endTime}
+                        </span>
+                      </p>
+                    ) : null}
+                    <ScheduleAdjustmentsTable
+                      adjustments={item.adjustments}
+                      emptyMessage="Belum ada penyesuaian jadwal pada slot ini."
+                      onRequestLeaveChange={
+                        user.role !== "ADMIN"
+                          ? (adjustment) =>
+                              setLeaveChangeAdjustment(adjustment)
+                          : undefined
+                      }
+                      canRequestLeaveChange={(adjustment) =>
+                        user.role !== "ADMIN" &&
+                        getLeaveChangeBounds({
+                          effectiveFrom: adjustment.effectiveFrom,
+                          effectiveTo: adjustment.effectiveTo,
+                        }).canChange
+                      }
+                    />
+                  </DetailSection>
+
+                  <DetailSection
+                    title="Permohonan Slot Ini"
+                    description="Riwayat permohonan perubahan jadwal, cuti, dan berhenti untuk slot ini."
+                  >
+                    {pendingRequest ? (
+                      <p className="mb-4 rounded-md border border-amber-200/70 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                        Masih ada permohonan yang menunggu keputusan pada slot
+                        ini. Permohonan baru dapat diajukan setelah permohonan
+                        tersebut selesai.
+                      </p>
+                    ) : null}
+                    {slotRequestsQuery.isLoading ? (
+                      <Skeleton className="h-24 w-full" />
+                    ) : slotRequestsQuery.isError ? (
+                      <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                        <span>
+                          {getErrorMessage(slotRequestsQuery.error)}
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void slotRequestsQuery.refetch()}
+                        >
+                          Coba lagi
+                        </Button>
+                      </div>
+                    ) : slotRequests.length === 0 ? (
+                      <p className="rounded-md border px-4 py-6 text-center text-sm text-muted-foreground">
+                        Belum ada permohonan untuk slot ini.
+                      </p>
+                    ) : (
+                      <div className="overflow-hidden rounded-md border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="hover:bg-transparent">
+                              <TableHead className="pl-4">Jenis</TableHead>
+                              <TableHead>Ringkasan</TableHead>
+                              <TableHead>Status</TableHead>
+                              <TableHead>Dibuat</TableHead>
+                              <TableHead className="pr-4 text-right">
+                                Aksi
+                              </TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {slotRequests.map((request) => (
+                              <TableRow key={request.id}>
+                                <TableCell className="py-3 pl-4">
+                                  <LessonRequestTypeBadge
+                                    type={request.type}
+                                    role={user.role}
+                                  />
+                                </TableCell>
+                                <TableCell className="max-w-72 py-3 text-sm whitespace-normal text-muted-foreground">
+                                  {formatRequestSummary(request)}
+                                </TableCell>
+                                <TableCell className="py-3">
+                                  <LessonRequestStatusBadge
+                                    status={request.status}
+                                  />
+                                </TableCell>
+                                <TableCell className="py-3 text-sm text-muted-foreground">
+                                  {formatDateTime(request.createdAt)}
+                                </TableCell>
+                                <TableCell className="py-3 pr-4 text-right">
+                                  <Link
+                                    to="/dashboard/lesson-requests/$requestId"
+                                    params={{ requestId: request.id }}
+                                    className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                                  >
+                                    Lihat
+                                  </Link>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
                   </DetailSection>
 
                   <DetailSection
@@ -641,6 +832,41 @@ function ScheduleDetailPage() {
                     })
                     void queryClient.invalidateQueries({
                       queryKey: ["sessions"],
+                    })
+                  }}
+                />
+              ) : null}
+
+              {createOpen ? (
+                <CreateLessonRequestDialog
+                  presetSlot={item}
+                  role={user.role}
+                  onClose={() => setCreateOpen(false)}
+                  onCreated={(detail) => {
+                    setCreateOpen(false)
+                    void navigate({
+                      to: "/dashboard/lesson-requests/$requestId",
+                      params: { requestId: detail.id },
+                    })
+                  }}
+                />
+              ) : null}
+
+              {leaveChangeAdjustment ? (
+                <LeaveChangeDialog
+                  scheduleSlotId={item.id}
+                  studentName={item.student.name}
+                  targetRequest={{
+                    id: leaveChangeAdjustment.requestId,
+                    effectiveFrom: leaveChangeAdjustment.effectiveFrom,
+                    effectiveTo: leaveChangeAdjustment.effectiveTo,
+                  }}
+                  onClose={() => setLeaveChangeAdjustment(null)}
+                  onCreated={(detail) => {
+                    setLeaveChangeAdjustment(null)
+                    void navigate({
+                      to: "/dashboard/lesson-requests/$requestId",
+                      params: { requestId: detail.id },
                     })
                   }}
                 />

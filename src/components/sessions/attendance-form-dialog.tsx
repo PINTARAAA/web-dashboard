@@ -30,7 +30,11 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { getErrorMessage } from "@/lib/http"
-import type { ScheduleSlotItem } from "@/lib/schedules"
+import {
+  resolveSlotSchedule,
+  type ScheduleSlotItem,
+} from "@/lib/schedules"
+import { todayUtcDateOnly } from "@/lib/utils"
 import {
   attendanceStatusLabels,
   submitAttendance,
@@ -71,8 +75,18 @@ export function AttendanceFormDialog({
   onCreated: (session: LessonSession) => void
 }) {
   const queryClient = useQueryClient()
+  const todayPattern = resolveSlotSchedule(slot, todayUtcDateOnly())
+  const effectiveDay = todayPattern.blocked
+    ? slot.dayOfWeek
+    : todayPattern.dayOfWeek
+  const effectiveStart = todayPattern.blocked
+    ? slot.startTime
+    : todayPattern.startTime
+  const effectiveEnd = todayPattern.blocked
+    ? slot.endTime
+    : todayPattern.endTime
   const [sessionDate, setSessionDate] = useState(() =>
-    latestDateForDay(slot.dayOfWeek)
+    latestDateForDay(effectiveDay)
   )
   const [status, setStatus] = useState<AttendanceOutcome>("PRESENT")
   const [material, setMaterial] = useState("")
@@ -129,8 +143,11 @@ export function AttendanceFormDialog({
         <DialogHeader>
           <DialogTitle>Catat absensi sesi</DialogTitle>
           <DialogDescription>
-            {slot.student.name} · {slot.tutor.name} · {slot.startTime}–
-            {slot.endTime}
+            {slot.student.name} · {slot.tutor.name} · {effectiveStart}–
+            {effectiveEnd}
+            {todayPattern.blocked === false && todayPattern.adjustment
+              ? " · mengikuti penyesuaian jadwal"
+              : ""}
           </DialogDescription>
         </DialogHeader>
         <form

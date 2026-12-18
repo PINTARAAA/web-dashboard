@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch, apiFetchBlob } from "@/lib/http"
+import type {
+  EffectiveScheduleState,
+  ScheduleSlotAdjustment,
+} from "@/lib/lesson-requests"
 
 export type LessonSessionStatus =
   | "SCHEDULED"
@@ -21,6 +25,7 @@ export type LessonSession = {
   id: string
   assignmentId: string
   scheduleSlotId: string | null
+  scheduleAdjustmentId: string | null
   studentId: string
   studentName: string
   tutorId: string
@@ -116,6 +121,8 @@ export type LessonScheduleSlot = {
   startTime: string
   endTime: string
   subjects: LessonScheduleSubject[]
+  adjustments: ScheduleSlotAdjustment[]
+  effectiveState: EffectiveScheduleState
 }
 
 export type LessonSchedule = {

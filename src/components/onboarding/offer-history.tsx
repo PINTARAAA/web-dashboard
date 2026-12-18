@@ -114,7 +114,14 @@ export function OfferHistory({
                       </Link>
                     </TableCell>
                     <TableCell className="py-3 align-top">
-                      <OfferStatusBadge status={offer.status} />
+                      <div className="flex flex-col items-start gap-1">
+                        <OfferStatusBadge status={offer.status} />
+                        {offer.supersededAt ? (
+                          <span className="text-xs text-muted-foreground">
+                            Digantikan
+                          </span>
+                        ) : null}
+                      </div>
                     </TableCell>
                     <TableCell className="py-3 align-top text-sm text-muted-foreground">
                       {formatDateTime(offer.createdAt)}

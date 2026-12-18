@@ -237,6 +237,9 @@ function OfferDetailPage() {
                         Tawaran untuk {offer.studentName}
                       </h1>
                       <OfferStatusBadge status={offer.status} />
+                      {offer.supersededAt ? (
+                        <Badge variant="outline">Digantikan</Badge>
+                      ) : null}
                     </div>
                     <p className="mt-1.5 text-sm text-muted-foreground">
                       Tutor: {offer.tutorName}
@@ -283,6 +286,14 @@ function OfferDetailPage() {
                 </div>
               </div>
 
+              {offer.supersededAt ? (
+                <p className="mt-6 rounded-md border border-amber-200/70 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                  Tawaran ini telah digantikan pada{" "}
+                  {formatDateTime(offer.supersededAt)}. Slot dapat ditawarkan
+                  kembali kepada tutor pengganti.
+                </p>
+              ) : null}
+
               <div className="grid grid-cols-1 gap-10 pt-8 lg:grid-cols-12 lg:gap-12">
                 <main className="min-w-0 lg:col-span-8">
                   <DetailSection
@@ -301,6 +312,11 @@ function OfferDetailPage() {
                       </DetailField>
                       <DetailField label="Status tawaran">
                         <OfferStatusBadge status={offer.status} />
+                        {offer.supersededAt ? (
+                          <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                            Digantikan {formatDateTime(offer.supersededAt)}
+                          </span>
+                        ) : null}
                       </DetailField>
                     </dl>
                   </DetailSection>

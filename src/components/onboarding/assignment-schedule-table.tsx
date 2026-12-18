@@ -1,5 +1,6 @@
 import { useQueries } from "@tanstack/react-query"
 
+import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -10,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { cn } from "cn"
 import type { AssignmentSummary } from "@/lib/assignments"
 import { getErrorMessage } from "@/lib/http"
 import { dayOfWeekLabels } from "@/lib/registrations"
@@ -135,23 +135,11 @@ export function AssignmentScheduleTable({
                   </span>
                 </TableCell>
                 <TableCell className="py-3 pr-4">
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      "gap-1.5 rounded-full px-2.5 py-0.5 font-medium",
-                      isActive
-                        ? "border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-                        : "border-border bg-muted text-muted-foreground"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "size-1.5 rounded-full",
-                        isActive ? "bg-emerald-500" : "bg-muted-foreground"
-                      )}
-                    />
-                    {isActive ? "Aktif" : "Nonaktif"}
-                  </Badge>
+                  {isActive ? (
+                    <ScheduleEffectiveStateBadge state={slot.effectiveState} />
+                  ) : (
+                    <Badge variant="outline">Nonaktif</Badge>
+                  )}
                 </TableCell>
               </TableRow>
             ))

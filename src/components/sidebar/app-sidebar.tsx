@@ -6,9 +6,11 @@ import {
   CalendarClockIcon,
   CalendarIcon,
   ClipboardListIcon,
+  FileClockIcon,
   GalleryVerticalEndIcon,
   GraduationCapIcon,
   HandCoinsIcon,
+  HistoryIcon,
   IdCardIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
@@ -76,6 +78,18 @@ const sessionsItem: NavItem = {
   icon: <CalendarIcon />,
 }
 
+const requestsItem: NavItem = {
+  title: "Permohonan",
+  url: "/dashboard/lesson-requests",
+  icon: <FileClockIcon />,
+}
+
+const activitiesItem: NavItem = {
+  title: "Aktivitas",
+  url: "/dashboard/activities",
+  icon: <HistoryIcon />,
+}
+
 const invoicesItem: NavItem = {
   title: "Tagihan Wali",
   url: "/dashboard/invoices",
@@ -96,7 +110,14 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
     },
     {
       label: "Operasional",
-      items: [registrationsItem, offersItem, scheduleItem, sessionsItem],
+      items: [
+        registrationsItem,
+        offersItem,
+        scheduleItem,
+        sessionsItem,
+        requestsItem,
+        activitiesItem,
+      ],
     },
     {
       label: "Keuangan",
@@ -140,7 +161,13 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
     },
     {
       label: "Mengajar",
-      items: [offersItem, scheduleItem, sessionsItem],
+      items: [
+        offersItem,
+        scheduleItem,
+        sessionsItem,
+        requestsItem,
+        activitiesItem,
+      ],
     },
     {
       label: "Akun & Keuangan",
@@ -161,7 +188,13 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
     },
     {
       label: "Anak & Les",
-      items: [registrationsItem, scheduleItem, sessionsItem],
+      items: [
+        registrationsItem,
+        scheduleItem,
+        sessionsItem,
+        requestsItem,
+        activitiesItem,
+      ],
     },
     {
       label: "Keuangan",

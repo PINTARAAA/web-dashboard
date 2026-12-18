@@ -17,6 +17,7 @@ import {
 import { DataTable } from "@/components/data-table/data-table"
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { createScheduleColumns } from "@/components/schedules/schedule-columns"
+import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
 import { AttendanceFormDialog } from "@/components/sessions/attendance-form-dialog"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -39,9 +40,15 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getErrorMessage } from "@/lib/http"
+import { isBlockedEffectiveState } from "@/lib/lesson-requests"
 import { sessionQuery } from "@/lib/queries"
 import { dayOfWeekLabels } from "@/lib/registrations"
-import { schedulesQuery, type ScheduleSlotItem } from "@/lib/schedules"
+import {
+  resolveSlotSchedule,
+  schedulesQuery,
+  type ScheduleSlotItem,
+} from "@/lib/schedules"
+import { todayUtcDateOnly } from "@/lib/utils"
 
 export const Route = createFileRoute("/_authenticated/dashboard/schedule/")({
   component: SchedulePage,
@@ -93,7 +100,7 @@ function SchedulePage() {
   )
 
   function canRecordAttendance(slot: ScheduleSlotItem) {
-    if (!user) {
+    if (!user || isBlockedEffectiveState(slot.effectiveState)) {
       return false
     }
     return (
@@ -123,15 +130,27 @@ function SchedulePage() {
       page: 1,
       limit: 100,
       search: search || undefined,
-      dayOfWeek: selectedDay,
     }),
-    [search, selectedDay]
+    [search]
   )
   const query = useQuery({
     ...schedulesQuery(params),
     placeholderData: keepPreviousData,
   })
-  const schedules = useMemo(() => query.data?.data ?? [], [query.data])
+  const schedules = useMemo(() => {
+    const all = query.data?.data ?? []
+    if (selectedDay === undefined) {
+      return all
+    }
+    const today = todayUtcDateOnly()
+    return all.filter((item) => {
+      const pattern = resolveSlotSchedule(item, today)
+      const effectiveDay = pattern.blocked
+        ? item.dayOfWeek
+        : pattern.dayOfWeek
+      return effectiveDay === selectedDay
+    })
+  }, [query.data, selectedDay])
   const columns = useMemo(
     () =>
       createScheduleColumns({
@@ -307,9 +326,12 @@ function SchedulePage() {
                 }
               >
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
-                  <span className="font-medium">
-                    {dayOfWeekLabels[item.dayOfWeek]}
-                  </span>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <span className="font-medium">
+                      {dayOfWeekLabels[item.dayOfWeek]}
+                    </span>
+                    <ScheduleEffectiveStateBadge state={item.effectiveState} />
+                  </div>
                   <span className="text-muted-foreground tabular-nums">
                     {formatTime(item.startTime)} - {formatTime(item.endTime)}
                   </span>
@@ -330,6 +352,29 @@ function SchedulePage() {
                     </div>
                   </div>
                   <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+                    {(() => {
+                      const pattern = resolveSlotSchedule(
+                        item,
+                        todayUtcDateOnly()
+                      )
+                      if (pattern.blocked) {
+                        return (
+                          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                            Absensi diblokir pada jadwal ini.
+                          </span>
+                        )
+                      }
+                      if (pattern.adjustment) {
+                        return (
+                          <span className="text-xs tabular-nums">
+                            Efektif: {dayOfWeekLabels[pattern.dayOfWeek]}{" "}
+                            {formatTime(pattern.startTime)} -{" "}
+                            {formatTime(pattern.endTime)}
+                          </span>
+                        )
+                      }
+                      return null
+                    })()}
                     <span className="flex items-center gap-1.5">
                       <UserIcon className="size-4 shrink-0" />
                       Tutor: {item.tutor.name}

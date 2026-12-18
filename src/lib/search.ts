@@ -186,6 +186,61 @@ export const payoutsSearchSchema = z.object({
   status: z.enum(["ISSUED", "PAID"]).optional().catch(undefined),
 })
 
+export const lessonRequestsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  sortBy: z
+    .enum(["createdAt", "updatedAt", "effectiveFrom", "type", "status"])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  status: z
+    .enum([
+      "PENDING_RESPONSE",
+      "PENDING_ADMIN",
+      "APPROVED",
+      "REJECTED",
+      "CANCELLED",
+      "EXPIRED",
+    ])
+    .optional()
+    .catch(undefined),
+  type: z
+    .enum(["SCHEDULE_CHANGE", "LEAVE", "LEAVE_CHANGE", "TERMINATION"])
+    .optional()
+    .catch(undefined),
+  createdFrom: z.string().optional().catch(undefined),
+  createdTo: z.string().optional().catch(undefined),
+})
+
+export const activitiesSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  action: z
+    .enum([
+      "REQUEST_CREATED",
+      "REQUEST_COUNTER_OFFERED",
+      "REQUEST_ACCEPTED",
+      "REQUEST_REJECTED",
+      "REQUEST_CANCELLED",
+      "REQUEST_EXPIRED",
+      "REQUEST_ADMIN_APPROVED",
+      "REQUEST_ADMIN_REJECTED",
+      "REQUEST_REVOKED",
+      "ADJUSTMENT_CREATED",
+      "ADJUSTMENT_UPDATED",
+      "ADJUSTMENT_CANCELLED",
+      "TUTOR_OFFER_SUPERSEDED",
+    ])
+    .optional()
+    .catch(undefined),
+  dateFrom: z.string().optional().catch(undefined),
+  dateTo: z.string().optional().catch(undefined),
+  requestId: z.string().optional().catch(undefined),
+  studentId: z.string().optional().catch(undefined),
+  scheduleSlotId: z.string().optional().catch(undefined),
+})
+
 export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
 export type SignupSearch = z.output<typeof signupSearchSchema>
@@ -198,3 +253,5 @@ export type OffersSearch = z.output<typeof offersSearchSchema>
 export type SessionsSearch = z.output<typeof sessionsSearchSchema>
 export type InvoicesSearch = z.output<typeof invoicesSearchSchema>
 export type PayoutsSearch = z.output<typeof payoutsSearchSchema>
+export type LessonRequestsSearch = z.output<typeof lessonRequestsSearchSchema>
+export type ActivitiesSearch = z.output<typeof activitiesSearchSchema>

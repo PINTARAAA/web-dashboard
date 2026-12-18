@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import type {
+  EffectiveScheduleState,
+  ScheduleSlotAdjustment,
+} from "@/lib/lesson-requests"
 
 export type ScheduleSubject = {
   id: string
@@ -29,6 +33,8 @@ export type ScheduleSlotItem = {
     name: string
   }
   isActive: boolean
+  adjustments: ScheduleSlotAdjustment[]
+  effectiveState: EffectiveScheduleState
 }
 
 export type ScheduleSessionStats = {
@@ -116,4 +122,71 @@ export function scheduleSlotQuery(id: string) {
     queryKey: ["schedules", "detail", id],
     queryFn: () => getScheduleSlot(id),
   })
+}
+
+export type EffectiveSchedulePattern =
+  | {
+      blocked: false
+      dayOfWeek: number
+      startTime: string
+      endTime: string
+      adjustment: ScheduleSlotAdjustment | null
+    }
+  | {
+      blocked: true
+      reason: "LEAVE" | "TERMINATION"
+      adjustment: ScheduleSlotAdjustment
+    }
+
+export function resolveSlotSchedule(
+  slot: Pick<
+    ScheduleSlotItem,
+    "dayOfWeek" | "startTime" | "endTime" | "adjustments"
+  >,
+  date: string
+): EffectiveSchedulePattern {
+  const adjustment = slot.adjustments.find(
+    (item) =>
+      item.status === "ACTIVE" &&
+      item.effectiveFrom <= date &&
+      (item.effectiveTo === null || date <= item.effectiveTo)
+  )
+
+  if (!adjustment) {
+    return {
+      blocked: false,
+      dayOfWeek: slot.dayOfWeek,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+      adjustment: null,
+    }
+  }
+
+  if (adjustment.kind === "LEAVE" || adjustment.kind === "TERMINATION") {
+    return {
+      blocked: true,
+      reason: adjustment.kind,
+      adjustment,
+    }
+  }
+
+  return {
+    blocked: false,
+    dayOfWeek: adjustment.newDayOfWeek ?? slot.dayOfWeek,
+    startTime: adjustment.newStartTime ?? slot.startTime,
+    endTime: adjustment.newEndTime ?? slot.endTime,
+    adjustment,
+  }
+}
+
+export function findAdjustmentForDate(
+  slot: Pick<ScheduleSlotItem, "adjustments">,
+  date: string
+) {
+  return slot.adjustments.find(
+    (item) =>
+      item.status === "ACTIVE" &&
+      item.effectiveFrom <= date &&
+      (item.effectiveTo === null || date <= item.effectiveTo)
+  )
 }

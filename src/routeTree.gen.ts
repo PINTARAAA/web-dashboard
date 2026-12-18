@@ -28,6 +28,7 @@ import { Route as AuthenticatedDashboardLessonRequestsIndexRouteImport } from ".
 import { Route as AuthenticatedDashboardLessonRequestsRequestIdRouteImport } from "./routes/_authenticated/dashboard/lesson-requests/$requestId"
 import { Route as AuthenticatedDashboardMasterDataEducationLevelsRouteRouteImport } from "./routes/_authenticated/dashboard/master-data/education-levels/route"
 import { Route as AuthenticatedDashboardMasterDataSubjectsRouteImport } from "./routes/_authenticated/dashboard/master-data/subjects"
+import { Route as AuthenticatedDashboardNotificationsIndexRouteImport } from "./routes/_authenticated/dashboard/notifications/index"
 import { Route as AuthenticatedDashboardOffersIndexRouteImport } from "./routes/_authenticated/dashboard/offers/index"
 import { Route as AuthenticatedDashboardOffersOfferIdRouteImport } from "./routes/_authenticated/dashboard/offers/$offerId"
 import { Route as AuthenticatedDashboardPayoutsIndexRouteImport } from "./routes/_authenticated/dashboard/payouts/index"
@@ -156,6 +157,12 @@ const AuthenticatedDashboardMasterDataSubjectsRoute =
   AuthenticatedDashboardMasterDataSubjectsRouteImport.update({
     id: "/dashboard/master-data/subjects",
     path: "/dashboard/master-data/subjects",
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardNotificationsIndexRoute =
+  AuthenticatedDashboardNotificationsIndexRouteImport.update({
+    id: "/dashboard/notifications/",
+    path: "/dashboard/notifications/",
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardOffersIndexRoute =
@@ -339,6 +346,7 @@ export interface FileRoutesByFullPath {
   "/dashboard/activities/": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/dashboard/invoices/": typeof AuthenticatedDashboardInvoicesIndexRoute
   "/dashboard/lesson-requests/": typeof AuthenticatedDashboardLessonRequestsIndexRoute
+  "/dashboard/notifications/": typeof AuthenticatedDashboardNotificationsIndexRoute
   "/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/payouts/": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -382,6 +390,7 @@ export interface FileRoutesByTo {
   "/dashboard/activities": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/dashboard/invoices": typeof AuthenticatedDashboardInvoicesIndexRoute
   "/dashboard/lesson-requests": typeof AuthenticatedDashboardLessonRequestsIndexRoute
+  "/dashboard/notifications": typeof AuthenticatedDashboardNotificationsIndexRoute
   "/dashboard/offers": typeof AuthenticatedDashboardOffersIndexRoute
   "/dashboard/payouts": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/dashboard/registrations": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -428,6 +437,7 @@ export interface FileRoutesById {
   "/_authenticated/dashboard/activities/": typeof AuthenticatedDashboardActivitiesIndexRoute
   "/_authenticated/dashboard/invoices/": typeof AuthenticatedDashboardInvoicesIndexRoute
   "/_authenticated/dashboard/lesson-requests/": typeof AuthenticatedDashboardLessonRequestsIndexRoute
+  "/_authenticated/dashboard/notifications/": typeof AuthenticatedDashboardNotificationsIndexRoute
   "/_authenticated/dashboard/offers/": typeof AuthenticatedDashboardOffersIndexRoute
   "/_authenticated/dashboard/payouts/": typeof AuthenticatedDashboardPayoutsIndexRoute
   "/_authenticated/dashboard/registrations/": typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | "/dashboard/activities/"
     | "/dashboard/invoices/"
     | "/dashboard/lesson-requests/"
+    | "/dashboard/notifications/"
     | "/dashboard/offers/"
     | "/dashboard/payouts/"
     | "/dashboard/registrations/"
@@ -517,6 +528,7 @@ export interface FileRouteTypes {
     | "/dashboard/activities"
     | "/dashboard/invoices"
     | "/dashboard/lesson-requests"
+    | "/dashboard/notifications"
     | "/dashboard/offers"
     | "/dashboard/payouts"
     | "/dashboard/registrations"
@@ -562,6 +574,7 @@ export interface FileRouteTypes {
     | "/_authenticated/dashboard/activities/"
     | "/_authenticated/dashboard/invoices/"
     | "/_authenticated/dashboard/lesson-requests/"
+    | "/_authenticated/dashboard/notifications/"
     | "/_authenticated/dashboard/offers/"
     | "/_authenticated/dashboard/payouts/"
     | "/_authenticated/dashboard/registrations/"
@@ -720,6 +733,13 @@ declare module "@tanstack/react-router" {
       path: "/dashboard/master-data/subjects"
       fullPath: "/dashboard/master-data/subjects"
       preLoaderRoute: typeof AuthenticatedDashboardMasterDataSubjectsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    "/_authenticated/dashboard/notifications/": {
+      id: "/_authenticated/dashboard/notifications/"
+      path: "/dashboard/notifications"
+      fullPath: "/dashboard/notifications/"
+      preLoaderRoute: typeof AuthenticatedDashboardNotificationsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     "/_authenticated/dashboard/offers/": {
@@ -934,6 +954,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardActivitiesIndexRoute: typeof AuthenticatedDashboardActivitiesIndexRoute
   AuthenticatedDashboardInvoicesIndexRoute: typeof AuthenticatedDashboardInvoicesIndexRoute
   AuthenticatedDashboardLessonRequestsIndexRoute: typeof AuthenticatedDashboardLessonRequestsIndexRoute
+  AuthenticatedDashboardNotificationsIndexRoute: typeof AuthenticatedDashboardNotificationsIndexRoute
   AuthenticatedDashboardOffersIndexRoute: typeof AuthenticatedDashboardOffersIndexRoute
   AuthenticatedDashboardPayoutsIndexRoute: typeof AuthenticatedDashboardPayoutsIndexRoute
   AuthenticatedDashboardRegistrationsIndexRoute: typeof AuthenticatedDashboardRegistrationsIndexRoute
@@ -985,6 +1006,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardInvoicesIndexRoute,
   AuthenticatedDashboardLessonRequestsIndexRoute:
     AuthenticatedDashboardLessonRequestsIndexRoute,
+  AuthenticatedDashboardNotificationsIndexRoute:
+    AuthenticatedDashboardNotificationsIndexRoute,
   AuthenticatedDashboardOffersIndexRoute:
     AuthenticatedDashboardOffersIndexRoute,
   AuthenticatedDashboardPayoutsIndexRoute:

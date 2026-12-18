@@ -20,6 +20,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 
+import { NotificationBell } from "@/components/notifications/notification-bell"
 import { NavMain } from "@/components/sidebar/nav-main"
 import { NavUser } from "@/components/sidebar/nav-user"
 import { TeamSwitcher } from "@/components/sidebar/team-switcher"
@@ -240,7 +241,12 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="p-3 group-data-[collapsible=icon]:p-2">
-        <TeamSwitcher teams={data.teams} />
+        <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
+          <div className="min-w-0 flex-1 group-data-[collapsible=icon]:w-full">
+            <TeamSwitcher teams={data.teams} />
+          </div>
+          <NotificationBell />
+        </div>
       </SidebarHeader>
       <SidebarContent>
         {data.sections.map((section) => (

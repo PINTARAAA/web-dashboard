@@ -232,6 +232,12 @@ export const lessonRequestsSearchSchema = z.object({
   createdTo: z.string().optional().catch(undefined),
 })
 
+export const notificationsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  filter: z.enum(["all", "unread"]).optional().catch(undefined),
+})
+
 export const activitiesSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
@@ -279,3 +285,4 @@ export type InvoicesSearch = z.output<typeof invoicesSearchSchema>
 export type PayoutsSearch = z.output<typeof payoutsSearchSchema>
 export type LessonRequestsSearch = z.output<typeof lessonRequestsSearchSchema>
 export type ActivitiesSearch = z.output<typeof activitiesSearchSchema>
+export type NotificationsSearch = z.output<typeof notificationsSearchSchema>

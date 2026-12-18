@@ -78,8 +78,8 @@ function InvoicesPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: InvoiceSortKey = routeSearch.sortBy ?? "issuedAt"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: InvoiceSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
 
   const params = useMemo(
     () => ({
@@ -153,7 +153,8 @@ function InvoicesPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -161,13 +162,13 @@ function InvoicesPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
 
-      const isDefault = first.id === "issuedAt" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as InvoiceSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as InvoiceSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

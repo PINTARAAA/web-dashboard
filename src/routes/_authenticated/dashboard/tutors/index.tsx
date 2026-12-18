@@ -60,8 +60,8 @@ function TutorsPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: TutorSortKey = routeSearch.sortBy ?? "createdAt"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: TutorSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
 
   const params = useMemo<TutorListParams>(
     () => ({
@@ -168,7 +168,8 @@ function TutorsPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -176,13 +177,13 @@ function TutorsPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
 
-      const isDefault = first.id === "createdAt" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as TutorSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as TutorSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

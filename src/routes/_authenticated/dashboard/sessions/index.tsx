@@ -76,8 +76,8 @@ function SessionsPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: SessionSortKey = routeSearch.sortBy ?? "sessionDate"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: SessionSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
 
   const params = useMemo<SessionListParams>(
     () => ({
@@ -144,7 +144,8 @@ function SessionsPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -152,13 +153,13 @@ function SessionsPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
 
-      const isDefault = first.id === "sessionDate" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as SessionSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as SessionSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

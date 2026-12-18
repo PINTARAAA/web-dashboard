@@ -51,8 +51,8 @@ function SubjectsPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: SubjectSortKey = routeSearch.sortBy ?? "createdAt"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: SubjectSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
   const isActive =
     routeSearch.isActive === undefined
       ? undefined
@@ -105,7 +105,8 @@ function SubjectsPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -113,12 +114,12 @@ function SubjectsPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
-      const isDefault = first.id === "createdAt" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as SubjectSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as SubjectSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

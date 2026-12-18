@@ -86,8 +86,8 @@ function RegistrationsPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: RegistrationSortKey = routeSearch.sortBy ?? "createdAt"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: RegistrationSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
 
   const params = useMemo<RegistrationListParams>(
     () => ({
@@ -178,7 +178,8 @@ function RegistrationsPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -186,13 +187,13 @@ function RegistrationsPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
 
-      const isDefault = first.id === "createdAt" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as RegistrationSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as RegistrationSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

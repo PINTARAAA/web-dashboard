@@ -88,8 +88,8 @@ function UsersPage() {
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
   const search = routeSearch.search?.trim() || undefined
-  const sortBy: UserSortKey = routeSearch.sortBy ?? "createdAt"
-  const sortOrder = routeSearch.sortOrder ?? "desc"
+  const sortBy: UserSortKey | undefined = routeSearch.sortBy
+  const sortOrder = routeSearch.sortOrder
 
   const params = useMemo<UsersListParams>(
     () => ({
@@ -146,7 +146,8 @@ function UsersPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    () =>
+      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
     [sortBy, sortOrder]
   )
 
@@ -154,13 +155,13 @@ function UsersPage() {
     (next: SortingState) => {
       const first = next[0]
       if (!first) {
+        updateSearch({ sortBy: undefined, sortOrder: undefined })
         return
       }
 
-      const isDefault = first.id === "createdAt" && first.desc
       updateSearch({
-        sortBy: isDefault ? undefined : (first.id as UserSortKey),
-        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+        sortBy: first.id as UserSortKey,
+        sortOrder: first.desc ? "desc" : "asc",
       })
     },
     [updateSearch]

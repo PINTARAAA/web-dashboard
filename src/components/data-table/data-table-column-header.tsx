@@ -1,5 +1,9 @@
 import type { Column } from "@tanstack/react-table"
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  ChevronsUpDownIcon,
+  ChevronUpIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "cn"
@@ -25,20 +29,19 @@ export function DataTableColumnHeader<TData>({
     <Button
       variant="ghost"
       size="sm"
-      className={cn(
-        "-ml-2 h-8 text-muted-foreground hover:text-foreground",
-        sorted && "text-foreground",
-        className
-      )}
+      className={cn("-ml-2 h-8 text-foreground", className)}
       onClick={column.getToggleSortingHandler()}
     >
       <span>{title}</span>
       {sorted === "asc" ? (
-        <ArrowUpIcon data-icon="inline-end" />
+        <ChevronUpIcon data-icon="inline-end" />
       ) : sorted === "desc" ? (
-        <ArrowDownIcon data-icon="inline-end" />
+        <ChevronDownIcon data-icon="inline-end" />
       ) : (
-        <ArrowUpDownIcon data-icon="inline-end" />
+        <ChevronsUpDownIcon
+          data-icon="inline-end"
+          className="text-muted-foreground"
+        />
       )}
     </Button>
   )

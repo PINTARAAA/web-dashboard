@@ -283,7 +283,7 @@ export function DataTable<TData>({
       pagination: paginationState,
     },
     enableSorting: sortEnabled,
-    enableSortingRemoval: false,
+    enableSortingRemoval: true,
     enableGlobalFilter: searchEnabled,
     enableColumnFilters: filterEnabled,
     manualPagination: manual,

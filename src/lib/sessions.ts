@@ -55,15 +55,46 @@ export type SessionListResponse = {
   totalPages: number
 }
 
+export type SessionSortKey =
+  | "sessionDate"
+  | "startTime"
+  | "studentName"
+  | "tutorName"
+  | "status"
+  | "pricePerSession"
+  | "tutorFee"
+  | "createdAt"
+
+export type SessionVerificationStatus =
+  | "PARENT_PENDING"
+  | "VERIFIED"
+
 export type SessionListParams = {
   page?: number
   limit?: number
+  search?: string
+  sortBy?: SessionSortKey
+  sortOrder?: "asc" | "desc"
   assignmentId?: string
   scheduleSlotId?: string
   status?: LessonSessionStatus
   dateFrom?: string
   dateTo?: string
   studentId?: string
+  tutorId?: string
+  subjectId?: string
+  verificationStatus?: SessionVerificationStatus
+}
+
+export type SessionFilterOption = {
+  id: string
+  name: string
+}
+
+export type SessionFilterOptions = {
+  students: SessionFilterOption[]
+  tutors: SessionFilterOption[]
+  subjects: SessionFilterOption[]
 }
 
 export type SubmitAttendanceInput = {
@@ -110,6 +141,14 @@ export const attendanceStatusLabels: Record<AttendanceOutcome, string> = {
   CANCELLED: "Dibatalkan",
 }
 
+export const sessionVerificationStatusLabels: Record<
+  SessionVerificationStatus,
+  string
+> = {
+  PARENT_PENDING: "Menunggu Verifikasi Wali",
+  VERIFIED: "Sudah Diverifikasi",
+}
+
 function toQuery(params: Record<string, string | number | undefined>) {
   const searchParams = new URLSearchParams()
 
@@ -128,14 +167,24 @@ export function listSessions(params: SessionListParams = {}) {
     `/sessions${toQuery({
       page: params.page,
       limit: params.limit,
+      search: params.search,
+      sortBy: params.sortBy,
+      sortOrder: params.sortOrder,
       assignmentId: params.assignmentId,
       scheduleSlotId: params.scheduleSlotId,
       status: params.status,
       dateFrom: params.dateFrom,
       dateTo: params.dateTo,
       studentId: params.studentId,
+      tutorId: params.tutorId,
+      subjectId: params.subjectId,
+      verificationStatus: params.verificationStatus,
     })}`
   )
+}
+
+export function listSessionFilterOptions() {
+  return apiFetch<SessionFilterOptions>("/sessions/filter-options")
 }
 
 export function getSession(id: string) {
@@ -195,6 +244,14 @@ export function sessionsQuery(params: SessionListParams = {}) {
   return queryOptions({
     queryKey: ["sessions", params],
     queryFn: () => listSessions(params),
+  })
+}
+
+export function sessionFilterOptionsQuery() {
+  return queryOptions({
+    queryKey: ["sessions", "filter-options"],
+    queryFn: listSessionFilterOptions,
+    staleTime: 5 * 60 * 1000,
   })
 }
 

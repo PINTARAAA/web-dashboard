@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
 import { Skeleton } from "@/components/ui/skeleton"
@@ -7,16 +7,32 @@ import { sessionPhotoQuery } from "@/lib/sessions"
 
 export function SessionPhoto({ sessionId }: { sessionId: string }) {
   const query = useQuery(sessionPhotoQuery(sessionId))
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const revokeTimers = useRef(new Map<string, number>())
+
   const url = useMemo(
     () => (query.data ? URL.createObjectURL(query.data) : null),
     [query.data]
   )
 
   useEffect(() => {
+    if (!url) {
+      return undefined
+    }
+
+    const timers = revokeTimers.current
+    const pending = timers.get(url)
+    if (pending !== undefined) {
+      window.clearTimeout(pending)
+      timers.delete(url)
+    }
+
     return () => {
-      if (url) {
+      const timer = window.setTimeout(() => {
         URL.revokeObjectURL(url)
-      }
+        timers.delete(url)
+      }, 0)
+      timers.set(url, timer)
     }
   }, [url])
 
@@ -34,11 +50,20 @@ export function SessionPhoto({ sessionId }: { sessionId: string }) {
     )
   }
 
+  if (failedUrl === url) {
+    return (
+      <p className="rounded-md border px-4 py-6 text-center text-sm text-muted-foreground">
+        Foto dokumentasi gagal dimuat.
+      </p>
+    )
+  }
+
   return (
     <img
       src={url}
       alt="Foto dokumentasi sesi les"
-      className="max-h-80 w-full rounded-md border object-contain"
+      onError={() => setFailedUrl(url)}
+      className="max-h-96 w-full rounded-lg border object-contain"
     />
   )
 }

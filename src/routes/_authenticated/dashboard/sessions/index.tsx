@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo } from "react"
 import {
   keepPreviousData,
   useQuery,
   useSuspenseQuery,
 } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
+import type { SortingState } from "@tanstack/react-table"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type {
@@ -14,8 +15,6 @@ import type {
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { createSessionColumns } from "@/components/sessions/session-columns"
 import { Button } from "@/components/ui/button"
-import { FieldError } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
 import {
@@ -23,10 +22,14 @@ import {
   type SessionsSearch,
 } from "@/lib/search"
 import {
+  sessionFilterOptionsQuery,
   sessionStatusLabels,
+  sessionVerificationStatusLabels,
   sessionsQuery,
   type LessonSessionStatus,
   type SessionListParams,
+  type SessionSortKey,
+  type SessionVerificationStatus,
 } from "@/lib/sessions"
 
 export const Route = createFileRoute("/_authenticated/dashboard/sessions/")({
@@ -41,23 +44,31 @@ const statusOptions = (
   value: status,
 }))
 
-const filterConfigs: DataTableFilterConfig[] = [
-  {
-    id: "status",
-    label: "Status",
-    type: "select",
-    options: statusOptions,
-    allLabel: "Semua status",
-  },
-]
+const verificationStatusOptions = (
+  Object.keys(
+    sessionVerificationStatusLabels
+  ) as SessionVerificationStatus[]
+).map((status) => ({
+  label: sessionVerificationStatusLabels[status],
+  value: status,
+}))
 
-function isSessionStatus(value: string | undefined): value is LessonSessionStatus {
+function isSessionStatus(
+  value: string | undefined
+): value is LessonSessionStatus {
   return (
     value === "SCHEDULED" ||
+    value === "PENDING_VERIFICATION" ||
     value === "COMPLETED" ||
     value === "ABSENT" ||
     value === "CANCELLED"
   )
+}
+
+function isSessionVerificationStatus(
+  value: string | undefined
+): value is SessionVerificationStatus {
+  return value === "PARENT_PENDING" || value === "VERIFIED"
 }
 
 function SessionsPage() {
@@ -65,32 +76,42 @@ function SessionsPage() {
   const navigate = Route.useNavigate()
   const { data: session } = useSuspenseQuery(sessionQuery)
   const currentUser = session.user
-
-  const [dateFromInput, setDateFromInput] = useState(
-    routeSearch.dateFrom ?? ""
-  )
-  const [dateToInput, setDateToInput] = useState(routeSearch.dateTo ?? "")
-  const [dateError, setDateError] = useState<string | null>(null)
+  const { data: filterOptions } = useQuery(sessionFilterOptionsQuery())
 
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
+  const search = routeSearch.search?.trim() || undefined
+  const sortBy: SessionSortKey = routeSearch.sortBy ?? "sessionDate"
+  const sortOrder = routeSearch.sortOrder ?? "desc"
 
   const params = useMemo<SessionListParams>(
     () => ({
       page,
       limit,
+      search,
+      sortBy,
+      sortOrder,
       status: routeSearch.status,
       dateFrom: routeSearch.dateFrom,
       dateTo: routeSearch.dateTo,
       studentId: routeSearch.studentId,
+      tutorId: routeSearch.tutorId,
+      subjectId: routeSearch.subjectId,
+      verificationStatus: routeSearch.verificationStatus,
     }),
     [
       page,
       limit,
+      search,
+      sortBy,
+      sortOrder,
       routeSearch.status,
       routeSearch.dateFrom,
       routeSearch.dateTo,
       routeSearch.studentId,
+      routeSearch.tutorId,
+      routeSearch.subjectId,
+      routeSearch.verificationStatus,
     ]
   )
 
@@ -113,17 +134,142 @@ function SessionsPage() {
     [navigate]
   )
 
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      const next = value.trim() || undefined
+      if (
+        next === routeSearch.search?.trim() ||
+        (next === undefined && routeSearch.search === undefined)
+      ) {
+        return
+      }
+      updateSearch({ search: next })
+    },
+    [routeSearch.search, updateSearch]
+  )
+
+  const sorting = useMemo<SortingState>(
+    () => [{ id: sortBy, desc: sortOrder === "desc" }],
+    [sortBy, sortOrder]
+  )
+
+  const handleSortingChange = useCallback(
+    (next: SortingState) => {
+      const first = next[0]
+      if (!first) {
+        return
+      }
+
+      const isDefault = first.id === "sessionDate" && first.desc
+      updateSearch({
+        sortBy: isDefault ? undefined : (first.id as SessionSortKey),
+        sortOrder: isDefault ? undefined : first.desc ? "desc" : "asc",
+      })
+    },
+    [updateSearch]
+  )
+
+  const filterConfigs = useMemo<DataTableFilterConfig[]>(() => {
+    const configs: DataTableFilterConfig[] = [
+      {
+        id: "status",
+        label: "Status",
+        type: "select",
+        options: statusOptions,
+        allLabel: "Semua status",
+      },
+      {
+        id: "dateRange",
+        label: "Rentang tanggal",
+        type: "date-range",
+        fromId: "dateFrom",
+        toId: "dateTo",
+        fromLabel: "Dari tanggal",
+        toLabel: "Sampai tanggal",
+      },
+    ]
+
+    if (currentUser?.role === "ADMIN") {
+      configs.push({
+        id: "tutorId",
+        label: "Tutor",
+        type: "select",
+        options: (filterOptions?.tutors ?? []).map((tutor) => ({
+          label: tutor.name,
+          value: tutor.id,
+        })),
+        allLabel: "Semua tutor",
+      })
+    }
+
+    configs.push(
+      {
+        id: "studentId",
+        label: "Siswa",
+        type: "select",
+        options: (filterOptions?.students ?? []).map((student) => ({
+          label: student.name,
+          value: student.id,
+        })),
+        allLabel: "Semua siswa",
+      },
+      {
+        id: "subjectId",
+        label: "Mata pelajaran",
+        type: "select",
+        options: (filterOptions?.subjects ?? []).map((subject) => ({
+          label: subject.name,
+          value: subject.id,
+        })),
+        allLabel: "Semua mata pelajaran",
+      },
+      {
+        id: "verificationStatus",
+        label: "Status verifikasi",
+        type: "select",
+        options: verificationStatusOptions,
+        allLabel: "Semua status verifikasi",
+      }
+    )
+
+    return configs
+  }, [currentUser?.role, filterOptions])
+
   const filterValues = useMemo<DataTableFilterValues>(
     () => ({
       status: routeSearch.status ?? "",
+      dateFrom: routeSearch.dateFrom ?? "",
+      dateTo: routeSearch.dateTo ?? "",
+      studentId: routeSearch.studentId ?? "",
+      tutorId: routeSearch.tutorId ?? "",
+      subjectId: routeSearch.subjectId ?? "",
+      verificationStatus: routeSearch.verificationStatus ?? "",
     }),
-    [routeSearch.status]
+    [
+      routeSearch.status,
+      routeSearch.dateFrom,
+      routeSearch.dateTo,
+      routeSearch.studentId,
+      routeSearch.tutorId,
+      routeSearch.subjectId,
+      routeSearch.verificationStatus,
+    ]
   )
 
   const handleFilterValuesChange = useCallback(
     (values: DataTableFilterValues) => {
       updateSearch({
         status: isSessionStatus(values.status) ? values.status : undefined,
+        dateFrom: values.dateFrom || undefined,
+        dateTo: values.dateTo || undefined,
+        studentId: values.studentId || undefined,
+        subjectId: values.subjectId || undefined,
+        tutorId: values.tutorId || undefined,
+        verificationStatus: isSessionVerificationStatus(
+          values.verificationStatus
+        )
+          ? values.verificationStatus
+          : undefined,
       })
     },
     [updateSearch]
@@ -161,27 +307,15 @@ function SessionsPage() {
   }
 
   const hasActiveFilters = Boolean(
-    routeSearch.status || routeSearch.dateFrom || routeSearch.dateTo
+    search ||
+      routeSearch.status ||
+      routeSearch.dateFrom ||
+      routeSearch.dateTo ||
+      routeSearch.studentId ||
+      routeSearch.tutorId ||
+      routeSearch.subjectId ||
+      routeSearch.verificationStatus
   )
-
-  function applyDateFilter() {
-    setDateError(null)
-    if (dateFromInput && dateToInput && dateFromInput > dateToInput) {
-      setDateError("Tanggal mulai tidak boleh setelah tanggal akhir.")
-      return
-    }
-    updateSearch({
-      dateFrom: dateFromInput || undefined,
-      dateTo: dateToInput || undefined,
-    })
-  }
-
-  function resetDateFilter() {
-    setDateError(null)
-    setDateFromInput("")
-    setDateToInput("")
-    updateSearch({ dateFrom: undefined, dateTo: undefined })
-  }
 
   return (
     <>
@@ -199,42 +333,6 @@ function SessionsPage() {
             </p>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-end gap-3 rounded-md border p-3">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="date-from" className="text-xs text-muted-foreground">
-              Dari tanggal
-            </label>
-            <Input
-              id="date-from"
-              type="date"
-              value={dateFromInput}
-              onChange={(event) => setDateFromInput(event.target.value)}
-              className="w-40"
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="date-to" className="text-xs text-muted-foreground">
-              Sampai tanggal
-            </label>
-            <Input
-              id="date-to"
-              type="date"
-              value={dateToInput}
-              onChange={(event) => setDateToInput(event.target.value)}
-              className="w-40"
-            />
-          </div>
-          <Button variant="outline" onClick={applyDateFilter}>
-            Terapkan
-          </Button>
-          {routeSearch.dateFrom || routeSearch.dateTo ? (
-            <Button variant="ghost" onClick={resetDateFilter}>
-              Reset
-            </Button>
-          ) : null}
-        </div>
-        {dateError ? <FieldError>{dateError}</FieldError> : null}
 
         {query.isError ? (
           <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -256,7 +354,17 @@ function SessionsPage() {
           loading={
             query.isLoading || (query.isFetching && query.isPlaceholderData)
           }
-          features={{ filter: true, pagination: true }}
+          features={{
+            search: true,
+            sort: true,
+            filter: true,
+            pagination: true,
+          }}
+          searchValue={routeSearch.search ?? ""}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder="Cari siswa, tutor, mapel, atau materi..."
+          sorting={sorting}
+          onSortingChange={handleSortingChange}
           filterConfigs={filterConfigs}
           filterValues={filterValues}
           onFilterValuesChange={handleFilterValuesChange}
@@ -268,7 +376,7 @@ function SessionsPage() {
           getRowId={(item) => item.id}
           emptyMessage={
             hasActiveFilters
-              ? "Tidak ada sesi les yang cocok dengan filter."
+              ? "Tidak ada sesi les yang cocok dengan pencarian atau filter."
               : currentUser.role === "TUTOR"
                 ? "Belum ada sesi les untuk Anda."
                 : currentUser.role === "PARENT"

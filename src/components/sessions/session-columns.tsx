@@ -40,7 +40,7 @@ export function createSessionColumns({
     {
       accessorKey: "sessionDate",
       header: "Jadwal",
-      meta: { title: "Jadwal" },
+      meta: { title: "Jadwal", sortable: true, sortKey: "sessionDate" },
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-medium">
@@ -55,7 +55,7 @@ export function createSessionColumns({
     {
       accessorKey: "studentName",
       header: "Siswa",
-      meta: { title: "Siswa" },
+      meta: { title: "Siswa", sortable: true, sortKey: "studentName" },
       cell: ({ row }) => (
         <Link
           to="/dashboard/sessions/$sessionId"
@@ -69,7 +69,7 @@ export function createSessionColumns({
     {
       accessorKey: "tutorName",
       header: "Tutor",
-      meta: { title: "Tutor" },
+      meta: { title: "Tutor", sortable: true, sortKey: "tutorName" },
       cell: ({ row }) => <span>{row.original.tutorName}</span>,
     },
     {
@@ -85,7 +85,7 @@ export function createSessionColumns({
     {
       accessorKey: "status",
       header: "Status",
-      meta: { title: "Status" },
+      meta: { title: "Status", sortable: true, sortKey: "status" },
       cell: ({ row }) => <SessionStatusBadge status={row.original.status} />,
     },
   ]
@@ -94,7 +94,7 @@ export function createSessionColumns({
     columns.push({
       accessorKey: "pricePerSession",
       header: "Tagihan",
-      meta: { title: "Tagihan" },
+      meta: { title: "Tagihan", sortable: true, sortKey: "pricePerSession" },
       cell: ({ row }) => formatFee(row.original.pricePerSession),
     })
   }
@@ -103,7 +103,7 @@ export function createSessionColumns({
     columns.push({
       accessorKey: "tutorFee",
       header: "Honor",
-      meta: { title: "Honor" },
+      meta: { title: "Honor", sortable: true, sortKey: "tutorFee" },
       cell: ({ row }) => formatFee(row.original.tutorFee),
     })
   }

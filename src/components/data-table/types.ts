@@ -12,7 +12,7 @@ export type DataTableFilterOption = {
   value: string
 }
 
-export type DataTableFilterConfig = {
+export type DataTableSelectFilterConfig = {
   id: string
   label: string
   type: "select"
@@ -20,6 +20,20 @@ export type DataTableFilterConfig = {
   placeholder?: string
   allLabel?: string
 }
+
+export type DataTableDateRangeFilterConfig = {
+  id: string
+  label: string
+  type: "date-range"
+  fromId: string
+  toId: string
+  fromLabel?: string
+  toLabel?: string
+}
+
+export type DataTableFilterConfig =
+  | DataTableSelectFilterConfig
+  | DataTableDateRangeFilterConfig
 
 export type DataTableFilterValues = Record<string, string>
 

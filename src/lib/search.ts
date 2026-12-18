@@ -115,6 +115,24 @@ export const offersSearchSchema = z.object({
 export const sessionsSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum([
+      "sessionDate",
+      "startTime",
+      "studentName",
+      "tutorName",
+      "status",
+      "pricePerSession",
+      "tutorFee",
+      "createdAt",
+    ])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
   status: z
     .enum([
       "SCHEDULED",
@@ -128,6 +146,12 @@ export const sessionsSearchSchema = z.object({
   dateFrom: z.string().optional().catch(undefined),
   dateTo: z.string().optional().catch(undefined),
   studentId: z.string().optional().catch(undefined),
+  tutorId: z.string().optional().catch(undefined),
+  subjectId: z.string().optional().catch(undefined),
+  verificationStatus: z
+    .enum(["PARENT_PENDING", "VERIFIED"])
+    .optional()
+    .catch(undefined),
 })
 
 

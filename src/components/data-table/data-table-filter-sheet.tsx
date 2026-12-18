@@ -3,7 +3,8 @@ import { SlidersHorizontalIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -39,7 +40,39 @@ export function DataTableFilterSheet({
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<DataTableFilterValues>(values)
-  const activeCount = Object.values(values).filter(Boolean).length
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const activeCount = configs.filter((config) =>
+    config.type === "select"
+      ? Boolean(values[config.id])
+      : Boolean(values[config.fromId] || values[config.toId])
+  ).length
+
+  function applyFilters() {
+    const nextErrors: Record<string, string> = {}
+
+    for (const config of configs) {
+      if (config.type !== "date-range") {
+        continue
+      }
+      const from = draft[config.fromId]
+      const to = draft[config.toId]
+      if (from && to && from > to) {
+        nextErrors[config.id] = "Tanggal mulai tidak boleh setelah tanggal akhir."
+      }
+    }
+
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
+      return
+    }
+
+    onApply(
+      Object.fromEntries(
+        Object.entries(draft).filter(([, value]) => value !== "")
+      )
+    )
+    setOpen(false)
+  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -62,7 +95,10 @@ export function DataTableFilterSheet({
             ) : null}
           </Button>
         }
-        onClick={() => setDraft(values)}
+        onClick={() => {
+          setDraft(values)
+          setErrors({})
+        }}
       />
       <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         <SheetHeader>
@@ -74,6 +110,59 @@ export function DataTableFilterSheet({
         <div className="grid flex-1 auto-rows-min gap-6 overflow-y-auto px-4">
           <FieldGroup>
             {configs.map((config) => {
+              if (config.type === "date-range") {
+                return (
+                  <Field key={config.id}>
+                    <FieldLabel>{config.label}</FieldLabel>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor={`filter-${config.fromId}`}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {config.fromLabel ?? "Dari tanggal"}
+                        </label>
+                        <Input
+                          id={`filter-${config.fromId}`}
+                          type="date"
+                          value={draft[config.fromId] ?? ""}
+                          onChange={(event) => {
+                            setErrors({})
+                            setDraft((previous) => ({
+                              ...previous,
+                              [config.fromId]: event.target.value,
+                            }))
+                          }}
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor={`filter-${config.toId}`}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {config.toLabel ?? "Sampai tanggal"}
+                        </label>
+                        <Input
+                          id={`filter-${config.toId}`}
+                          type="date"
+                          value={draft[config.toId] ?? ""}
+                          onChange={(event) => {
+                            setErrors({})
+                            setDraft((previous) => ({
+                              ...previous,
+                              [config.toId]: event.target.value,
+                            }))
+                          }}
+                        />
+                      </div>
+                    </div>
+                    {errors[config.id] ? (
+                      <FieldError>{errors[config.id]}</FieldError>
+                    ) : null}
+                  </Field>
+                )
+              }
+
               const allLabel =
                 config.allLabel ?? `Semua ${config.label.toLowerCase()}`
               const items = {
@@ -123,21 +212,12 @@ export function DataTableFilterSheet({
           </FieldGroup>
         </div>
         <SheetFooter>
-          <Button
-            onClick={() => {
-              onApply(
-                Object.fromEntries(
-                  Object.entries(draft).filter(([, value]) => value !== "")
-                )
-              )
-              setOpen(false)
-            }}
-          >
-            Terapkan
-          </Button>
+          <Button onClick={applyFilters}>Terapkan</Button>
           <Button
             variant="outline"
             onClick={() => {
+              setDraft({})
+              setErrors({})
               onApply({})
               setOpen(false)
             }}

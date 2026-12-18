@@ -118,8 +118,8 @@ export function AttendanceDialog({
           </Select>
         </Field>
         <p className="text-sm text-muted-foreground">
-          Status Terlaksana hanya dapat dipilih setelah Tutor dan Wali
-          memverifikasi sesi.
+          Status Terlaksana hanya dapat dipilih setelah Wali memverifikasi
+          sesi.
         </p>
         {serverError ? (
           <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">

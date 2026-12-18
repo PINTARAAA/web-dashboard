@@ -192,12 +192,27 @@ export function DataTable<TData>({
   const currentPage = pageProp ?? internalPagination.pageIndex + 1
   const currentPageSize = pageSizeProp ?? internalPagination.pageSize
 
+  const columnFilterIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const column of columns) {
+      if (column.id) {
+        ids.add(column.id)
+        continue
+      }
+      const accessorKey = (column as { accessorKey?: unknown }).accessorKey
+      if (typeof accessorKey === "string") {
+        ids.add(accessorKey)
+      }
+    }
+    return ids
+  }, [columns])
+
   const columnFilters = useMemo<ColumnFiltersState>(
     () =>
       Object.entries(filterValues)
-        .filter(([, value]) => value !== "")
+        .filter(([id, value]) => value !== "" && columnFilterIds.has(id))
         .map(([id, value]) => ({ id, value })),
-    [filterValues]
+    [filterValues, columnFilterIds]
   )
 
   const paginationState = useMemo(

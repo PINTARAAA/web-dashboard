@@ -1,29 +1,20 @@
 import { useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Link, createFileRoute } from "@tanstack/react-router"
 import {
-  ArrowLeftIcon,
-  CalendarClockIcon,
-  CheckCircle2Icon,
-  FileTextIcon,
-  ImageIcon,
-  ShieldCheckIcon,
-  UserIcon,
-} from "lucide-react"
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query"
+import { Link, createFileRoute } from "@tanstack/react-router"
+import { ArrowLeftIcon, CheckCircle2Icon, CopyIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { AttendanceDialog } from "@/components/sessions/attendance-dialog"
 import { SessionPhoto } from "@/components/sessions/session-photo"
 import { SessionStatusBadge } from "@/components/sessions/session-status-badge"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
@@ -51,26 +42,134 @@ function formatDateOnly(value: string) {
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
 
+function DetailSection({
+  title,
+  description,
+  children,
+  withDivider = true,
+}: {
+  title: string
+  description: string
+  children: React.ReactNode
+  withDivider?: boolean
+}) {
+  return (
+    <section
+      className={withDivider ? "mb-8 border-b border-border/80 pb-8" : undefined}
+    >
+      <div className="mb-5">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
 function DetailField({
   label,
   children,
+  className,
 }: {
   label: string
   children: React.ReactNode
+  className?: string
 }) {
   return (
-    <div>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
+    <div className={className}>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{children}</dd>
     </div>
   )
 }
 
+function CopyableId({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
+      <div className="flex items-center justify-between gap-2 rounded-md border border-border/80 bg-muted/50 px-2.5 py-1.5">
+        <code
+          className="truncate font-mono text-[11px] text-muted-foreground"
+          title={value}
+        >
+          {value}
+        </code>
+        <button
+          type="button"
+          title={`Salin ${label}`}
+          aria-label={`Salin ${label}`}
+          onClick={() =>
+            void copyToClipboard(value, `${label} berhasil disalin.`)
+          }
+          className="shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <CopyIcon className="size-3.5" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function TimelineItem({
+  active,
+  title,
+  detail,
+}: {
+  active: boolean
+  title: string
+  detail: string
+}) {
+  return (
+    <li className="relative pl-5">
+      <span className="absolute top-1 left-0 flex size-3 -translate-x-1/2 items-center justify-center">
+        <span
+          className={
+            active
+              ? "size-2.5 rounded-full bg-emerald-500 ring-4 ring-background"
+              : "size-3 rounded-full border-2 border-dashed border-amber-500 bg-background ring-4 ring-background"
+          }
+        />
+      </span>
+      <p className="text-[13px] font-medium">{title}</p>
+      <p
+        className={
+          active
+            ? "mt-0.5 font-mono text-xs text-muted-foreground tabular-nums"
+            : "mt-0.5 text-xs font-medium text-amber-700 dark:text-amber-400"
+        }
+      >
+        {detail}
+      </p>
+    </li>
+  )
+}
+
+async function copyToClipboard(value: string, message: string) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value)
+    } else {
+      const textarea = document.createElement("textarea")
+      textarea.value = value
+      textarea.setAttribute("readonly", "")
+      textarea.style.position = "fixed"
+      textarea.style.opacity = "0"
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand("copy")
+      document.body.removeChild(textarea)
+    }
+    toast.success(message)
+  } catch {
+    toast.error("Gagal menyalin ke clipboard.")
+  }
+}
+
 function SessionDetailPage() {
   const { sessionId } = Route.useParams()
   const queryClient = useQueryClient()
-  const { data: authSession } = useQuery(sessionQuery)
-  const user = authSession?.user
+  const { data: session } = useSuspenseQuery(sessionQuery)
+  const user = session.user
   const [attendanceOpen, setAttendanceOpen] = useState(false)
 
   const query = useQuery(lessonSessionQuery(sessionId))
@@ -81,8 +180,8 @@ function SessionDetailPage() {
     onSuccess: (updated) => {
       toast.success(
         updated.status === "COMPLETED"
-          ? "Sesi terverifikasi dan tercatat terlaksana."
-          : "Verifikasi Anda tersimpan. Menunggu verifikasi pihak lain."
+          ? "Sesi terverifikasi oleh Wali dan tercatat terlaksana."
+          : "Verifikasi Wali tersimpan."
       )
       void queryClient.invalidateQueries({ queryKey: ["sessions"] })
       void queryClient.invalidateQueries({
@@ -100,13 +199,12 @@ function SessionDetailPage() {
 
   const canVerify =
     item?.status === "PENDING_VERIFICATION" &&
-    ((user.role === "TUTOR" &&
-      item.tutorId === user.id &&
-      !item.tutorVerifiedAt) ||
-      (user.role === "PARENT" && !item.parentVerifiedAt))
+    user.role === "PARENT" &&
+    !item.parentVerifiedAt
 
   const canCorrectAttendance =
     user.role === "ADMIN" && item !== undefined
+  const isCompleted = item?.status === "COMPLETED"
 
   return (
     <>
@@ -117,111 +215,120 @@ function SessionDetailPage() {
         ]}
       />
       <PageContent>
-        {query.isLoading ? (
-          <div className="flex flex-col gap-6">
-            <Skeleton className="h-8 w-64" />
-            <div className="grid gap-6 lg:grid-cols-12">
-              <Skeleton className="h-64 w-full lg:col-span-8" />
-              <Skeleton className="h-48 w-full lg:col-span-4" />
+        <div className="mx-auto w-full max-w-6xl">
+          {query.isLoading ? (
+            <div className="flex flex-col gap-6">
+              <div className="border-b border-border/80 pb-7">
+                <Skeleton className="mb-3 h-4 w-28" />
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-2">
+                    <Skeleton className="h-8 w-64" />
+                    <Skeleton className="h-4 w-56" />
+                  </div>
+                  <Skeleton className="h-9 w-28" />
+                </div>
+              </div>
+              <div className="grid gap-10 lg:grid-cols-12">
+                <div className="flex flex-col gap-6 lg:col-span-8">
+                  <Skeleton className="h-48 w-full" />
+                  <Skeleton className="h-72 w-full" />
+                  <Skeleton className="h-40 w-full" />
+                </div>
+                <div className="flex flex-col gap-6 lg:col-span-4">
+                  <Skeleton className="h-64 w-full" />
+                </div>
+              </div>
             </div>
-          </div>
-        ) : query.isError || !item ? (
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-              <span>
-                {query.isError
-                  ? getErrorMessage(query.error)
-                  : "Sesi les tidak ditemukan."}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void query.refetch()}
-              >
-                Coba lagi
-              </Button>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                render={<Link to="/dashboard/sessions" />}
-              >
-                <ArrowLeftIcon data-icon="inline-start" />
-                Kembali ke daftar
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex flex-col gap-2">
+          ) : query.isError || !item ? (
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                <span>
+                  {query.isError
+                    ? getErrorMessage(query.error)
+                    : "Sesi les tidak ditemukan."}
+                </span>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="-ml-2.5 w-fit text-muted-foreground"
+                  onClick={() => void query.refetch()}
+                >
+                  Coba lagi
+                </Button>
+              </div>
+              <div>
+                <Button
+                  variant="outline"
                   render={<Link to="/dashboard/sessions" />}
                 >
                   <ArrowLeftIcon data-icon="inline-start" />
                   Kembali ke daftar
                 </Button>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-2xl font-semibold tracking-tight">
-                    Sesi Les {item.studentName}
-                  </h1>
-                  <SessionStatusBadge status={item.status} />
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {formatDateOnly(item.sessionDate)} · {item.startTime}
-                  {item.endTime ? `–${item.endTime}` : ""} · {item.tutorName}
-                </p>
               </div>
-
-              {canVerify || canCorrectAttendance ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  {canVerify ? (
-                    <Button
-                      disabled={verifyMutation.isPending}
-                      onClick={() => verifyMutation.mutate()}
-                    >
-                      <CheckCircle2Icon data-icon="inline-start" />
-                      {verifyMutation.isPending
-                        ? "Memverifikasi..."
-                        : "Verifikasi Sesi"}
-                    </Button>
-                  ) : null}
-                  {canCorrectAttendance ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => setAttendanceOpen(true)}
-                    >
-                      Koreksi Kehadiran
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
             </div>
+          ) : (
+            <>
+              <div className="border-b border-border/80 pb-7">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2.5 mb-3 w-fit text-muted-foreground"
+                  render={<Link to="/dashboard/sessions" />}
+                >
+                  <ArrowLeftIcon data-icon="inline-start" />
+                  Kembali ke daftar
+                </Button>
 
-            {item.status === "PENDING_VERIFICATION" ? (
-              <div className="rounded-md border px-4 py-3 text-sm text-muted-foreground">
-                Sesi menunggu verifikasi Tutor dan Wali. Sesi baru dihitung
-                sebagai terlaksana setelah kedua pihak memverifikasi.
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-2xl font-semibold tracking-tight">
+                        Sesi Les {item.studentName}
+                      </h1>
+                      <SessionStatusBadge status={item.status} />
+                    </div>
+                    <p className="mt-1.5 text-sm text-muted-foreground">
+                      {formatDateOnly(item.sessionDate)}
+                      <span className="mx-1.5 text-border">·</span>
+                      {item.startTime}
+                      {item.endTime ? `–${item.endTime}` : ""}
+                      <span className="mx-1.5 text-border">·</span>
+                      {item.tutorName}
+                    </p>
+                  </div>
+
+                  {canVerify || canCorrectAttendance ? (
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {canVerify ? (
+                        <Button
+                          disabled={verifyMutation.isPending}
+                          onClick={() => verifyMutation.mutate()}
+                        >
+                          <CheckCircle2Icon data-icon="inline-start" />
+                          {verifyMutation.isPending
+                            ? "Memverifikasi..."
+                            : "Verifikasi Sesi"}
+                        </Button>
+                      ) : null}
+                      {canCorrectAttendance ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => setAttendanceOpen(true)}
+                        >
+                          Koreksi Kehadiran
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="flex flex-col gap-6 lg:col-span-8">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <CalendarClockIcon className="size-4" />
-                      Detail Sesi
-                    </CardTitle>
-                    <CardDescription>
-                      Informasi jadwal dan peserta sesi les.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <dl className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-10 pt-8 lg:grid-cols-12 lg:gap-12">
+                <main className="min-w-0 lg:col-span-8">
+                  <DetailSection
+                    title="Detail Sesi"
+                    description="Informasi jadwal, peserta, dan status sesi les."
+                  >
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Tanggal sesi">
                         {formatDateOnly(item.sessionDate)}
                       </DetailField>
@@ -239,41 +346,46 @@ function SessionDetailPage() {
                         <SessionStatusBadge status={item.status} />
                       </DetailField>
                       <DetailField label="Mata pelajaran">
-                        {item.subjects.length > 0
-                          ? item.subjects
-                              .map((subject) => subject.name)
-                              .join(", ")
-                          : "-"}
+                        {item.subjects.length === 0 ? (
+                          <span className="font-normal text-muted-foreground">
+                            —
+                          </span>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {item.subjects.map((subject) => (
+                              <Badge
+                                key={subject.id}
+                                variant="secondary"
+                                className="rounded-full border border-border/70 px-2.5 text-xs font-medium"
+                              >
+                                {subject.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
                       </DetailField>
                     </dl>
-                  </CardContent>
-                </Card>
+                  </DetailSection>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <FileTextIcon className="size-4" />
-                      Materi & Dokumentasi
-                    </CardTitle>
-                    <CardDescription>
-                      Materi yang dibahas dan foto dokumentasi sesi.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <dl className="mb-5">
+                  <DetailSection
+                    title="Materi & Dokumentasi"
+                    description="Materi yang dibahas dan foto dokumentasi sesi."
+                  >
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-5">
                       <DetailField label="Materi">
                         {item.material ? (
                           <span className="whitespace-pre-wrap font-normal">
                             {item.material}
                           </span>
                         ) : (
-                          "-"
+                          <span className="font-normal text-muted-foreground">
+                            —
+                          </span>
                         )}
                       </DetailField>
                     </dl>
-                    <div>
-                      <p className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <ImageIcon className="size-4" />
+                    <div className="mt-5">
+                      <p className="mb-2 text-xs font-medium text-muted-foreground">
                         Foto dokumentasi
                       </p>
                       {item.hasPhoto ? (
@@ -284,27 +396,14 @@ function SessionDetailPage() {
                         </p>
                       )}
                     </div>
-                  </CardContent>
-                </Card>
+                  </DetailSection>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <ShieldCheckIcon className="size-4" />
-                      Verifikasi & Tarif
-                    </CardTitle>
-                    <CardDescription>
-                      Sesi terlaksana setelah diverifikasi Tutor dan Wali.
-                      Snapshot tarif mengikuti tanggal sesi.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex flex-col gap-5">
-                    <dl className="grid gap-5 sm:grid-cols-2">
-                      <DetailField label="Verifikasi Tutor">
-                        {item.tutorVerifiedAt
-                          ? formatDateTime(item.tutorVerifiedAt)
-                          : "Belum diverifikasi"}
-                      </DetailField>
+                  <DetailSection
+                    title="Verifikasi & Tarif"
+                    description="Sesi terlaksana setelah diverifikasi Wali. Snapshot tarif mengikuti tanggal sesi."
+                    withDivider={false}
+                  >
+                    <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Verifikasi Wali">
                         {item.parentVerifiedAt
                           ? formatDateTime(item.parentVerifiedAt)
@@ -312,8 +411,8 @@ function SessionDetailPage() {
                       </DetailField>
                     </dl>
 
-                    {item.status === "COMPLETED" ? (
-                      <dl className="grid gap-5 sm:grid-cols-2">
+                    {isCompleted ? (
+                      <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 border-t border-border/80 pt-5 sm:grid-cols-2">
                         <DetailField label="Durasi">
                           {item.sessionDurationMinutes !== null
                             ? `${item.sessionDurationMinutes} menit`
@@ -347,54 +446,78 @@ function SessionDetailPage() {
                         </DetailField>
                       </dl>
                     ) : (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="mt-6 border-t border-border/80 pt-5 text-sm text-muted-foreground">
                         {item.status === "PENDING_VERIFICATION"
-                          ? "Belum memiliki tagihan maupun honor karena menunggu verifikasi kedua pihak."
+                          ? "Belum memiliki tagihan maupun honor karena menunggu verifikasi Wali."
                           : "Sesi tidak ditagihkan dan tidak menghasilkan honor."}
                       </p>
                     )}
-                  </CardContent>
-                </Card>
+                  </DetailSection>
+                </main>
+
+                <aside className="min-w-0 lg:col-span-4">
+                  <div className="space-y-6 lg:sticky lg:top-20">
+                    <div>
+                      <h2 className="text-sm font-semibold">
+                        Informasi Sesi
+                      </h2>
+                      <p className="mt-0.5 mb-6 text-[13px] text-muted-foreground">
+                        Waktu pencatatan, verifikasi, dan pembaruan data.
+                      </p>
+
+                      <ol className="relative ml-2 space-y-6 border-l border-border">
+                        <TimelineItem
+                          active={Boolean(item.recordedAt)}
+                          title="Dicatat"
+                          detail={
+                            item.recordedAt
+                              ? formatDateTime(item.recordedAt)
+                              : "Belum dicatat"
+                          }
+                        />
+                        <TimelineItem
+                          active={Boolean(item.parentVerifiedAt)}
+                          title="Verifikasi Wali"
+                          detail={
+                            item.parentVerifiedAt
+                              ? formatDateTime(item.parentVerifiedAt)
+                              : "Menunggu verifikasi Wali"
+                          }
+                        />
+                        <TimelineItem
+                          active
+                          title="Diperbarui"
+                          detail={formatDateTime(item.updatedAt)}
+                        />
+                      </ol>
+
+                      <div className="mt-6 space-y-4 border-t border-border/80 pt-5">
+                        <CopyableId label="ID Sesi" value={item.id} />
+                        <CopyableId
+                          label="ID Penugasan"
+                          value={item.assignmentId}
+                        />
+                        {item.scheduleSlotId ? (
+                          <CopyableId
+                            label="ID Slot Jadwal"
+                            value={item.scheduleSlotId}
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </aside>
               </div>
 
-              <aside className="lg:col-span-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <UserIcon className="size-4" />
-                      Informasi Pencatatan
-                    </CardTitle>
-                    <CardDescription>
-                      Waktu perubahan terakhir data sesi.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <dl className="flex flex-col gap-5">
-                      <DetailField label="Dibuat">
-                        {formatDateTime(item.createdAt)}
-                      </DetailField>
-                      <DetailField label="Diperbarui">
-                        {formatDateTime(item.updatedAt)}
-                      </DetailField>
-                      <DetailField label="ID Penugasan">
-                        <span className="break-all font-normal text-muted-foreground">
-                          {item.assignmentId}
-                        </span>
-                      </DetailField>
-                    </dl>
-                  </CardContent>
-                </Card>
-              </aside>
-            </div>
-
-            {attendanceOpen ? (
-              <AttendanceDialog
-                session={item}
-                onClose={() => setAttendanceOpen(false)}
-              />
-            ) : null}
-          </>
-        )}
+              {attendanceOpen ? (
+                <AttendanceDialog
+                  session={item}
+                  onClose={() => setAttendanceOpen(false)}
+                />
+              ) : null}
+            </>
+          )}
+        </div>
       </PageContent>
     </>
   )

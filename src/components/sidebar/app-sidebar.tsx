@@ -35,6 +35,147 @@ const roleLabels: Record<UserRole, string> = {
   PARENT: "Wali Murid",
 }
 
+type NavItem = {
+  title: string
+  url: string
+  icon: React.ReactNode
+}
+
+type NavSection = {
+  label: string
+  items: NavItem[]
+}
+
+const dashboardItem: NavItem = {
+  title: "Dashboard",
+  url: "/dashboard",
+  icon: <LayoutDashboardIcon />,
+}
+
+const registrationsItem: NavItem = {
+  title: "Pendaftaran Siswa",
+  url: "/dashboard/registrations",
+  icon: <ClipboardListIcon />,
+}
+
+const offersItem: NavItem = {
+  title: "Tawaran Les",
+  url: "/dashboard/offers",
+  icon: <SendIcon />,
+}
+
+const scheduleItem: NavItem = {
+  title: "Jadwal Les",
+  url: "/dashboard/schedule",
+  icon: <CalendarClockIcon />,
+}
+
+const sessionsItem: NavItem = {
+  title: "Sesi Les",
+  url: "/dashboard/sessions",
+  icon: <CalendarIcon />,
+}
+
+const invoicesItem: NavItem = {
+  title: "Tagihan Wali",
+  url: "/dashboard/invoices",
+  icon: <ReceiptTextIcon />,
+}
+
+const payoutsItem: NavItem = {
+  title: "Honor Tutor",
+  url: "/dashboard/payouts",
+  icon: <HandCoinsIcon />,
+}
+
+const sidebarSections: Record<UserRole, NavSection[]> = {
+  ADMIN: [
+    {
+      label: "Utama",
+      items: [dashboardItem],
+    },
+    {
+      label: "Operasional",
+      items: [registrationsItem, offersItem, scheduleItem, sessionsItem],
+    },
+    {
+      label: "Keuangan",
+      items: [invoicesItem, payoutsItem],
+    },
+    {
+      label: "Data Master",
+      items: [
+        {
+          title: "Tutor",
+          url: "/dashboard/tutors",
+          icon: <GraduationCapIcon />,
+        },
+        {
+          title: "Jenjang Pendidikan",
+          url: "/dashboard/master-data/education-levels",
+          icon: <SchoolIcon />,
+        },
+        {
+          title: "Mata Pelajaran",
+          url: "/dashboard/master-data/subjects",
+          icon: <BookOpenIcon />,
+        },
+      ],
+    },
+    {
+      label: "Administrasi",
+      items: [
+        {
+          title: "Akun & Akses",
+          url: "/dashboard/users",
+          icon: <UsersIcon />,
+        },
+      ],
+    },
+  ],
+  TUTOR: [
+    {
+      label: "Utama",
+      items: [dashboardItem],
+    },
+    {
+      label: "Mengajar",
+      items: [offersItem, scheduleItem, sessionsItem],
+    },
+    {
+      label: "Akun & Keuangan",
+      items: [
+        {
+          title: "Profil Tutor",
+          url: "/dashboard/tutor-profile",
+          icon: <IdCardIcon />,
+        },
+        payoutsItem,
+      ],
+    },
+  ],
+  PARENT: [
+    {
+      label: "Utama",
+      items: [dashboardItem],
+    },
+    {
+      label: "Anak & Les",
+      items: [registrationsItem, scheduleItem, sessionsItem],
+    },
+    {
+      label: "Keuangan",
+      items: [
+        {
+          title: "Tagihan",
+          url: "/dashboard/invoices",
+          icon: <ReceiptTextIcon />,
+        },
+      ],
+    },
+  ],
+}
+
 export function AppSidebar({
   user,
   ...props
@@ -52,108 +193,7 @@ export function AppSidebar({
         plan: roleLabels[user.role],
       },
     ],
-    navMain: [
-      {
-        title: "Dashboard",
-        url: "/dashboard",
-        icon: <LayoutDashboardIcon />,
-      },
-      ...(user.role === "ADMIN" || user.role === "PARENT"
-        ? [
-            {
-              title: "Pendaftaran Siswa",
-              url: "/dashboard/registrations",
-              icon: <ClipboardListIcon />,
-            },
-          ]
-        : []),
-      ...(user.role === "ADMIN"
-        ? [
-            {
-              title: "Tutor",
-              url: "/dashboard/tutors",
-              icon: <GraduationCapIcon />,
-            },
-          ]
-        : []),
-      ...(user.role === "TUTOR"
-        ? [
-            {
-              title: "Profil Tutor",
-              url: "/dashboard/tutor-profile",
-              icon: <IdCardIcon />,
-            },
-          ]
-        : []),
-      ...(user.role === "ADMIN" || user.role === "TUTOR"
-        ? [
-            {
-              title: "Tawaran Les",
-              url: "/dashboard/offers",
-              icon: <SendIcon />,
-            },
-          ]
-        : []),
-      {
-        title: "Jadwal Les",
-        url: "/dashboard/schedule",
-        icon: <CalendarClockIcon />,
-      },
-      {
-        title: "Sesi Les",
-        url: "/dashboard/sessions",
-        icon: <CalendarIcon />,
-      },
-      ...(user.role === "PARENT"
-        ? [
-            {
-              title: "Tagihan",
-              url: "/dashboard/invoices",
-              icon: <ReceiptTextIcon />,
-            },
-          ]
-        : []),
-      ...(user.role === "TUTOR"
-        ? [
-            {
-              title: "Honor Tutor",
-              url: "/dashboard/payouts",
-              icon: <HandCoinsIcon />,
-            },
-          ]
-        : []),
-    ],
-    navKeuangan: [
-      {
-        title: "Tagihan Wali",
-        url: "/dashboard/invoices",
-        icon: <ReceiptTextIcon />,
-      },
-      {
-        title: "Honor Tutor",
-        url: "/dashboard/payouts",
-        icon: <HandCoinsIcon />,
-      },
-    ],
-    navAdministrasi: [
-      {
-        title: "Akun & Akses",
-        url: "/dashboard/users",
-        icon: <UsersIcon />,
-      },
-    ],
-    navMasterData: [
-      {
-        title: "Jenjang Pendidikan",
-        url: "/dashboard/master-data/education-levels",
-        icon: <SchoolIcon />,
-      },
-      {
-        title: "Mata Pelajaran",
-        url: "/dashboard/master-data/subjects",
-        icon: <BookOpenIcon />,
-      },
-    ],
+    sections: sidebarSections[user.role],
   }
 
   return (
@@ -162,16 +202,13 @@ export function AppSidebar({
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        {user.role === "ADMIN" ? (
-          <NavMain label="Keuangan" items={data.navKeuangan} />
-        ) : null}
-        {user.role === "ADMIN" ? (
-          <NavMain label="Administrasi" items={data.navAdministrasi} />
-        ) : null}
-        {user.role === "ADMIN" ? (
-          <NavMain label="Master Data" items={data.navMasterData} />
-        ) : null}
+        {data.sections.map((section) => (
+          <NavMain
+            key={section.label}
+            label={section.label}
+            items={section.items}
+          />
+        ))}
       </SidebarContent>
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <NavUser user={data.user} />

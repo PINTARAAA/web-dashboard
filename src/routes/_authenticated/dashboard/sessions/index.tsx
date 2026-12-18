@@ -17,10 +17,7 @@ import { createSessionColumns } from "@/components/sessions/session-columns"
 import { Button } from "@/components/ui/button"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
-import {
-  sessionsSearchSchema,
-  type SessionsSearch,
-} from "@/lib/search"
+import { sessionsSearchSchema, type SessionsSearch } from "@/lib/search"
 import {
   sessionFilterOptionsQuery,
   sessionStatusLabels,
@@ -45,9 +42,7 @@ const statusOptions = (
 }))
 
 const verificationStatusOptions = (
-  Object.keys(
-    sessionVerificationStatusLabels
-  ) as SessionVerificationStatus[]
+  Object.keys(sessionVerificationStatusLabels) as SessionVerificationStatus[]
 ).map((status) => ({
   label: sessionVerificationStatusLabels[status],
   value: status,
@@ -308,32 +303,19 @@ function SessionsPage() {
 
   const hasActiveFilters = Boolean(
     search ||
-      routeSearch.status ||
-      routeSearch.dateFrom ||
-      routeSearch.dateTo ||
-      routeSearch.studentId ||
-      routeSearch.tutorId ||
-      routeSearch.subjectId ||
-      routeSearch.verificationStatus
+    routeSearch.status ||
+    routeSearch.dateFrom ||
+    routeSearch.dateTo ||
+    routeSearch.studentId ||
+    routeSearch.tutorId ||
+    routeSearch.subjectId ||
+    routeSearch.verificationStatus
   )
 
   return (
     <>
       <PageHeader items={[{ label: "Sesi Les" }]} />
       <PageContent>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Sesi Les</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
-              {currentUser.role === "ADMIN"
-                ? "Kelola jadwal, absensi, dan tagihan seluruh sesi les."
-                : currentUser.role === "TUTOR"
-                  ? "Lihat jadwal mengajar dan catat kehadiran sesi Anda."
-                  : "Pantau jadwal dan tagihan sesi les anak Anda."}
-            </p>
-          </div>
-        </div>
-
         {query.isError ? (
           <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             <span>{getErrorMessage(query.error)}</span>

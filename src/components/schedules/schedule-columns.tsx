@@ -1,0 +1,72 @@
+import type { ColumnDef } from "@tanstack/react-table"
+
+import { dayOfWeekLabels } from "@/lib/registrations"
+import type { ScheduleSlotItem } from "@/lib/schedules"
+
+export function createScheduleColumns(): ColumnDef<ScheduleSlotItem>[] {
+  return [
+    {
+      accessorKey: "dayOfWeek",
+      header: "Hari",
+      meta: { title: "Hari", sortable: true },
+      cell: ({ row }) => (
+        <span className="font-medium">
+          {dayOfWeekLabels[row.original.dayOfWeek] ?? "-"}
+        </span>
+      ),
+    },
+    {
+      id: "time",
+      accessorFn: (row) => `${row.startTime}-${row.endTime}`,
+      header: "Jam",
+      meta: { title: "Jam", sortable: true },
+      cell: ({ row }) => (
+        <span className="tabular-nums">
+          {row.original.startTime} – {row.original.endTime}
+        </span>
+      ),
+    },
+    {
+      id: "student",
+      accessorFn: (row) => row.student.name,
+      header: "Murid",
+      meta: { title: "Murid", sortable: true },
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <span className="font-medium">{row.original.student.name}</span>
+          <span className="text-xs text-muted-foreground">
+            {row.original.student.gradeName}
+          </span>
+        </div>
+      ),
+    },
+    {
+      id: "tutor",
+      accessorFn: (row) => row.tutor.name,
+      header: "Tutor",
+      meta: { title: "Tutor", sortable: true },
+      cell: ({ row }) => <span>{row.original.tutor.name}</span>,
+    },
+    {
+      id: "subjects",
+      accessorFn: (row) => row.subjects.map((subject) => subject.name).join(", "),
+      header: "Mata Pelajaran",
+      meta: { title: "Mata Pelajaran", sortable: true },
+      cell: ({ row }) =>
+        row.original.subjects.length === 0 ? (
+          <span className="text-muted-foreground">-</span>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {row.original.subjects.map((subject) => (
+              <span
+                key={subject.id}
+                className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+              >
+                {subject.name}
+              </span>
+            ))}
+          </div>
+        ),
+    },
+  ]
+}

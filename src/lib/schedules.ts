@@ -20,6 +20,7 @@ export type ScheduleSlotItem = {
   student: {
     id: string
     name: string
+    address: string
     gradeName: string
     levelName: string
   }

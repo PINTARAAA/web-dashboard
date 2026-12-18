@@ -1,19 +1,42 @@
-import { useMemo, useState } from "react"
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
-import { CalendarClockIcon } from "lucide-react"
-
-import { PageContent, PageHeader } from "@/components/layout/page-header"
-import { Button } from "@/components/ui/button"
+import { useEffect, useMemo, useState } from "react"
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+  keepPreviousData,
+  useQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query"
+import { createFileRoute } from "@tanstack/react-router"
+import {
+  LayoutGridIcon,
+  MapPinIcon,
+  SearchIcon,
+  Table2Icon,
+  UserIcon,
+  XIcon,
+} from "lucide-react"
+
+import { DataTable } from "@/components/data-table/data-table"
+import { PageContent, PageHeader } from "@/components/layout/page-header"
+import { createScheduleColumns } from "@/components/schedules/schedule-columns"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
 import { dayOfWeekLabels } from "@/lib/registrations"
@@ -25,96 +48,192 @@ export const Route = createFileRoute("/_authenticated/dashboard/jadwal/")({
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7]
 
+type DayFilter = "today" | "all" | `${number}`
+type ViewMode = "table" | "grid"
+
+const dayTabs: { value: DayFilter; label: string }[] = [
+  { value: "today", label: "Hari Ini" },
+  { value: "all", label: "Semua Hari" },
+  ...DAYS.map((day) => ({
+    value: `${day}` as DayFilter,
+    label: dayOfWeekLabels[day],
+  })),
+]
+
+function getTodayDayOfWeek() {
+  const day = new Date().getDay()
+  return day === 0 ? 7 : day
+}
+
+function formatTime(value: string) {
+  return value.replace(":", ".")
+}
+
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("")
+}
+
 function SchedulePage() {
   const { data: session } = useSuspenseQuery(sessionQuery)
   const user = session.user
+  const [todayDay] = useState(getTodayDayOfWeek)
+  const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
-  const [selectedDay, setSelectedDay] = useState<number | undefined>(undefined)
+  const [dayFilter, setDayFilter] = useState<DayFilter>("today")
+  const [view, setView] = useState<ViewMode>("table")
+
+  useEffect(() => {
+    const trimmed = searchInput.trim()
+    if (trimmed === search) {
+      return undefined
+    }
+    const timeout = window.setTimeout(() => setSearch(trimmed), 300)
+    return () => window.clearTimeout(timeout)
+  }, [searchInput, search])
+
+  const selectedDay =
+    dayFilter === "today"
+      ? todayDay
+      : dayFilter === "all"
+        ? undefined
+        : Number(dayFilter)
 
   const params = useMemo(
     () => ({
       page: 1,
       limit: 100,
-      search: search.trim() || undefined,
+      search: search || undefined,
       dayOfWeek: selectedDay,
     }),
     [search, selectedDay]
   )
-  const query = useQuery(schedulesQuery(params))
+  const query = useQuery({
+    ...schedulesQuery(params),
+    placeholderData: keepPreviousData,
+  })
   const schedules = useMemo(() => query.data?.data ?? [], [query.data])
-
-  const grouped = useMemo(() => {
-    const map = new Map<number, typeof schedules>()
-    for (const day of DAYS) map.set(day, [])
-    for (const item of schedules) {
-      const list = map.get(item.dayOfWeek) ?? []
-      list.push(item)
-      map.set(item.dayOfWeek, list)
-    }
-    return map
-  }, [schedules])
+  const columns = useMemo(() => createScheduleColumns(), [])
 
   if (!user) {
     return null
   }
 
-  const subtitle =
-    user.role === "ADMIN"
-      ? "Lihat seluruh jadwal les rutin mingguan yang sudah diplot ke tutor."
-      : user.role === "TUTOR"
-        ? "Lihat jadwal les rutin mingguan Anda."
-        : "Lihat jadwal les rutin mingguan anak Anda beserta tutornya."
+  const emptyMessage = search
+    ? "Tidak ada jadwal les yang cocok dengan pencarian."
+      : dayFilter === "today"
+      ? "Tidak ada jadwal les hari ini."
+      : dayFilter !== "all"
+        ? `Tidak ada jadwal les pada hari ${dayOfWeekLabels[Number(dayFilter)]}.`
+        : "Belum ada jadwal les rutin yang aktif."
+
+  const loading =
+    query.isLoading || (query.isFetching && query.isPlaceholderData)
 
   return (
     <>
       <PageHeader items={[{ label: "Jadwal Les" }]} />
       <PageContent>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Jadwal Les</h1>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+        <div className="hidden md:block">
+          <Tabs
+            value={dayFilter}
+            onValueChange={(value) => setDayFilter(value as DayFilter)}
+          >
+            <TabsList aria-label="Filter hari">
+              {dayTabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3 rounded-md border p-3">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="schedule-search" className="text-xs text-muted-foreground">
-              Cari
-            </label>
-            <Input
-              id="schedule-search"
-              placeholder="Nama siswa atau tutor"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className="w-56"
+        <div className="md:hidden">
+          <Select
+            items={Object.fromEntries(
+              dayTabs.map((tab) => [tab.value, tab.label])
+            )}
+            value={dayFilter}
+            onValueChange={(value) => {
+              if (value !== null) {
+                setDayFilter(value as DayFilter)
+              }
+            }}
+          >
+            <SelectTrigger aria-label="Filter hari" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {dayTabs.map((tab) => (
+                  <SelectItem key={tab.value} value={tab.value}>
+                    {tab.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <InputGroup className="w-full sm:max-w-sm">
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={searchInput}
+              placeholder="Cari nama siswa atau tutor atau mapel"
+              aria-label="Cari nama siswa atau tutor atau mapel"
+              onChange={(event) => setSearchInput(event.target.value)}
             />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
+            {searchInput ? (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label="Hapus pencarian"
+                  onClick={() => {
+                    setSearchInput("")
+                    setSearch("")
+                  }}
+                >
+                  <XIcon />
+                </InputGroupButton>
+              </InputGroupAddon>
+            ) : null}
+          </InputGroup>
+
+          <div
+            role="group"
+            aria-label="Mode tampilan"
+            className="inline-flex items-center gap-1 rounded-md border p-0.5"
+          >
             <Button
-              variant={selectedDay === undefined ? "default" : "outline"}
+              variant={view === "table" ? "default" : "ghost"}
               size="sm"
-              onClick={() => setSelectedDay(undefined)}
+              aria-pressed={view === "table"}
+              onClick={() => setView("table")}
             >
-              Semua hari
+              <Table2Icon />
+              Tabel
             </Button>
-            {DAYS.map((day) => (
-              <Button
-                key={day}
-                variant={selectedDay === day ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedDay(day)}
-              >
-                {dayOfWeekLabels[day]}
-              </Button>
-            ))}
+            <Button
+              variant={view === "grid" ? "default" : "ghost"}
+              size="sm"
+              aria-pressed={view === "grid"}
+              onClick={() => setView("grid")}
+            >
+              <LayoutGridIcon />
+              Grid
+            </Button>
           </div>
         </div>
 
-        {query.isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-36 w-full" />
-            ))}
-          </div>
-        ) : query.isError ? (
+        {query.isError ? (
           <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             <span>{getErrorMessage(query.error)}</span>
             <Button
@@ -125,54 +244,79 @@ function SchedulePage() {
               Coba lagi
             </Button>
           </div>
+        ) : view === "table" ? (
+          <DataTable
+            columns={columns}
+            data={schedules}
+            loading={loading}
+            features={{ sort: true, pagination: true }}
+            getRowId={(item) => item.id}
+            emptyMessage={emptyMessage}
+          />
+        ) : loading ? (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-36 w-full" />
+            ))}
+          </div>
         ) : schedules.length === 0 ? (
           <div className="rounded-md border px-4 py-10 text-center text-sm text-muted-foreground">
-            Belum ada jadwal les rutin yang aktif.
+            {emptyMessage}
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            {DAYS.filter((day) => !selectedDay || day === selectedDay).map(
-              (day) => {
-                const items = grouped.get(day) ?? []
-                if (items.length === 0) return null
-                return (
-                  <Card key={day}>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <CalendarClockIcon className="size-4" />
-                        {dayOfWeekLabels[day]}
-                      </CardTitle>
-                      <CardDescription>{items.length} slot jadwal</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-3">
-                      {items.map((item) => (
-                        <div key={item.id} className="rounded-md border p-3 text-sm">
-                          <div className="flex flex-wrap items-center justify-between gap-2 font-medium">
-                            <span>{item.student.name}</span>
-                            <span className="tabular-nums">
-                              {item.startTime} – {item.endTime}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {item.student.gradeName} · Tutor: {item.tutor.name}
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {item.subjects.map((subject) => (
-                              <span
-                                key={subject.id}
-                                className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
-                              >
-                                {subject.name}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
+            {schedules.map((item) => (
+              <Card key={item.id} size="sm" className="gap-3">
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <span className="font-medium">
+                    {dayOfWeekLabels[item.dayOfWeek]}
+                  </span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {formatTime(item.startTime)} - {formatTime(item.endTime)}
+                  </span>
+                </CardHeader>
+                <Separator />
+                <CardContent className="gap-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarFallback>
+                        {getInitials(item.student.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="font-medium">{item.student.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {item.student.levelName} · {item.student.gradeName}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <UserIcon className="size-4 shrink-0" />
+                      Tutor: {item.tutor.name}
+                    </span>
+                    {item.student.address ? (
+                      <span className="flex items-start gap-1.5">
+                        <MapPinIcon className="mt-0.5 size-4 shrink-0" />
+                        {item.student.address}
+                      </span>
+                    ) : null}
+                  </div>
+                  {item.subjects.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.subjects.map((subject) => (
+                        <span
+                          key={subject.id}
+                          className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium"
+                        >
+                          {subject.name}
+                        </span>
                       ))}
-                    </CardContent>
-                  </Card>
-                )
-              }
-            )}
+                    </div>
+                  ) : null}
+                </CardContent>
+              </Card>
+            ))}
           </div>
         )}
       </PageContent>

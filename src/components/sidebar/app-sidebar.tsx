@@ -2,10 +2,12 @@
 
 import * as React from "react"
 import {
+  BabyIcon,
   BookOpenIcon,
   CalendarClockIcon,
   CalendarIcon,
   ClipboardListIcon,
+  ContactIcon,
   FileClockIcon,
   GalleryVerticalEndIcon,
   GraduationCapIcon,
@@ -51,6 +53,18 @@ const dashboardItem: NavItem = {
   title: "Dashboard",
   url: "/dashboard",
   icon: <LayoutDashboardIcon />,
+}
+
+const studentsItem: NavItem = {
+  title: "Data Siswa",
+  url: "/dashboard/students",
+  icon: <ContactIcon />,
+}
+
+const myChildrenItem: NavItem = {
+  title: "Anak Saya",
+  url: "/dashboard/students",
+  icon: <BabyIcon />,
 }
 
 const registrationsItem: NavItem = {
@@ -125,6 +139,7 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
     {
       label: "Data Master",
       items: [
+        studentsItem,
         {
           title: "Tutor",
           url: "/dashboard/tutors",
@@ -181,6 +196,7 @@ const sidebarSections: Record<UserRole, NavSection[]> = {
     {
       label: "Anak & Les",
       items: [
+        myChildrenItem,
         registrationsItem,
         scheduleItem,
         sessionsItem,

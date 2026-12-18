@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import type { CreateStudentInput, StudentGender } from "@/lib/students"
 
 export type RegistrationStatus = "PENDING" | "VERIFIED" | "REJECTED"
 export type RegistrationWorkflowStatus =
@@ -8,7 +9,6 @@ export type RegistrationWorkflowStatus =
   | "TUTOR_OFFERING"
   | "COMPLETED"
   | "REJECTED"
-export type StudentGender = "MALE" | "FEMALE"
 
 export type RegistrationSortKey =
   | "createdAt"
@@ -116,28 +116,19 @@ export type ScheduleSlotInput = {
   subjectIds: string[]
 }
 
-export type CreateStudentInput = {
-  name: string
-  gender: StudentGender
-  birthDate: string
-  schoolName: string
-  gradeId: string
-  address: string
-  latitude: number
-  longitude: number
-  identityNotes?: string | null
-}
-
-export type CreateRegistrationInput = {
-  parentId?: string
-  student: CreateStudentInput
-  scheduleSlots: ScheduleSlotInput[]
-}
-
-export type UpdateStudentInput = Partial<CreateStudentInput>
+export type CreateRegistrationInput =
+  | {
+      parentId?: string
+      studentId: string
+      scheduleSlots: ScheduleSlotInput[]
+    }
+  | {
+      parentId?: string
+      student: CreateStudentInput
+      scheduleSlots: ScheduleSlotInput[]
+    }
 
 export type UpdateRegistrationInput = {
-  student?: UpdateStudentInput
   scheduleSlots?: ScheduleSlotInput[]
 }
 
@@ -250,3 +241,6 @@ export function registrationQuery(id: string) {
     queryFn: () => getRegistration(id),
   })
 }
+
+export type { CreateStudentInput, StudentGender }
+export type UpdateStudentInput = Partial<CreateStudentInput>

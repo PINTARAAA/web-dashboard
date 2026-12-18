@@ -24,7 +24,8 @@ function dotClass(action: string) {
     action === "REQUEST_CANCELLED" ||
     action === "REQUEST_EXPIRED" ||
     action === "REQUEST_REVOKED" ||
-    action === "ADJUSTMENT_CANCELLED"
+    action === "ADJUSTMENT_CANCELLED" ||
+    action === "TUTOR_OFFER_CANCELLED"
   ) {
     return "size-2.5 rounded-full bg-muted-foreground ring-4 ring-background"
   }
@@ -33,7 +34,10 @@ function dotClass(action: string) {
     action === "REQUEST_ADMIN_APPROVED" ||
     action === "ADJUSTMENT_CREATED" ||
     action === "ADJUSTMENT_UPDATED" ||
-    action === "TUTOR_OFFER_SUPERSEDED"
+    action === "TUTOR_OFFER_SUPERSEDED" ||
+    action === "STUDENT_CREATED" ||
+    action === "STUDENT_UPDATED" ||
+    action === "STUDENT_LEVEL_CHANGED"
   ) {
     return "size-2.5 rounded-full bg-emerald-500 ring-4 ring-background"
   }

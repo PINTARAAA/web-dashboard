@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
 
-export type OfferStatus = "PENDING" | "ACCEPTED" | "REJECTED"
+export type OfferStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED"
 
 export type CandidateMatchedSubject = {
   subjectId: string
@@ -97,6 +97,7 @@ export const offerStatusLabels: Record<OfferStatus, string> = {
   PENDING: "Menunggu",
   ACCEPTED: "Diterima",
   REJECTED: "Ditolak",
+  CANCELLED: "Dibatalkan",
 }
 
 function toQuery(params: Record<string, string | number | undefined>) {

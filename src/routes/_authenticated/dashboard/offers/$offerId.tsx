@@ -146,14 +146,19 @@ function OfferDetailPage() {
       ? "Diterima"
       : offer?.status === "REJECTED"
         ? "Ditolak"
-        : "Menunggu respons"
-  const responseDetail = offer?.respondedAt
-    ? formatDateTime(offer.respondedAt)
-    : "Belum direspons"
+        : offer?.status === "CANCELLED"
+          ? "Dibatalkan"
+          : "Menunggu respons"
+  const responseDetail =
+    offer?.status === "CANCELLED"
+      ? "Dibatalkan otomatis oleh sistem"
+      : offer?.respondedAt
+        ? formatDateTime(offer.respondedAt)
+        : "Belum direspons"
   const responseNodeClass =
     offer?.status === "ACCEPTED"
       ? "size-2.5 rounded-full bg-emerald-500 ring-4 ring-background"
-      : offer?.status === "REJECTED"
+      : offer?.status === "REJECTED" || offer?.status === "CANCELLED"
         ? "size-2.5 rounded-full bg-destructive ring-4 ring-background"
         : "size-3 rounded-full border-2 border-dashed border-amber-500 bg-background ring-4 ring-background"
 

@@ -1,39 +1,12 @@
 import { z } from "zod"
 
+import {
+  dateOnlySchema,
+  requiredText,
+  studentProfileFieldsSchema,
+} from "@/lib/schemas/students"
+
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
-
-const requiredText = (label: string, min = 1, max?: number) => {
-  const schema = z
-    .string()
-    .trim()
-    .min(min, `${label} minimal ${min} karakter.`)
-
-  return max
-    ? schema.max(max, `${label} maksimal ${max} karakter.`)
-    : schema
-}
-
-const dateOnlySchema = z
-  .string()
-  .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD.")
-  .refine((value) => {
-    const date = new Date(`${value}T00:00:00.000Z`)
-    return (
-      !Number.isNaN(date.getTime()) &&
-      date.toISOString().slice(0, 10) === value
-    )
-  }, "Tanggal tidak valid.")
-
-const coordinateSchema = (label: string, min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(1, `${label} wajib diisi.`)
-    .refine((value) => {
-      const number = Number(value)
-      return Number.isFinite(number) && number >= min && number <= max
-    }, `${label} harus di antara ${min} dan ${max}.`)
 
 export const scheduleSlotFormSchema = z.object({
   dayOfWeek: z
@@ -45,27 +18,56 @@ export const scheduleSlotFormSchema = z.object({
   subjectIds: z.array(z.string()).min(1, "Pilih minimal satu mata pelajaran."),
 })
 
-export const registrationFormSchema = z.object({
-  parentId: z.string(),
-  student: z.object({
-    name: requiredText("Nama siswa", 2, 120),
-    gender: z.enum(["MALE", "FEMALE"], {
-      message: "Pilih jenis kelamin.",
-    }),
-    birthDate: dateOnlySchema,
-    schoolName: requiredText("Nama sekolah", 1, 160),
-    levelId: z.string().min(1, "Pilih jenjang pendidikan."),
-    gradeId: z.string().min(1, "Pilih kelas."),
-    address: requiredText("Alamat", 1),
-    latitude: coordinateSchema("Latitude", -90, 90),
-    longitude: coordinateSchema("Longitude", -180, 180),
-    identityNotes: z.string(),
+const rawStudentFormSchema = z.object({
+  name: z.string(),
+  gender: z.enum(["MALE", "FEMALE"], {
+    message: "Pilih jenis kelamin.",
   }),
-  scheduleSlots: z
-    .array(scheduleSlotFormSchema)
-    .min(1, "Tambahkan minimal satu slot jadwal.")
-    .max(7, "Maksimal 7 slot jadwal."),
+  birthDate: z.string(),
+  schoolName: z.string(),
+  levelId: z.string(),
+  gradeId: z.string(),
+  address: z.string(),
+  latitude: z.string(),
+  longitude: z.string(),
+  identityNotes: z.string(),
 })
+
+export const registrationFormSchema = z
+  .object({
+    parentId: z.string(),
+    studentMode: z.enum(["EXISTING", "NEW"]),
+    studentId: z.string(),
+    student: rawStudentFormSchema,
+    scheduleSlots: z
+      .array(scheduleSlotFormSchema)
+      .min(1, "Tambahkan minimal satu slot jadwal.")
+      .max(7, "Maksimal 7 slot jadwal."),
+  })
+  .superRefine((values, ctx) => {
+    if (values.studentMode === "EXISTING") {
+      if (!values.studentId.trim()) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["studentId"],
+          message: "Pilih siswa terdaftar.",
+        })
+      }
+      return
+    }
+
+    const parsed = studentProfileFieldsSchema.safeParse(values.student)
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue({
+          ...issue,
+          path: ["student", ...issue.path],
+        })
+      }
+    }
+  })
 
 export type RegistrationFormValues = z.infer<typeof registrationFormSchema>
 export type ScheduleSlotFormValues = z.infer<typeof scheduleSlotFormSchema>
+
+export { dateOnlySchema, requiredText }

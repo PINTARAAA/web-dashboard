@@ -59,6 +59,21 @@ export const registrationsSearchSchema = z.object({
   gradeId: z.string().optional().catch(undefined),
 })
 
+export const studentsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum(["name", "createdAt", "updatedAt"])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  gradeId: z.string().optional().catch(undefined),
+})
+
 export const tutorsSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
@@ -104,7 +119,7 @@ export const offersSearchSchema = z.object({
     .optional()
     .catch(undefined),
   status: z
-    .enum(["PENDING", "ACCEPTED", "REJECTED"])
+    .enum(["PENDING", "ACCEPTED", "REJECTED", "CANCELLED"])
     .optional()
     .catch(undefined),
   registrationId: z.string().optional().catch(undefined),
@@ -235,6 +250,10 @@ export const activitiesSearchSchema = z.object({
       "ADJUSTMENT_UPDATED",
       "ADJUSTMENT_CANCELLED",
       "TUTOR_OFFER_SUPERSEDED",
+      "TUTOR_OFFER_CANCELLED",
+      "STUDENT_CREATED",
+      "STUDENT_UPDATED",
+      "STUDENT_LEVEL_CHANGED",
     ])
     .optional()
     .catch(undefined),
@@ -250,6 +269,7 @@ export type LoginSearch = z.output<typeof loginSearchSchema>
 export type SignupSearch = z.output<typeof signupSearchSchema>
 export type UsersSearch = z.output<typeof usersSearchSchema>
 export type RegistrationsSearch = z.output<typeof registrationsSearchSchema>
+export type StudentsSearch = z.output<typeof studentsSearchSchema>
 export type TutorsSearch = z.output<typeof tutorsSearchSchema>
 export type SubjectsSearch = z.output<typeof subjectsSearchSchema>
 export type MatchingSearch = z.output<typeof matchingSearchSchema>

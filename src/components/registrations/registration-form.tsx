@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import { InfoIcon } from "lucide-react"
 import { toast } from "sonner"
 
-import { LocationInput } from "@/components/registrations/location-input"
 import { ParentCombobox } from "@/components/registrations/parent-combobox"
 import { ScheduleSlotEditor } from "@/components/registrations/schedule-slot-editor"
+import { StudentProfileFields } from "@/components/students/student-profile-fields"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -16,7 +16,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -25,7 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
 import type { PublicUser, UserRole } from "@/lib/api"
 import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
@@ -34,7 +32,6 @@ import {
   createRegistration,
   registrationQuery,
   resubmitRegistration,
-  studentGenderLabels,
   updateRegistration,
   type CreateRegistrationInput,
   type RegistrationDetail,
@@ -47,12 +44,19 @@ import {
   type RegistrationFormValues,
   type ScheduleSlotFormValues,
 } from "@/lib/schemas/registrations"
+import type { StudentProfileFormValues } from "@/lib/schemas/students"
+import { studentQuery, studentsQuery } from "@/lib/students"
 
 const PLACEHOLDER_VALUE = "__placeholder__"
 
-function createDefaultValues(): RegistrationFormValues {
+function createDefaultValues(
+  initialStudentId?: string,
+  initialMode?: "EXISTING" | "NEW"
+): RegistrationFormValues {
   return {
     parentId: "",
+    studentMode: initialMode ?? (initialStudentId ? "EXISTING" : "NEW"),
+    studentId: initialStudentId ?? "",
     student: {
       name: "",
       gender: "MALE",
@@ -78,6 +82,8 @@ function toFormValues(
 
   return {
     parentId: registration.student.parentId,
+    studentMode: "NEW",
+    studentId: registration.student.id,
     student: {
       name: registration.student.name,
       gender: registration.student.gender,
@@ -134,10 +140,14 @@ export function RegistrationForm({
   mode,
   role,
   registration,
+  initialStudentId,
+  initialMode,
 }: {
   mode: "create" | "edit"
   role: UserRole
   registration?: RegistrationDetail
+  initialStudentId?: string
+  initialMode?: "EXISTING" | "NEW"
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -145,27 +155,83 @@ export function RegistrationForm({
   const isEdit = mode === "edit"
 
   const [values, setValues] = useState<RegistrationFormValues>(() =>
-    toFormValues(registration)
+    registration
+      ? toFormValues(registration)
+      : createDefaultValues(initialStudentId, initialMode)
   )
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
   const [selectedParent, setSelectedParent] = useState<PublicUser | null>(null)
 
+  const prefillStudentQuery = useQuery({
+    ...studentQuery(initialStudentId ?? ""),
+    enabled: Boolean(initialStudentId) && !isEdit,
+  })
+
+  const prefilledStudent = prefillStudentQuery.data
+  const effectiveParentId =
+    values.parentId ||
+    (prefilledStudent && prefilledStudent.id === values.studentId
+      ? prefilledStudent.parentId
+      : "")
+  const effectiveSelectedParent: PublicUser | null =
+    selectedParent ??
+    (isAdmin && prefilledStudent && prefilledStudent.id === values.studentId
+      ? {
+          id: prefilledStudent.parent.id,
+          name: prefilledStudent.parent.name,
+          email: prefilledStudent.parent.email,
+          phone: prefilledStudent.parent.phone,
+          role: "PARENT",
+          status: "ACTIVE",
+          avatarUrl: null,
+          createdAt: prefilledStudent.createdAt,
+          updatedAt: prefilledStudent.updatedAt,
+        }
+      : null)
+
+  const studentsListQuery = useQuery({
+    ...studentsQuery({
+      page: 1,
+      limit: 100,
+      parentId: isAdmin ? effectiveParentId || undefined : undefined,
+      sortBy: "name",
+      sortOrder: "asc",
+    }),
+    enabled:
+      !isEdit &&
+      values.studentMode === "EXISTING" &&
+      (!isAdmin || Boolean(effectiveParentId)),
+  })
+
+  const selectedStudent = useMemo(() => {
+    if (!values.studentId) return null
+    const fromList = (studentsListQuery.data?.data ?? []).find(
+      (student) => student.id === values.studentId
+    )
+    if (fromList) return fromList
+    const prefilled = prefillStudentQuery.data
+    if (prefilled && prefilled.id === values.studentId) return prefilled
+    return null
+  }, [
+    studentsListQuery.data,
+    prefillStudentQuery.data,
+    values.studentId,
+  ])
+
+  const isExistingMode = !isEdit && values.studentMode === "EXISTING"
+  const effectiveLevelId = isExistingMode
+    ? selectedStudent?.levelId ?? ""
+    : values.student.levelId
+
   const levelsQuery = useQuery(educationLevelsQuery(true, true))
   const levels = useMemo(() => {
     return [...(levelsQuery.data ?? [])]
-      .filter((level) => level.isActive || level.id === values.student.levelId)
+      .filter((level) => level.isActive || level.id === effectiveLevelId)
       .sort((a, b) => a.sortOrder - b.sortOrder)
-  }, [levelsQuery.data, values.student.levelId])
+  }, [levelsQuery.data, effectiveLevelId])
 
-  const selectedLevel = levels.find(
-    (level) => level.id === values.student.levelId
-  )
-  const grades = useMemo(() => {
-    return [...(selectedLevel?.grades ?? [])]
-      .filter((grade) => grade.isActive || grade.id === values.student.gradeId)
-      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
-  }, [selectedLevel, values.student.gradeId])
+  const selectedLevel = levels.find((level) => level.id === effectiveLevelId)
   const activeTariff = selectedLevel?.activeTariff ?? null
   const durationMinutes = activeTariff?.sessionDurationMinutes ?? null
 
@@ -173,11 +239,11 @@ export function RegistrationForm({
     ...subjectsQuery({
       page: 1,
       limit: 100,
-      levelId: values.student.levelId || undefined,
+      levelId: effectiveLevelId || undefined,
       sortBy: "name",
       sortOrder: "asc",
     }),
-    enabled: Boolean(values.student.levelId),
+    enabled: Boolean(effectiveLevelId),
   })
   const selectedSubjectIds = useMemo(
     () => values.scheduleSlots.flatMap((slot) => slot.subjectIds),
@@ -208,13 +274,48 @@ export function RegistrationForm({
 
   function updateParent(parent: PublicUser | null) {
     setSelectedParent(parent)
-    setValues((previous) => ({ ...previous, parentId: parent?.id ?? "" }))
-    clearErrors("parentId")
+    setValues((previous) => ({
+      ...previous,
+      parentId: parent?.id ?? "",
+      studentId:
+        previous.studentId &&
+        selectedStudent &&
+        selectedStudent.parentId === parent?.id
+          ? previous.studentId
+          : "",
+    }))
+    clearErrors("parentId", "studentId")
   }
 
-  function updateStudent<K extends keyof RegistrationFormValues["student"]>(
+  function handleModeChange(nextMode: "EXISTING" | "NEW") {
+    setValues((previous) => ({
+      ...previous,
+      studentMode: nextMode,
+      studentId: nextMode === "EXISTING" ? previous.studentId : "",
+      scheduleSlots: previous.scheduleSlots.map((slot) => ({
+        ...slot,
+        subjectIds: [],
+      })),
+    }))
+    clearErrors("student", "studentId", "scheduleSlots")
+  }
+
+  function handleStudentSelect(studentId: string) {
+    setValues((previous) => ({
+      ...previous,
+      studentMode: "EXISTING",
+      studentId,
+      scheduleSlots: previous.scheduleSlots.map((slot) => ({
+        ...slot,
+        subjectIds: [],
+      })),
+    }))
+    clearErrors("studentId", "scheduleSlots")
+  }
+
+  function updateStudent<K extends keyof StudentProfileFormValues>(
     field: K,
-    value: RegistrationFormValues["student"][K]
+    value: StudentProfileFormValues[K]
   ) {
     setValues((previous) => ({
       ...previous,
@@ -317,6 +418,7 @@ export function RegistrationForm({
     onSuccess: ({ detail, resubmitted }) => {
       queryClient.setQueryData(registrationQuery(detail.id).queryKey, detail)
       void queryClient.invalidateQueries({ queryKey: ["registrations"] })
+      void queryClient.invalidateQueries({ queryKey: ["students"] })
 
       if (!registration) {
         toast.success(
@@ -359,8 +461,12 @@ export function RegistrationForm({
     const result = registrationFormSchema.safeParse(values)
     const nextErrors = result.success ? {} : mapZodErrors(result.error)
 
-    if (isAdmin && !isEdit && !values.parentId) {
+    if (isAdmin && !isEdit && !effectiveParentId) {
       nextErrors.parentId = "Pilih wali murid."
+    }
+
+    if (!isEdit && values.studentMode === "EXISTING" && !selectedStudent) {
+      nextErrors.studentId = "Pilih siswa terdaftar."
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -371,6 +477,27 @@ export function RegistrationForm({
     setErrors({})
 
     const parsed = result.success ? result.data : values
+    const scheduleSlots = parsed.scheduleSlots.map((slot) => ({
+      dayOfWeek: Number(slot.dayOfWeek),
+      startTime: slot.startTime,
+      subjectIds: slot.subjectIds,
+    }))
+
+    if (isEdit) {
+      mutation.mutate({ payload: { scheduleSlots }, resubmit })
+      return
+    }
+
+    if (values.studentMode === "EXISTING") {
+      const payload: CreateRegistrationInput = {
+        ...(isAdmin ? { parentId: effectiveParentId } : {}),
+        studentId: parsed.studentId,
+        scheduleSlots,
+      }
+      mutation.mutate({ payload, resubmit: false })
+      return
+    }
+
     const student = {
       name: parsed.student.name.trim(),
       gender: parsed.student.gender as StudentGender,
@@ -382,28 +509,32 @@ export function RegistrationForm({
       longitude: Number(parsed.student.longitude),
       identityNotes: parsed.student.identityNotes.trim() || null,
     }
-    const payloadBase = {
-      student,
-      scheduleSlots: parsed.scheduleSlots.map((slot) => ({
-        dayOfWeek: Number(slot.dayOfWeek),
-        startTime: slot.startTime,
-        subjectIds: slot.subjectIds,
-      })),
-    }
-
-    if (isAdmin && !isEdit) {
-      mutation.mutate({
-        payload: { ...payloadBase, parentId: values.parentId },
-        resubmit: false,
-      })
-      return
-    }
-
-    mutation.mutate({ payload: payloadBase, resubmit })
+    mutation.mutate({
+      payload: {
+        ...(isAdmin ? { parentId: effectiveParentId } : {}),
+        student,
+        scheduleSlots,
+      },
+      resubmit: false,
+    })
   }
 
   const pending = mutation.isPending
   const isRejected = registration?.status === "REJECTED"
+
+  const studentSelectItems = useMemo(() => {
+    const items: Record<string, string> = {
+      [PLACEHOLDER_VALUE]: "Pilih anak terdaftar",
+    }
+    for (const student of studentsListQuery.data?.data ?? []) {
+      items[student.id] = `${student.name} - ${student.gradeName}`
+    }
+    if (selectedStudent && !items[selectedStudent.id]) {
+      items[selectedStudent.id] = `${selectedStudent.name} - ${selectedStudent.gradeName}`
+    }
+    return items
+  }, [studentsListQuery.data, selectedStudent])
+
   return (
     <form
       noValidate
@@ -419,8 +550,9 @@ export function RegistrationForm({
             {isEdit ? "Edit Pendaftaran Siswa" : "Daftarkan Siswa"}
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Lengkapi profil siswa, lokasi tempat les, serta preferensi jadwal
-            untuk mulai mencocokkan tutor terbaik.
+            {isEdit
+              ? "Perbarui jadwal les rutin siswa. Perubahan biodata dilakukan melalui menu Data Siswa."
+              : "Pilih anak terdaftar atau buat profil siswa baru, lalu tentukan jadwal les rutin."}
           </p>
         </div>
 
@@ -436,7 +568,7 @@ export function RegistrationForm({
                 </FieldLabel>
                 <ParentCombobox
                   id="registration-parent"
-                  value={selectedParent}
+                  value={effectiveSelectedParent}
                   onValueChange={updateParent}
                   onSearchInput={() => clearErrors("parentId")}
                   disabled={pending}
@@ -453,252 +585,202 @@ export function RegistrationForm({
           </FormSection>
         ) : null}
 
-        <FormSection
-          title="Data Siswa"
-          description="Biodata dasar siswa yang akan didaftarkan pada program les privat Pintara."
-        >
-          <FieldGroup>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field data-invalid={Boolean(errors["student.name"])}>
-                <FieldLabel htmlFor="student-name">Nama siswa</FieldLabel>
-                <Input
-                  id="student-name"
-                  placeholder="Contoh: Raka Pratama"
-                  value={values.student.name}
-                  disabled={pending}
-                  aria-invalid={Boolean(errors["student.name"])}
-                  onChange={(event) =>
-                    updateStudent("name", event.target.value)
-                  }
-                />
-                {errors["student.name"] ? (
-                  <FieldError>{errors["student.name"]}</FieldError>
-                ) : null}
-              </Field>
-
-              <Field data-invalid={Boolean(errors["student.gender"])}>
-                <FieldLabel htmlFor="student-gender">Jenis kelamin</FieldLabel>
-                <Select
-                  items={studentGenderLabels}
-                  value={values.student.gender}
-                  disabled={pending}
-                  onValueChange={(value) => {
-                    if (value) {
-                      updateStudent("gender", String(value) as StudentGender)
-                    }
-                  }}
-                >
-                  <SelectTrigger
-                    id="student-gender"
-                    className="w-full"
-                    aria-invalid={Boolean(errors["student.gender"])}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {(
-                        Object.keys(studentGenderLabels) as StudentGender[]
-                      ).map((gender) => (
-                        <SelectItem key={gender} value={gender}>
-                          {studentGenderLabels[gender]}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                {errors["student.gender"] ? (
-                  <FieldError>{errors["student.gender"]}</FieldError>
-                ) : null}
-              </Field>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field data-invalid={Boolean(errors["student.birthDate"])}>
-                <FieldLabel htmlFor="student-birth-date">
-                  Tanggal lahir
-                </FieldLabel>
-                <Input
-                  id="student-birth-date"
-                  type="date"
-                  value={values.student.birthDate}
-                  disabled={pending}
-                  aria-invalid={Boolean(errors["student.birthDate"])}
-                  onChange={(event) =>
-                    updateStudent("birthDate", event.target.value)
-                  }
-                />
-                {errors["student.birthDate"] ? (
-                  <FieldError>{errors["student.birthDate"]}</FieldError>
-                ) : null}
-              </Field>
-
-              <Field data-invalid={Boolean(errors["student.schoolName"])}>
-                <FieldLabel htmlFor="student-school">Nama sekolah</FieldLabel>
-                <Input
-                  id="student-school"
-                  placeholder="Contoh: SMPN 1 Surabaya"
-                  value={values.student.schoolName}
-                  disabled={pending}
-                  aria-invalid={Boolean(errors["student.schoolName"])}
-                  onChange={(event) =>
-                    updateStudent("schoolName", event.target.value)
-                  }
-                />
-                {errors["student.schoolName"] ? (
-                  <FieldError>{errors["student.schoolName"]}</FieldError>
-                ) : null}
-              </Field>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field data-invalid={Boolean(errors["student.levelId"])}>
-                <FieldLabel htmlFor="student-level">
-                  Jenjang pendidikan
+        {!isEdit ? (
+          <FormSection
+            title="Mode Pendaftaran"
+            description="Gunakan profil siswa yang sudah ada atau buat profil siswa baru sekaligus mendaftarkan les."
+          >
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="registration-mode">
+                  Pilih mode
                 </FieldLabel>
                 <Select
                   items={{
-                    [PLACEHOLDER_VALUE]: "Pilih jenjang",
-                    ...Object.fromEntries(
-                      levels.map((level) => [
-                        level.id,
-                        `${level.name} (${level.code})`,
-                      ])
-                    ),
+                    EXISTING: "Anak Terdaftar",
+                    NEW: "Anak Baru",
                   }}
-                  value={values.student.levelId || PLACEHOLDER_VALUE}
-                  disabled={pending || levelsQuery.isLoading}
-                  onValueChange={(value) =>
-                    handleLevelChange(String(value ?? ""))
-                  }
-                >
-                  <SelectTrigger
-                    id="student-level"
-                    className="w-full"
-                    aria-invalid={Boolean(errors["student.levelId"])}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value={PLACEHOLDER_VALUE} disabled>
-                        Pilih jenjang
-                      </SelectItem>
-                      {levels.map((level) => (
-                        <SelectItem key={level.id} value={level.id}>
-                          {level.name} ({level.code})
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                {errors["student.levelId"] ? (
-                  <FieldError>{errors["student.levelId"]}</FieldError>
-                ) : null}
-              </Field>
-
-              <Field data-invalid={Boolean(errors["student.gradeId"])}>
-                <FieldLabel htmlFor="student-grade">Kelas</FieldLabel>
-                <Select
-                  items={{
-                    [PLACEHOLDER_VALUE]: "Pilih kelas",
-                    ...Object.fromEntries(
-                      grades.map((grade) => [grade.id, grade.name])
-                    ),
-                  }}
-                  value={values.student.gradeId || PLACEHOLDER_VALUE}
-                  disabled={
-                    pending || !values.student.levelId || grades.length === 0
-                  }
+                  value={values.studentMode}
+                  disabled={pending}
                   onValueChange={(value) => {
-                    if (value && value !== PLACEHOLDER_VALUE) {
-                      updateStudent("gradeId", String(value))
+                    if (value === "EXISTING" || value === "NEW") {
+                      handleModeChange(value)
                     }
                   }}
                 >
-                  <SelectTrigger
-                    id="student-grade"
-                    className="w-full"
-                    aria-invalid={Boolean(errors["student.gradeId"])}
-                  >
+                  <SelectTrigger id="registration-mode" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value={PLACEHOLDER_VALUE} disabled>
-                        Pilih kelas
-                      </SelectItem>
-                      {grades.map((grade) => (
-                        <SelectItem key={grade.id} value={grade.id}>
-                          {grade.name}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="EXISTING">Anak Terdaftar</SelectItem>
+                      <SelectItem value="NEW">Anak Baru</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                {!values.student.levelId ? (
-                  <FieldDescription>
-                    Pilih jenjang pendidikan terlebih dahulu.
-                  </FieldDescription>
-                ) : null}
-                {errors["student.gradeId"] ? (
-                  <FieldError>{errors["student.gradeId"]}</FieldError>
-                ) : null}
+                <FieldDescription>
+                  {values.studentMode === "EXISTING"
+                    ? "Pilih anak yang profilnya sudah tersimpan di Data Siswa."
+                    : "Lengkapi biodata siswa baru; profil dan pendaftaran dibuat bersamaan."}
+                </FieldDescription>
               </Field>
+            </FieldGroup>
+          </FormSection>
+        ) : null}
+
+        {!isEdit && values.studentMode === "EXISTING" ? (
+          <FormSection
+            title="Anak Terdaftar"
+            description="Pilih profil siswa yang sudah ada. Tidak ada profil siswa baru yang dibuat."
+          >
+            <FieldGroup>
+              {isAdmin && !values.parentId ? (
+                <FieldDescription>
+                  Pilih wali murid terlebih dahulu untuk melihat daftar anak.
+                </FieldDescription>
+              ) : (
+                <>
+                  <Field data-invalid={Boolean(errors.studentId)}>
+                    <FieldLabel htmlFor="registration-student">
+                      Siswa
+                    </FieldLabel>
+                    <Select
+                      items={studentSelectItems}
+                      value={values.studentId || PLACEHOLDER_VALUE}
+                      disabled={pending || studentsListQuery.isLoading}
+                      onValueChange={(value) => {
+                        if (value && value !== PLACEHOLDER_VALUE) {
+                          handleStudentSelect(String(value))
+                        }
+                      }}
+                    >
+                      <SelectTrigger
+                        id="registration-student"
+                        className="w-full"
+                        aria-invalid={Boolean(errors.studentId)}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value={PLACEHOLDER_VALUE} disabled>
+                            Pilih anak terdaftar
+                          </SelectItem>
+                          {studentsListQuery.data?.data.map((student) => (
+                            <SelectItem key={student.id} value={student.id}>
+                              {student.name} - {student.gradeName}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {studentsListQuery.isLoading ? (
+                      <FieldDescription>Memuat data anak...</FieldDescription>
+                    ) : null}
+                    {studentsListQuery.isError ? (
+                      <FieldError>
+                        {getErrorMessage(studentsListQuery.error)}
+                      </FieldError>
+                    ) : null}
+                    {!studentsListQuery.isLoading &&
+                    !studentsListQuery.isError &&
+                    (studentsListQuery.data?.data.length ?? 0) === 0 ? (
+                      <FieldDescription>
+                        Belum ada anak terdaftar untuk wali ini. Gunakan mode
+                        Anak Baru untuk membuat profil terlebih dahulu.
+                      </FieldDescription>
+                    ) : null}
+                    {errors.studentId ? (
+                      <FieldError>{errors.studentId}</FieldError>
+                    ) : null}
+                  </Field>
+
+                  {selectedStudent ? (
+                    <div className="rounded-md border bg-muted/30 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="font-medium">{selectedStudent.name}</p>
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            {selectedStudent.levelName} (
+                            {selectedStudent.levelCode}) ·{" "}
+                            {selectedStudent.gradeName}
+                          </p>
+                          <p className="mt-0.5 text-sm text-muted-foreground">
+                            {selectedStudent.schoolName}
+                          </p>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          render={
+                            <Link
+                              to="/dashboard/students/$studentId/edit"
+                              params={{ studentId: selectedStudent.id }}
+                            />
+                          }
+                        >
+                          Edit profil anak
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </FieldGroup>
+          </FormSection>
+        ) : null}
+
+        {isEdit && registration ? (
+          <FormSection
+            title="Data Siswa"
+            description="Profil siswa dikelola melalui menu Data Siswa. Biodata tidak dapat diubah dari form pendaftaran."
+          >
+            <div className="rounded-md border bg-muted/30 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-medium">{registration.student.name}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {registration.student.grade.levelName} (
+                    {registration.student.grade.levelCode}) ·{" "}
+                    {registration.student.grade.name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {registration.student.schoolName}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  render={
+                    <Link
+                      to="/dashboard/students/$studentId/edit"
+                      params={{ studentId: registration.student.id }}
+                    />
+                  }
+                >
+                  Edit profil anak
+                </Button>
+              </div>
             </div>
+          </FormSection>
+        ) : null}
 
-            <Field data-invalid={Boolean(errors["student.identityNotes"])}>
-              <FieldLabel htmlFor="student-identity-notes">
-                Catatan identitas (opsional)
-              </FieldLabel>
-              <Textarea
-                id="student-identity-notes"
-                placeholder="Catatan tambahan terkait gaya belajar atau identitas siswa"
-                value={values.student.identityNotes}
-                disabled={pending}
-                aria-invalid={Boolean(errors["student.identityNotes"])}
-                onChange={(event) =>
-                  updateStudent("identityNotes", event.target.value)
-                }
-              />
-              {errors["student.identityNotes"] ? (
-                <FieldError>{errors["student.identityNotes"]}</FieldError>
-              ) : null}
-            </Field>
-          </FieldGroup>
-        </FormSection>
-
-        <FormSection
-          title="Alamat & Titik Lokasi"
-          description="Alamat tempat tinggal dan titik koordinat agar tutor dapat memperkirakan jarak tempuh."
-        >
-          <FieldGroup>
-            <Field data-invalid={Boolean(errors["student.address"])}>
-              <FieldLabel htmlFor="student-address">Alamat lengkap</FieldLabel>
-              <Textarea
-                id="student-address"
-                placeholder="Jalan, nomor rumah, RT/RW, kelurahan, dan kecamatan"
-                value={values.student.address}
-                disabled={pending}
-                aria-invalid={Boolean(errors["student.address"])}
-                onChange={(event) =>
-                  updateStudent("address", event.target.value)
-                }
-              />
-              {errors["student.address"] ? (
-                <FieldError>{errors["student.address"]}</FieldError>
-              ) : null}
-            </Field>
-            <LocationInput
-              latitude={values.student.latitude}
-              longitude={values.student.longitude}
-              latitudeError={errors["student.latitude"]}
-              longitudeError={errors["student.longitude"]}
+        {!isEdit && values.studentMode === "NEW" ? (
+          <FormSection
+            title="Data Siswa"
+            description="Biodata dasar, jenjang pendidikan, dan alamat siswa yang akan dibuat serta didaftarkan."
+          >
+            <StudentProfileFields
+              values={values.student}
+              errors={errors}
+              errorPrefix="student."
               disabled={pending}
-              onChange={updateCoordinates}
+              onFieldChange={updateStudent}
+              onLevelChange={handleLevelChange}
+              onCoordinatesChange={updateCoordinates}
             />
-          </FieldGroup>
-        </FormSection>
+          </FormSection>
+        ) : null}
 
         <FormSection
           title="Slot Jadwal Mingguan"
@@ -714,10 +796,11 @@ export function RegistrationForm({
                   </Badge>
                 ) : null}
               </div>
-              {!values.student.levelId ? (
+              {!effectiveLevelId ? (
                 <FieldDescription>
-                  Pilih jenjang pendidikan terlebih dahulu untuk melihat mata
-                  pelajaran yang tersedia.
+                  {isExistingMode
+                    ? "Pilih anak terdaftar terlebih dahulu untuk melihat mata pelajaran yang tersedia."
+                    : "Pilih jenjang pendidikan terlebih dahulu untuk melihat mata pelajaran yang tersedia."}
                 </FieldDescription>
               ) : subjectsQueryResult.isLoading ? (
                 <FieldDescription>Memuat mata pelajaran...</FieldDescription>
@@ -734,7 +817,7 @@ export function RegistrationForm({
                 errors={errors}
                 disabled={pending}
                 canAdd={
-                  Boolean(values.student.levelId) &&
+                  Boolean(effectiveLevelId) &&
                   !subjectsQueryResult.isLoading &&
                   !subjectsQueryResult.isError &&
                   subjects.length > 0

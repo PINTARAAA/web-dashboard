@@ -346,7 +346,7 @@ function RegistrationDetailPage() {
                               }
                             >
                               <PencilIcon />
-                              Edit data siswa
+                              Edit jadwal
                             </DropdownMenuItem>
                           ) : null}
                           {canResubmit ? (
@@ -398,7 +398,7 @@ function RegistrationDetailPage() {
                   </p>
                   {user.role === "PARENT" ? (
                     <p className="mt-2 text-destructive/80">
-                      Perbaiki data pendaftaran lalu ajukan ulang untuk ditinjau
+                      Perbaiki jadwal pendaftaran lalu ajukan ulang untuk ditinjau
                       kembali oleh Admin.
                     </p>
                   ) : null}

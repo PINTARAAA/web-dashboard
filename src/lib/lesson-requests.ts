@@ -101,6 +101,10 @@ export type ActivityAction =
   | "ADJUSTMENT_UPDATED"
   | "ADJUSTMENT_CANCELLED"
   | "TUTOR_OFFER_SUPERSEDED"
+  | "TUTOR_OFFER_CANCELLED"
+  | "STUDENT_CREATED"
+  | "STUDENT_UPDATED"
+  | "STUDENT_LEVEL_CHANGED"
 
 export type ActivityLog = {
   id: string
@@ -323,6 +327,10 @@ export const activityActionLabels: Record<ActivityAction, string> = {
   ADJUSTMENT_UPDATED: "Penyesuaian Diubah",
   ADJUSTMENT_CANCELLED: "Penyesuaian Dibatalkan",
   TUTOR_OFFER_SUPERSEDED: "Tawaran Tutor Digantikan",
+  TUTOR_OFFER_CANCELLED: "Tawaran Tutor Dibatalkan",
+  STUDENT_CREATED: "Data Siswa Dibuat",
+  STUDENT_UPDATED: "Data Siswa Diperbarui",
+  STUDENT_LEVEL_CHANGED: "Jenjang Siswa Diubah",
 }
 
 export const actorRoleLabels: Record<ActivityActorRole, string> = {

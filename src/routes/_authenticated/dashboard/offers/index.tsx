@@ -57,7 +57,12 @@ const filterConfigs: DataTableFilterConfig[] = [
 ]
 
 function isOfferStatus(value: string | undefined): value is OfferStatus {
-  return value === "PENDING" || value === "ACCEPTED" || value === "REJECTED"
+  return (
+    value === "PENDING" ||
+    value === "ACCEPTED" ||
+    value === "REJECTED" ||
+    value === "CANCELLED"
+  )
 }
 
 function OffersPage() {

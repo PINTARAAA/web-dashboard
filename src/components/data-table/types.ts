@@ -31,9 +31,17 @@ export type DataTableDateRangeFilterConfig = {
   toLabel?: string
 }
 
+export type DataTableMonthFilterConfig = {
+  id: string
+  label: string
+  type: "month"
+  placeholder?: string
+}
+
 export type DataTableFilterConfig =
   | DataTableSelectFilterConfig
   | DataTableDateRangeFilterConfig
+  | DataTableMonthFilterConfig
 
 export type DataTableFilterValues = Record<string, string>
 

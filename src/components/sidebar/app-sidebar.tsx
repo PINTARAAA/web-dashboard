@@ -8,8 +8,10 @@ import {
   ClipboardListIcon,
   GalleryVerticalEndIcon,
   GraduationCapIcon,
+  HandCoinsIcon,
   IdCardIcon,
   LayoutDashboardIcon,
+  ReceiptTextIcon,
   SchoolIcon,
   SendIcon,
   UsersIcon,
@@ -102,6 +104,36 @@ export function AppSidebar({
         url: "/dashboard/sessions",
         icon: <CalendarIcon />,
       },
+      ...(user.role === "PARENT"
+        ? [
+            {
+              title: "Tagihan",
+              url: "/dashboard/invoices",
+              icon: <ReceiptTextIcon />,
+            },
+          ]
+        : []),
+      ...(user.role === "TUTOR"
+        ? [
+            {
+              title: "Honor Tutor",
+              url: "/dashboard/payouts",
+              icon: <HandCoinsIcon />,
+            },
+          ]
+        : []),
+    ],
+    navKeuangan: [
+      {
+        title: "Tagihan Wali",
+        url: "/dashboard/invoices",
+        icon: <ReceiptTextIcon />,
+      },
+      {
+        title: "Honor Tutor",
+        url: "/dashboard/payouts",
+        icon: <HandCoinsIcon />,
+      },
     ],
     navAdministrasi: [
       {
@@ -131,6 +163,9 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
+        {user.role === "ADMIN" ? (
+          <NavMain label="Keuangan" items={data.navKeuangan} />
+        ) : null}
         {user.role === "ADMIN" ? (
           <NavMain label="Administrasi" items={data.navAdministrasi} />
         ) : null}

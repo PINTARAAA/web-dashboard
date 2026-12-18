@@ -49,12 +49,7 @@ export const registrationsSearchSchema = z.object({
     .catch(undefined),
   sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
   workflowStatus: z
-    .enum([
-      "PENDING_VERIFICATION",
-      "TUTOR_OFFERING",
-      "COMPLETED",
-      "REJECTED",
-    ])
+    .enum(["PENDING_VERIFICATION", "TUTOR_OFFERING", "COMPLETED", "REJECTED"])
     .optional()
     .catch(undefined),
   gradeId: z.string().optional().catch(undefined),
@@ -92,7 +87,6 @@ export const subjectsSearchSchema = z.object({
   levelId: z.string().optional().catch(undefined),
   isActive: z.enum(["true", "false"]).optional().catch(undefined),
 })
-
 
 export const matchingSearchSchema = z.object({
   maxDistanceKm: z.number().min(0).optional().catch(undefined),
@@ -154,6 +148,43 @@ export const sessionsSearchSchema = z.object({
     .catch(undefined),
 })
 
+const invoicePeriodSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+  .optional()
+  .catch(undefined)
+
+export const invoicesSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum(["issuedAt", "period", "total", "status", "dueDate", "invoiceNumber"])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  period: invoicePeriodSchema,
+  status: z.enum(["ISSUED", "PAID"]).optional().catch(undefined),
+})
+
+export const payoutsSearchSchema = z.object({
+  page: z.number().int().min(1).optional().catch(undefined),
+  limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
+  sortBy: z
+    .enum(["issuedAt", "period", "total", "status"])
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(["asc", "desc"]).optional().catch(undefined),
+  period: invoicePeriodSchema,
+  status: z.enum(["ISSUED", "PAID"]).optional().catch(undefined),
+})
 
 export type LandingSearch = z.output<typeof landingSearchSchema>
 export type LoginSearch = z.output<typeof loginSearchSchema>
@@ -165,3 +196,5 @@ export type SubjectsSearch = z.output<typeof subjectsSearchSchema>
 export type MatchingSearch = z.output<typeof matchingSearchSchema>
 export type OffersSearch = z.output<typeof offersSearchSchema>
 export type SessionsSearch = z.output<typeof sessionsSearchSchema>
+export type InvoicesSearch = z.output<typeof invoicesSearchSchema>
+export type PayoutsSearch = z.output<typeof payoutsSearchSchema>

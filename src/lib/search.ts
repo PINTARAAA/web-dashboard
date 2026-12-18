@@ -101,6 +101,10 @@ export const matchingSearchSchema = z.object({
 export const offersSearchSchema = z.object({
   page: z.number().int().min(1).optional().catch(undefined),
   limit: z.number().int().min(1).max(100).optional().catch(undefined),
+  search: z
+    .union([z.string(), z.number().transform(String)])
+    .optional()
+    .catch(undefined),
   status: z
     .enum(["PENDING", "ACCEPTED", "REJECTED"])
     .optional()

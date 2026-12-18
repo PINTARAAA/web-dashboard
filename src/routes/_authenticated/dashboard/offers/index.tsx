@@ -68,15 +68,17 @@ function OffersPage() {
 
   const page = routeSearch.page ?? 1
   const limit = routeSearch.limit ?? 20
+  const search = routeSearch.search
 
   const params = useMemo<OfferListParams>(
     () => ({
       page,
       limit,
+      search,
       status: routeSearch.status,
       registrationId: routeSearch.registrationId,
     }),
-    [page, limit, routeSearch.status, routeSearch.registrationId]
+    [page, limit, search, routeSearch.status, routeSearch.registrationId]
   )
 
   const query = useQuery({
@@ -96,6 +98,20 @@ function OffersPage() {
       })
     },
     [navigate]
+  )
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      const next = value.trim() || undefined
+      if (
+        next === routeSearch.search?.trim() ||
+        (next === undefined && routeSearch.search === undefined)
+      ) {
+        return
+      }
+      updateSearch({ search: next })
+    },
+    [routeSearch.search, updateSearch]
   )
 
   const filterValues = useMemo<DataTableFilterValues>(
@@ -145,22 +161,12 @@ function OffersPage() {
     return null
   }
 
-  const hasActiveFilters = Boolean(routeSearch.status)
+  const hasActiveFilters = Boolean(routeSearch.status || search)
 
   return (
     <>
       <PageHeader items={[{ label: "Tawaran Les" }]} />
       <PageContent>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Tawaran Les
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            {currentUser.role === "TUTOR"
-              ? "Tinjau tawaran siswa yang dikirim Admin kepada Anda."
-              : "Pantau seluruh tawaran tutor untuk siswa terverifikasi."}
-          </p>
-        </div>
         {query.isError ? (
           <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
             <span>{getErrorMessage(query.error)}</span>
@@ -180,7 +186,10 @@ function OffersPage() {
           loading={
             query.isLoading || (query.isFetching && query.isPlaceholderData)
           }
-          features={{ filter: true, pagination: true }}
+          features={{ search: true, filter: true, pagination: true }}
+          searchValue={routeSearch.search ?? ""}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder="Cari nama tutor atau siswa..."
           filterConfigs={filterConfigs}
           filterValues={filterValues}
           onFilterValuesChange={handleFilterValuesChange}

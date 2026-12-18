@@ -55,6 +55,12 @@ export type TutorOfferDetail = OfferSummary & {
     gradeName: string
     levelName: string
   }
+  parent: {
+    id: string
+    name: string
+    email: string | null
+    phone: string | null
+  }
   scheduleSlot: {
     id: string
     dayOfWeek: number
@@ -80,6 +86,7 @@ export type OfferListResponse = {
 export type OfferListParams = {
   page?: number
   limit?: number
+  search?: string
   status?: OfferStatus
   registrationId?: string
   registrationSlotId?: string
@@ -136,6 +143,7 @@ export function listOffers(params: OfferListParams = {}) {
     `/offers${toQuery({
       page: params.page,
       limit: params.limit,
+      search: params.search,
       status: params.status,
       registrationId: params.registrationId,
       registrationSlotId: params.registrationSlotId,

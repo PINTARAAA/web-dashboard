@@ -168,8 +168,7 @@ function TutorsPage() {
   )
 
   const sorting = useMemo<SortingState>(
-    () =>
-      sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : [],
+    () => (sortBy ? [{ id: sortBy, desc: sortOrder === "desc" }] : []),
     [sortBy, sortOrder]
   )
 
@@ -295,7 +294,7 @@ function TutorsPage() {
             <Link
               to="/dashboard/users"
               search={{ role: "TUTOR" }}
-              className={buttonVariants({ size: "sm" })}
+              className={buttonVariants()}
             >
               <PlusIcon data-icon="inline-start" />
               Tambah tutor

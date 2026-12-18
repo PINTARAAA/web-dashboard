@@ -1,18 +1,21 @@
 import { useState } from "react"
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { ArrowLeftIcon, CheckCircle2Icon, CopyIcon } from "lucide-react"
+import {
+  ArrowLeftIcon,
+  CheckCircle2Icon,
+  CopyIcon,
+  StarIcon,
+} from "lucide-react"
 import { toast } from "sonner"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { AttendanceDialog } from "@/components/sessions/attendance-dialog"
 import { SessionPhoto } from "@/components/sessions/session-photo"
+import { SessionRatingDialog } from "@/components/sessions/session-rating-dialog"
+import { SessionRatingStars } from "@/components/sessions/session-rating-input"
 import { SessionStatusBadge } from "@/components/sessions/session-status-badge"
+import { VerifySessionDialog } from "@/components/sessions/verify-session-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -20,8 +23,8 @@ import { formatRupiah } from "@/lib/currency"
 import { getErrorMessage } from "@/lib/http"
 import { sessionQuery } from "@/lib/queries"
 import {
+  SESSION_RATING_WINDOW_MS,
   sessionQuery as lessonSessionQuery,
-  verifySession,
 } from "@/lib/sessions"
 import { formatDateTime } from "@/lib/utils"
 
@@ -40,6 +43,16 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
 function formatDateOnly(value: string) {
   const date = new Date(`${value}T00:00:00`)
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
+}
+
+function isWithinRatingWindow(value: string | null) {
+  if (!value) {
+    return false
+  }
+  const time = new Date(value).getTime()
+  return (
+    !Number.isNaN(time) && Date.now() - time <= SESSION_RATING_WINDOW_MS
+  )
 }
 
 function DetailSection({
@@ -167,31 +180,14 @@ async function copyToClipboard(value: string, message: string) {
 
 function SessionDetailPage() {
   const { sessionId } = Route.useParams()
-  const queryClient = useQueryClient()
   const { data: session } = useSuspenseQuery(sessionQuery)
   const user = session.user
   const [attendanceOpen, setAttendanceOpen] = useState(false)
+  const [verifyDialogOpen, setVerifyDialogOpen] = useState(false)
+  const [ratingDialogOpen, setRatingDialogOpen] = useState(false)
 
   const query = useQuery(lessonSessionQuery(sessionId))
   const item = query.data
-
-  const verifyMutation = useMutation({
-    mutationFn: () => verifySession(sessionId),
-    onSuccess: (updated) => {
-      toast.success(
-        updated.status === "COMPLETED"
-          ? "Sesi terverifikasi oleh Wali dan tercatat terlaksana."
-          : "Verifikasi Wali tersimpan."
-      )
-      void queryClient.invalidateQueries({ queryKey: ["sessions"] })
-      void queryClient.invalidateQueries({
-        queryKey: ["sessions", "detail", sessionId],
-      })
-    },
-    onError: (error) => {
-      toast.error(getErrorMessage(error))
-    },
-  })
 
   if (!user) {
     return null
@@ -201,6 +197,19 @@ function SessionDetailPage() {
     item?.status === "PENDING_VERIFICATION" &&
     user.role === "PARENT" &&
     !item.parentVerifiedAt
+
+  const canAddRating =
+    user.role === "PARENT" &&
+    Boolean(item?.parentVerifiedAt) &&
+    item?.parentRating === null &&
+    isWithinRatingWindow(item?.parentVerifiedAt ?? null)
+
+  const canEditRating =
+    user.role === "PARENT" &&
+    item?.parentRating !== null &&
+    item?.parentRating !== undefined &&
+    item?.parentRatingEditCount === 0 &&
+    isWithinRatingWindow(item?.parentRatedAt ?? null)
 
   const canCorrectAttendance =
     user.role === "ADMIN" && item !== undefined
@@ -296,17 +305,29 @@ function SessionDetailPage() {
                     </p>
                   </div>
 
-                  {canVerify || canCorrectAttendance ? (
+                  {canVerify ||
+                  canAddRating ||
+                  canEditRating ||
+                  canCorrectAttendance ? (
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       {canVerify ? (
-                        <Button
-                          disabled={verifyMutation.isPending}
-                          onClick={() => verifyMutation.mutate()}
-                        >
+                        <Button onClick={() => setVerifyDialogOpen(true)}>
                           <CheckCircle2Icon data-icon="inline-start" />
-                          {verifyMutation.isPending
-                            ? "Memverifikasi..."
-                            : "Verifikasi Sesi"}
+                          Verifikasi Sesi
+                        </Button>
+                      ) : null}
+                      {canAddRating ? (
+                        <Button onClick={() => setRatingDialogOpen(true)}>
+                          <StarIcon data-icon="inline-start" />
+                          Beri rating
+                        </Button>
+                      ) : null}
+                      {canEditRating ? (
+                        <Button
+                          variant="outline"
+                          onClick={() => setRatingDialogOpen(true)}
+                        >
+                          Ubah rating
                         </Button>
                       ) : null}
                       {canCorrectAttendance ? (
@@ -414,6 +435,57 @@ function SessionDetailPage() {
                           ? formatDateTime(item.parentVerifiedAt)
                           : "Belum diverifikasi"}
                       </DetailField>
+                      <DetailField label="Rating Wali">
+                        {item.parentRating !== null ? (
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <SessionRatingStars value={item.parentRating} />
+                              <span className="text-xs font-normal text-muted-foreground">
+                                {item.parentRating}/5
+                              </span>
+                            </div>
+                            {item.parentRatingComment ? (
+                              <p className="whitespace-pre-wrap font-normal">
+                                {item.parentRatingComment}
+                              </p>
+                            ) : (
+                              <p className="text-xs font-normal text-muted-foreground">
+                                Tanpa pesan.
+                              </p>
+                            )}
+                            <p className="text-xs font-normal text-muted-foreground">
+                              Dinilai{" "}
+                              {item.parentRatedAt
+                                ? formatDateTime(item.parentRatedAt)
+                                : "-"}
+                              {item.parentRatingEditCount > 0 &&
+                              item.parentRatingUpdatedAt
+                                ? ` · Diubah ${formatDateTime(item.parentRatingUpdatedAt)}`
+                                : ""}
+                            </p>
+                            {user.role === "PARENT" && !canEditRating ? (
+                              <p className="text-xs font-normal text-muted-foreground">
+                                {item.parentRatingEditCount > 0
+                                  ? "Rating sudah diubah satu kali."
+                                  : "Batas waktu edit rating telah lewat."}
+                              </p>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-normal text-muted-foreground">
+                              Belum ada rating
+                            </span>
+                            {user.role === "PARENT" &&
+                            item.parentVerifiedAt &&
+                            !canAddRating ? (
+                              <span className="text-xs font-normal text-muted-foreground">
+                                Batas waktu pengisian rating telah lewat.
+                              </span>
+                            ) : null}
+                          </div>
+                        )}
+                      </DetailField>
                     </dl>
 
                     {isCompleted ? (
@@ -518,6 +590,18 @@ function SessionDetailPage() {
                 <AttendanceDialog
                   session={item}
                   onClose={() => setAttendanceOpen(false)}
+                />
+              ) : null}
+              {verifyDialogOpen ? (
+                <VerifySessionDialog
+                  session={item}
+                  onClose={() => setVerifyDialogOpen(false)}
+                />
+              ) : null}
+              {ratingDialogOpen ? (
+                <SessionRatingDialog
+                  session={item}
+                  onClose={() => setRatingDialogOpen(false)}
                 />
               ) : null}
             </>

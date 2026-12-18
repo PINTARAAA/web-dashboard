@@ -15,6 +15,15 @@ export type LessonSessionStatus =
 
 export type AttendanceOutcome = "PRESENT" | "ABSENT" | "CANCELLED"
 
+export const MAX_SESSION_RATING = 5
+export const SESSION_RATING_COMMENT_MAX_LENGTH = 500
+export const SESSION_RATING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000
+
+export type SessionRatingInput = {
+  rating: number
+  comment?: string
+}
+
 export type AttendanceCorrectionStatus =
   | "PENDING_VERIFICATION"
   | "COMPLETED"
@@ -43,6 +52,11 @@ export type LessonSession = {
   tutorVerifiedAt: string | null
   parentVerifiedBy: string | null
   parentVerifiedAt: string | null
+  parentRating: number | null
+  parentRatingComment: string | null
+  parentRatedAt: string | null
+  parentRatingUpdatedAt: string | null
+  parentRatingEditCount: number
   tariffId: string | null
   pricePerSession: number | null
   tutorFee: number | null
@@ -221,9 +235,20 @@ export function submitAttendance(
   )
 }
 
-export function verifySession(id: string) {
+export function verifySession(
+  id: string,
+  input: Partial<SessionRatingInput> = {}
+) {
   return apiFetch<LessonSession>(`/sessions/${id}/verify`, {
     method: "POST",
+    body: input,
+  })
+}
+
+export function rateSession(id: string, input: SessionRatingInput) {
+  return apiFetch<LessonSession>(`/sessions/${id}/rating`, {
+    method: "PATCH",
+    body: input,
   })
 }
 

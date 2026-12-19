@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router"
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
-  ClockIcon,
   HomeIcon,
   SparklesIcon,
 } from "lucide-react"
@@ -12,7 +11,7 @@ import type { SignupLinkSearch } from "@/components/landing/site-header"
 
 const HERO_POINTS = [
   "Tutor datang ke rumah",
-  "90 menit per sesi",
+  "Kurikulum dipersonalisasi",
   "Biaya transparan",
 ]
 
@@ -36,11 +35,6 @@ export function HeroSection({
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-8 lg:py-28">
         <div className="flex max-w-2xl flex-col items-start">
-          <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary sm:text-sm dark:border-chart-1/20 dark:bg-chart-1/10 dark:text-chart-1">
-            <SparklesIcon className="size-4" />
-            Bimbingan Belajar TK–SMA & Intensif SNBT
-          </p>
-
           <h1 className="mt-6 font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
             Teman Terbaik untuk Anak{" "}
             <span className="text-primary dark:text-chart-1">
@@ -123,12 +117,12 @@ export function HeroSection({
 
           <div className="absolute -right-3 -bottom-4 hidden items-center gap-3 rounded-xl border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur sm:flex">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-chart-1/10 dark:text-chart-1">
-              <ClockIcon className="size-4" />
+              <SparklesIcon className="size-4" />
             </span>
             <div>
-              <p className="text-xs text-muted-foreground">Durasi belajar</p>
+              <p className="text-xs text-muted-foreground">Pendekatan belajar</p>
               <p className="text-sm font-semibold text-foreground">
-                90 menit per sesi
+                Kurikulum dipersonalisasi
               </p>
             </div>
           </div>

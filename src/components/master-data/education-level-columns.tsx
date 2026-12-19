@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { formatRupiah } from "@/lib/currency"
+import { apiAssetUrl } from "@/lib/http"
 import type { EducationLevel } from "@/lib/master-data"
 
 type EducationLevelColumnActions = {
@@ -33,12 +34,48 @@ export function createEducationLevelColumns({
       ),
     },
     {
+      id: "thumbnail",
+      header: "Thumbnail",
+      meta: { headerClassName: "w-20" },
+      enableGlobalFilter: false,
+      cell: ({ row }) => {
+        const url = row.original.thumbnailUrl
+        return (
+          <div className="flex h-10 w-16 items-center justify-center overflow-hidden rounded-md border border-border bg-muted/40">
+            {url ? (
+              <img
+                src={apiAssetUrl(url)}
+                alt={`Thumbnail ${row.original.name}`}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <SchoolIcon className="size-4 text-muted-foreground" />
+            )}
+          </div>
+        )
+      },
+    },
+    {
       accessorKey: "name",
       header: "Nama",
       meta: { title: "Nama", sortable: true },
       cell: ({ row }) => (
         <span className="font-medium">{row.original.name}</span>
       ),
+    },
+    {
+      id: "description",
+      header: "Deskripsi",
+      enableGlobalFilter: false,
+      cell: ({ row }) =>
+        row.original.description ? (
+          <span className="block max-w-72 truncate text-sm text-muted-foreground">
+            {row.original.description}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
     },
     {
       id: "grades",

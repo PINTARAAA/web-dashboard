@@ -19,6 +19,8 @@ export type ServiceContent = ServiceMeta & {
 export type FallbackService = {
   levelCode: string
   levelName: string
+  description?: string | null
+  thumbnailUrl?: string | null
   pricePerSession: number
   sessionDurationMinutes: number
 }
@@ -155,7 +157,7 @@ export const ABOUT_VALUES: AboutValue[] = [
     icon: "clock",
     title: "Sesi yang Terarah",
     description:
-      "Setiap sesi berlangsung 90 menit dengan materi dan dokumentasi kegiatan yang tercatat.",
+      "Setiap sesi dirancang sesuai kebutuhan anak dengan materi dan dokumentasi kegiatan yang tercatat.",
   },
   {
     icon: "users",
@@ -180,7 +182,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Jenjang dan program apa saja yang tersedia?",
     answer:
-      "Kami melayani les privat untuk jenjang TK, SD, SMP, SMA, serta program Intensif SNBT dengan durasi 90 menit per sesi.",
+      "Kami melayani les privat untuk jenjang TK, SD, SMP, SMA, serta program Intensif SNBT dengan kurikulum yang dipersonalisasi.",
   },
   {
     question: "Berapa biaya les?",

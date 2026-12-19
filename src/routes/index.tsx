@@ -50,6 +50,8 @@ function LandingPage() {
     )
     return {
       ...meta,
+      description: service.description ?? meta.description,
+      thumbnailUrl: service.thumbnailUrl ?? null,
       levelCode: service.levelCode,
       pricePerSession: service.pricePerSession,
       sessionDurationMinutes: service.sessionDurationMinutes,

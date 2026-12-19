@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Link } from "@tanstack/react-router"
 import {
   ArrowRightIcon,
@@ -21,9 +22,11 @@ import { HorizontalCarousel } from "@/components/landing/horizontal-carousel"
 import { SectionHeading } from "@/components/landing/section-heading"
 import type { SignupLinkSearch } from "@/components/landing/site-header"
 import { formatRupiah } from "@/lib/currency"
+import { apiAssetUrl } from "@/lib/http"
 import type { ServiceContent, ServiceIconKey } from "@/lib/landing-content"
 
 export type ResolvedService = ServiceContent & {
+  thumbnailUrl: string | null
   pricePerSession: number
   sessionDurationMinutes: number
 }
@@ -35,6 +38,42 @@ const SERVICE_ICONS: Record<ServiceIconKey, LucideIcon> = {
   sma: SchoolIcon,
   snbt: TargetIcon,
   default: BookOpenIcon,
+}
+
+function ServiceThumbnail({ service }: { service: ResolvedService }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const src = service.thumbnailUrl ? apiAssetUrl(service.thumbnailUrl) : null
+
+  if (src && failedSrc !== src) {
+    return (
+      <div className="relative h-40 overflow-hidden bg-primary/5 dark:bg-chart-1/5">
+        <img
+          src={src}
+          alt={`Thumbnail ${service.title}`}
+          loading="lazy"
+          onError={() => setFailedSrc(src)}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    )
+  }
+
+  const Icon = SERVICE_ICONS[service.icon]
+  return (
+    <div
+      aria-hidden="true"
+      className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-primary/10 via-primary/5 to-transparent dark:from-chart-1/10 dark:via-chart-1/5"
+    >
+      <span className="absolute size-32 rounded-full bg-primary/10 blur-2xl dark:bg-chart-1/10" />
+      <Icon
+        className="relative size-20 text-primary/30 dark:text-chart-1/30"
+        strokeWidth={1.25}
+      />
+      <span className="absolute right-4 bottom-2 text-5xl font-bold tracking-tighter text-primary/10 select-none dark:text-chart-1/10">
+        {service.levelCode}
+      </span>
+    </div>
+  )
 }
 
 export function ServicesSection({
@@ -54,7 +93,7 @@ export function ServicesSection({
           <SectionHeading
             eyebrow="Layanan Kami"
             title="Satu pendekatan personal untuk setiap tahap belajar."
-            description="Pilih jenjang yang sesuai untuk anak. Setiap program mencakup pendampingan belajar 90 menit per sesi dengan biaya yang transparan."
+            description="Pilih jenjang yang sesuai untuk anak. Setiap program mencakup pendampingan belajar dengan kurikulum yang dipersonalisasi dan biaya yang transparan."
           />
           <p className="shrink-0 text-sm text-muted-foreground md:pb-1">
             {services.length} pilihan program belajar
@@ -69,25 +108,11 @@ export function ServicesSection({
           loop
           items={services}
           getKey={(service) => service.levelCode}
-          itemClassName="w-full sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]"
+          itemClassName="w-full sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)]"
           renderItem={(service) => {
-            const Icon = SERVICE_ICONS[service.icon]
             return (
               <Card className="h-full gap-0 pt-0">
-                <div className="relative h-40 overflow-hidden bg-primary/5 px-5 pt-5 dark:bg-chart-1/5">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-2 -bottom-5 text-8xl font-bold tracking-tighter text-primary/10 select-none dark:text-chart-1/10"
-                  >
-                    {service.levelCode}
-                  </span>
-                  <span className="relative flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                    <Icon className="size-5" />
-                  </span>
-                  <p className="absolute bottom-4 left-5 text-xs font-semibold tracking-wide text-primary uppercase dark:text-chart-1">
-                    {service.stage}
-                  </p>
-                </div>
+                <ServiceThumbnail service={service} />
 
                 <CardHeader className="gap-1.5 pt-5">
                   <CardTitle className="text-lg font-semibold">

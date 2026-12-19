@@ -16,6 +16,8 @@ export type EducationLevel = {
   id: string
   code: string
   name: string
+  description: string | null
+  thumbnailUrl: string | null
   sortOrder: number
   isActive: boolean
   createdAt: string
@@ -88,12 +90,14 @@ export type SubjectsListParams = {
 export type CreateEducationLevelInput = {
   code: string
   name: string
+  description?: string | null
   sortOrder?: number
   isActive?: boolean
 }
 
 export type UpdateEducationLevelInput = {
   name?: string
+  description?: string | null
   sortOrder?: number
   isActive?: boolean
 }
@@ -176,6 +180,24 @@ export function updateEducationLevel(
   return apiFetch<EducationLevel>(`/education-levels/${id}`, {
     method: "PATCH",
     body: input,
+  })
+}
+
+export function uploadEducationLevelThumbnail(
+  id: string,
+  thumbnail: File
+) {
+  const formData = new FormData()
+  formData.set("thumbnail", thumbnail)
+  return apiFetch<EducationLevel>(`/education-levels/${id}/thumbnail`, {
+    method: "POST",
+    body: formData,
+  })
+}
+
+export function deleteEducationLevelThumbnail(id: string) {
+  return apiFetch<EducationLevel>(`/education-levels/${id}/thumbnail`, {
+    method: "DELETE",
   })
 }
 

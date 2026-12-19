@@ -32,6 +32,10 @@ export const educationLevelSchema = z.object({
     .trim()
     .min(1, "Nama wajib diisi.")
     .max(120, "Nama maksimal 120 karakter."),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Deskripsi maksimal 500 karakter."),
   isActive: z.boolean(),
 })
 

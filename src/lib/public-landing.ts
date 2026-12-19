@@ -25,6 +25,8 @@ export type PublicLandingStats = {
 export type PublicLandingService = {
   levelCode: string
   levelName: string
+  description: string | null
+  thumbnailUrl: string | null
   pricePerSession: number
   sessionDurationMinutes: number
 }

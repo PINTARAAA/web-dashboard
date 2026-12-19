@@ -22,12 +22,14 @@ import {
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { NavMain } from "@/components/sidebar/nav-main"
 import { NavUser } from "@/components/sidebar/nav-user"
-import { TeamSwitcher } from "@/components/sidebar/team-switcher"
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
 import type { PublicUser, UserRole } from "@/lib/api"
@@ -227,19 +229,6 @@ export function AppSidebar({
       email: user.email ?? user.phone ?? "",
       avatar: user.avatarUrl,
     },
-    teams: [
-      {
-        name: "Jelajah Ilmu",
-        logo: (
-          <img
-            src="/assets/images/logo.png"
-            alt=""
-            className="size-full rounded-md bg-white object-contain p-0.5"
-          />
-        ),
-        plan: roleLabels[user.role],
-      },
-    ],
     sections: sidebarSections[user.role],
   }
 
@@ -247,9 +236,25 @@ export function AppSidebar({
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="p-3 group-data-[collapsible=icon]:p-2">
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
-          <div className="min-w-0 flex-1 group-data-[collapsible=icon]:w-full">
-            <TeamSwitcher teams={data.teams} />
-          </div>
+          <SidebarMenu className="min-w-0 flex-1 group-data-[collapsible=icon]:w-full">
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" className="pointer-events-none">
+                <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                  <img
+                    src="/assets/images/logo.png"
+                    alt="Jelajah Ilmu"
+                    className="size-full rounded-md bg-white object-contain p-0.5"
+                  />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-medium">Jelajah Ilmu</span>
+                  <span className="truncate text-xs">
+                    Dashboard {roleLabels[user.role]}
+                  </span>
+                </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
           <NotificationBell />
         </div>
       </SidebarHeader>

@@ -37,8 +37,10 @@ export type LessonSession = {
   scheduleAdjustmentId: string | null
   studentId: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorId: string
   tutorName: string
+  tutorAvatarUrl?: string | null
   sessionDate: string
   startTime: string
   endTime: string | null
@@ -108,6 +110,7 @@ export type SessionListParams = {
 export type SessionFilterOption = {
   id: string
   name: string
+  avatarUrl?: string | null
 }
 
 export type SessionFilterOptions = {

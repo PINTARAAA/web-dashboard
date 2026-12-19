@@ -1,3 +1,5 @@
+import { IdentityCell } from "@/components/identity-cell"
+import { UserAvatar } from "@/components/user-avatar"
 import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { EyeIcon } from "lucide-react"
@@ -37,13 +39,19 @@ export function createLessonRequestColumns({
       header: "Siswa",
       meta: { title: "Siswa" },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/lesson-requests/$requestId"
-          params={{ requestId: row.original.id }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.student.name}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.student.name}
+            avatarUrl={row.original.student.avatarUrl}
+          />
+          <Link
+            to="/dashboard/lesson-requests/$requestId"
+            params={{ requestId: row.original.id }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.student.name}
+          </Link>
+        </div>
       ),
     },
     {
@@ -63,12 +71,11 @@ export function createLessonRequestColumns({
       header: "Pengaju",
       meta: { title: "Pengaju" },
       cell: ({ row }) => (
-        <div className="flex flex-col">
-          <span>{row.original.requester.name}</span>
-          <span className="text-xs text-muted-foreground">
-            {getUserRoleLabel(row.original.requester.role)}
-          </span>
-        </div>
+        <IdentityCell
+          name={row.original.requester.name}
+          avatarUrl={row.original.requester.avatarUrl}
+          subtitle={getUserRoleLabel(row.original.requester.role)}
+        />
       ),
     },
   ]
@@ -79,7 +86,12 @@ export function createLessonRequestColumns({
       accessorFn: (row) => row.tutor.name,
       header: "Tutor",
       meta: { title: "Tutor" },
-      cell: ({ row }) => <span>{row.original.tutor.name}</span>,
+      cell: ({ row }) => (
+        <IdentityCell
+          name={row.original.tutor.name}
+          avatarUrl={row.original.tutor.avatarUrl}
+        />
+      ),
     })
   }
 

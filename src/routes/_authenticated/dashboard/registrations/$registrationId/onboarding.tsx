@@ -1,3 +1,4 @@
+import { InlineIdentity } from "@/components/identity-cell"
 import { useMemo, useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
@@ -190,8 +191,12 @@ function OnboardingPage() {
 
                   <header className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        Onboarding Siswa — {registration.student.name}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <span>Onboarding Siswa —</span>
+                        <InlineIdentity
+                          name={registration.student.name}
+                          avatarUrl={registration.student.avatarUrl}
+                        />
                       </h1>
                       <RegistrationStatusBadge
                         status={registration.workflowStatus}

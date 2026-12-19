@@ -39,6 +39,7 @@ export type LessonRequestWarning = {
 export type LessonRequestParty = {
   id: string
   name: string
+  avatarUrl?: string | null
   role: "PARENT" | "TUTOR"
 }
 
@@ -111,6 +112,7 @@ export type ActivityLog = {
   actor: {
     id: string
     name: string
+    avatarUrl?: string | null
     role: "ADMIN" | "TUTOR" | "PARENT"
   } | null
   actorRole: ActivityActorRole
@@ -138,10 +140,10 @@ export type LessonRequestSummary = {
   id: string
   type: LessonRequestType
   status: LessonRequestStatus
-  student: { id: string; name: string }
+  student: { id: string; name: string; avatarUrl?: string | null }
   assignmentId: string
   scheduleSlot: LessonRequestScheduleSlot
-  tutor: { id: string; name: string }
+  tutor: { id: string; name: string; avatarUrl?: string | null }
   requester: LessonRequestParty
   lastProposedBy: LessonRequestParty
   reason: string | null

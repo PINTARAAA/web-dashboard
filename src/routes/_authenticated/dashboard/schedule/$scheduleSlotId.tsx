@@ -1,3 +1,4 @@
+import { InlineIdentity } from "@/components/identity-cell"
 import { useMemo, useState } from "react"
 import {
   keepPreviousData,
@@ -332,8 +333,12 @@ function ScheduleDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        Jadwal Les {item.student.name}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <span>Jadwal Les</span>
+                        <InlineIdentity
+                          name={item.student.name}
+                          avatarUrl={item.student.avatarUrl}
+                        />
                       </h1>
                       {item.isActive ? (
                         <ScheduleEffectiveStateBadge
@@ -343,12 +348,17 @@ function ScheduleDetailPage() {
                         <Badge variant="outline">Nonaktif</Badge>
                       )}
                     </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">
-                      {dayOfWeekLabels[item.dayOfWeek] ?? "Hari"}
-                      <span className="mx-1.5 text-border">·</span>
-                      {item.startTime} – {item.endTime}
-                      <span className="mx-1.5 text-border">·</span>
-                      {item.tutor.name}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                      <span>{dayOfWeekLabels[item.dayOfWeek] ?? "Hari"}</span>
+                      <span className="text-border">·</span>
+                      <span>
+                        {item.startTime} – {item.endTime}
+                      </span>
+                      <span className="text-border">·</span>
+                      <InlineIdentity
+                        name={item.tutor.name}
+                        avatarUrl={item.tutor.avatarUrl}
+                      />
                     </p>
                   </div>
 

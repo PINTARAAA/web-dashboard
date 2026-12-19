@@ -7,6 +7,8 @@ import {
   PencilIcon,
 } from "lucide-react"
 
+import { IdentityCell } from "@/components/identity-cell"
+import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -44,13 +46,19 @@ export function createStudentColumns({
       header: "Nama Siswa",
       meta: { title: "Nama Siswa", sortable: true, sortKey: "name" },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/students/$studentId"
-          params={{ studentId: row.original.id }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.name}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.name}
+            avatarUrl={row.original.avatarUrl}
+          />
+          <Link
+            to="/dashboard/students/$studentId"
+            params={{ studentId: row.original.id }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.name}
+          </Link>
+        </div>
       ),
     },
   ]
@@ -61,9 +69,11 @@ export function createStudentColumns({
       header: "Wali Murid",
       meta: { title: "Wali Murid" },
       cell: ({ row }) => (
-        <span className="text-muted-foreground">
-          {row.original.parentName}
-        </span>
+        <IdentityCell
+          name={row.original.parentName}
+          avatarUrl={row.original.parentAvatarUrl}
+          nameClassName="text-muted-foreground"
+        />
       ),
     })
   }

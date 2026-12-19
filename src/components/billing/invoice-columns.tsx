@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2Icon, EyeIcon, MoreHorizontalIcon } from "lucide-react"
@@ -68,7 +69,12 @@ export function createInvoiceColumns({
       accessorKey: "parentName",
       header: "Wali Murid",
       meta: { title: "Wali Murid" },
-      cell: ({ row }) => <span>{row.original.parentName}</span>,
+      cell: ({ row }) => (
+        <IdentityCell
+          name={row.original.parentName}
+          avatarUrl={row.original.parentAvatarUrl}
+        />
+      ),
     })
   }
 

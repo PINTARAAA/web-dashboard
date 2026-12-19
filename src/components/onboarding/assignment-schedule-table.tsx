@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { useQueries } from "@tanstack/react-query"
 
 import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
@@ -130,9 +131,11 @@ export function AssignmentScheduleTable({
                   </div>
                 </TableCell>
                 <TableCell className="min-w-40 py-3 whitespace-normal">
-                  <span className="text-sm font-medium">
-                    {assignment.tutorName}
-                  </span>
+                  <IdentityCell
+                    name={assignment.tutorName}
+                    avatarUrl={assignment.tutorAvatarUrl}
+                    nameClassName="text-sm font-medium"
+                  />
                 </TableCell>
                 <TableCell className="py-3 pr-4">
                   {isActive ? (

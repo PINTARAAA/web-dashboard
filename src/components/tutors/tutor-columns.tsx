@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { EyeIcon, MoreHorizontalIcon } from "lucide-react"
 
+import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,13 +30,19 @@ export function createTutorColumns({
       header: "Nama",
       meta: { title: "Nama", sortable: true },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/tutors/$tutorId"
-          params={{ tutorId: row.original.userId }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.name}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.name}
+            avatarUrl={row.original.avatarUrl}
+          />
+          <Link
+            to="/dashboard/tutors/$tutorId"
+            params={{ tutorId: row.original.userId }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.name}
+          </Link>
+        </div>
       ),
     },
     {

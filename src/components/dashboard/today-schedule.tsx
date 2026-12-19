@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { Link } from "@tanstack/react-router"
 import { CalendarClockIcon } from "lucide-react"
 
@@ -26,13 +27,22 @@ function SessionItem({ item }: { item: DashboardTodaySession }) {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{item.studentName}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {item.tutorName}
-          {item.subjectNames.length > 0
-            ? ` · ${item.subjectNames.join(", ")}`
-            : ""}
-        </p>
+        <IdentityCell
+          name={item.studentName}
+          avatarUrl={item.studentAvatarUrl}
+          nameClassName="font-medium"
+          subtitle={
+            <span className="inline-flex items-center gap-1.5">
+              <InlineIdentity
+                name={item.tutorName}
+                avatarUrl={item.tutorAvatarUrl}
+              />
+              {item.subjectNames.length > 0 ? (
+                <span>· {item.subjectNames.join(", ")}</span>
+              ) : null}
+            </span>
+          }
+        />
       </div>
       <Badge
         variant={

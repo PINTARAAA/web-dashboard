@@ -54,10 +54,38 @@ export function getUser(id: string) {
   return apiFetch<PublicUser>(`/users/${id}`)
 }
 
+export type UpdateUserInput = {
+  name?: string
+  email?: string | null
+  phone?: string | null
+}
+
 export function createUser(input: CreateUserInput) {
   return apiFetch<PublicUser>("/users", {
     method: "POST",
     body: input,
+  })
+}
+
+export function updateUser(id: string, input: UpdateUserInput) {
+  return apiFetch<PublicUser>(`/users/${id}`, {
+    method: "PATCH",
+    body: input,
+  })
+}
+
+export function uploadUserAvatar(id: string, photo: File) {
+  const formData = new FormData()
+  formData.set("photo", photo)
+  return apiFetch<PublicUser>(`/users/${id}/avatar`, {
+    method: "POST",
+    body: formData,
+  })
+}
+
+export function deleteUserAvatar(id: string) {
+  return apiFetch<PublicUser>(`/users/${id}/avatar`, {
+    method: "DELETE",
   })
 }
 

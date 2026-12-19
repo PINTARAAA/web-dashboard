@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import {
@@ -120,10 +121,20 @@ function buildSections(summary: DashboardSummary): Section[] {
             className={rowClassName}
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.studentName}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.parentName} · {item.gradeName}
-              </p>
+              <IdentityCell
+                name={item.studentName}
+                avatarUrl={item.studentAvatarUrl}
+                nameClassName="font-medium"
+                subtitle={
+                  <span className="inline-flex items-center gap-1.5">
+                    <InlineIdentity
+                      name={item.parentName}
+                      avatarUrl={item.parentAvatarUrl}
+                    />
+                    <span>· {item.gradeName}</span>
+                  </span>
+                }
+              />
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <Badge variant="destructive">Menunggu</Badge>
@@ -160,10 +171,20 @@ function buildSections(summary: DashboardSummary): Section[] {
             className={rowClassName}
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.studentName}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.parentName} · {item.gradeName}
-              </p>
+              <IdentityCell
+                name={item.studentName}
+                avatarUrl={item.studentAvatarUrl}
+                nameClassName="font-medium"
+                subtitle={
+                  <span className="inline-flex items-center gap-1.5">
+                    <InlineIdentity
+                      name={item.parentName}
+                      avatarUrl={item.parentAvatarUrl}
+                    />
+                    <span>· {item.gradeName}</span>
+                  </span>
+                }
+              />
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <Badge variant="secondary">
@@ -202,11 +223,23 @@ function buildSections(summary: DashboardSummary): Section[] {
             className={rowClassName}
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.studentName}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.tutorName} · {dayLabel(item.dayOfWeek)}{" "}
-                {item.startTime}–{item.endTime}
-              </p>
+              <IdentityCell
+                name={item.studentName}
+                avatarUrl={item.studentAvatarUrl}
+                nameClassName="font-medium"
+                subtitle={
+                  <span className="inline-flex items-center gap-1.5">
+                    <InlineIdentity
+                      name={item.tutorName}
+                      avatarUrl={item.tutorAvatarUrl}
+                    />
+                    <span>
+                      · {dayLabel(item.dayOfWeek)} {item.startTime}–
+                      {item.endTime}
+                    </span>
+                  </span>
+                }
+              />
             </div>
             <Badge variant="secondary">Menunggu</Badge>
           </Link>
@@ -238,10 +271,20 @@ function buildSections(summary: DashboardSummary): Section[] {
             className={rowClassName}
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{item.studentName}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {lessonRequestTypeLabels[item.type]} · {item.tutorName}
-              </p>
+              <IdentityCell
+                name={item.studentName}
+                avatarUrl={item.studentAvatarUrl}
+                nameClassName="font-medium"
+                subtitle={
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>{lessonRequestTypeLabels[item.type]} ·</span>
+                    <InlineIdentity
+                      name={item.tutorName}
+                      avatarUrl={item.tutorAvatarUrl}
+                    />
+                  </span>
+                }
+              />
             </div>
             <Badge variant="secondary">Menunggu admin</Badge>
           </Link>
@@ -274,10 +317,12 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.studentName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {dayLabel(item.dayOfWeek)} {item.startTime}–{item.endTime}
-            </p>
+            <IdentityCell
+              name={item.studentName}
+              avatarUrl={item.studentAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={`${dayLabel(item.dayOfWeek)} ${item.startTime}–${item.endTime}`}
+            />
           </div>
           <Badge variant="destructive">Menunggu respons</Badge>
         </Link>
@@ -308,11 +353,23 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.studentName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {formatDateShort(item.sessionDate)} · {item.startTime}–
-              {item.endTime} · {item.tutorName}
-            </p>
+            <IdentityCell
+              name={item.studentName}
+              avatarUrl={item.studentAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>
+                    {formatDateShort(item.sessionDate)} · {item.startTime}–
+                    {item.endTime} ·
+                  </span>
+                  <InlineIdentity
+                    name={item.tutorName}
+                    avatarUrl={item.tutorAvatarUrl}
+                  />
+                </span>
+              }
+            />
             {item.subjectNames.length > 0 ? (
               <p className="truncate text-xs text-muted-foreground">
                 {item.subjectNames.join(", ")}
@@ -352,11 +409,23 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.studentName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {formatDateShort(item.sessionDate)} · {item.startTime}–
-              {item.endTime ?? "-"} · {item.tutorName}
-            </p>
+            <IdentityCell
+              name={item.studentName}
+              avatarUrl={item.studentAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>
+                    {formatDateShort(item.sessionDate)} · {item.startTime}–
+                    {item.endTime ?? "-"} ·
+                  </span>
+                  <InlineIdentity
+                    name={item.tutorName}
+                    avatarUrl={item.tutorAvatarUrl}
+                  />
+                </span>
+              }
+            />
           </div>
           <Badge variant="secondary">Menunggu verifikasi</Badge>
         </Link>
@@ -391,10 +460,20 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.studentName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {lessonRequestTypeLabels[item.type]} · {item.tutorName}
-            </p>
+            <IdentityCell
+              name={item.studentName}
+              avatarUrl={item.studentAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{lessonRequestTypeLabels[item.type]} ·</span>
+                  <InlineIdentity
+                    name={item.tutorName}
+                    avatarUrl={item.tutorAvatarUrl}
+                  />
+                </span>
+              }
+            />
           </div>
           <Badge variant="secondary">Menunggu respons</Badge>
         </Link>
@@ -426,10 +505,20 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.studentName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {lessonRequestTypeLabels[item.type]} · {item.tutorName}
-            </p>
+            <IdentityCell
+              name={item.studentName}
+              avatarUrl={item.studentAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{lessonRequestTypeLabels[item.type]} ·</span>
+                  <InlineIdentity
+                    name={item.tutorName}
+                    avatarUrl={item.tutorAvatarUrl}
+                  />
+                </span>
+              }
+            />
           </div>
           <Badge variant="secondary">Menunggu respons</Badge>
         </Link>
@@ -464,10 +553,15 @@ function buildSections(summary: DashboardSummary): Section[] {
           >
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{item.invoiceNumber}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {item.parentName} · {item.period} · jatuh tempo{" "}
-                {formatDateShort(item.dueDate)}
-              </p>
+              <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                <InlineIdentity
+                  name={item.parentName}
+                  avatarUrl={item.parentAvatarUrl}
+                />
+                <span className="truncate">
+                  · {item.period} · jatuh tempo {formatDateShort(item.dueDate)}
+                </span>
+              </span>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span className="text-sm font-medium">
@@ -507,10 +601,12 @@ function buildSections(summary: DashboardSummary): Section[] {
           className={rowClassName}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{item.tutorName}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              Periode {item.period}
-            </p>
+            <IdentityCell
+              name={item.tutorName}
+              avatarUrl={item.tutorAvatarUrl}
+              nameClassName="font-medium"
+              subtitle={`Periode ${item.period}`}
+            />
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <span className="text-sm font-medium">

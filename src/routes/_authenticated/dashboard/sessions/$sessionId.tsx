@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
@@ -290,18 +291,27 @@ function SessionDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        Sesi Les {item.studentName}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <span>Sesi Les</span>
+                        <InlineIdentity
+                          name={item.studentName}
+                          avatarUrl={item.studentAvatarUrl}
+                        />
                       </h1>
                       <SessionStatusBadge status={item.status} />
                     </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">
-                      {formatDateOnly(item.sessionDate)}
-                      <span className="mx-1.5 text-border">·</span>
-                      {item.startTime}
-                      {item.endTime ? `–${item.endTime}` : ""}
-                      <span className="mx-1.5 text-border">·</span>
-                      {item.tutorName}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                      <span>{formatDateOnly(item.sessionDate)}</span>
+                      <span className="text-border">·</span>
+                      <span>
+                        {item.startTime}
+                        {item.endTime ? `–${item.endTime}` : ""}
+                      </span>
+                      <span className="text-border">·</span>
+                      <InlineIdentity
+                        name={item.tutorName}
+                        avatarUrl={item.tutorAvatarUrl}
+                      />
                     </p>
                   </div>
 
@@ -358,10 +368,18 @@ function SessionDetailPage() {
                         {item.endTime ? ` – ${item.endTime}` : ""}
                       </DetailField>
                       <DetailField label="Siswa">
-                        {item.studentName}
+                        <IdentityCell
+                          name={item.studentName}
+                          avatarUrl={item.studentAvatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Tutor">
-                        {item.tutorName}
+                        <IdentityCell
+                          name={item.tutorName}
+                          avatarUrl={item.tutorAvatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Status">
                         <SessionStatusBadge status={item.status} />

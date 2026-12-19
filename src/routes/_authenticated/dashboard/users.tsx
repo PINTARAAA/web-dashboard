@@ -16,6 +16,7 @@ import type {
 } from "@/components/data-table/types"
 import { Button } from "@/components/ui/button"
 import { CreateUserDialog } from "@/components/users/create-user-dialog"
+import { EditUserDialog } from "@/components/users/edit-user-dialog"
 import { ResetPasswordDialog } from "@/components/users/reset-password-dialog"
 import {
   createUserColumns,
@@ -82,6 +83,7 @@ function UsersPage() {
   const currentUser = session.user
 
   const [createOpen, setCreateOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState<PublicUser | null>(null)
   const [resetTarget, setResetTarget] = useState<PublicUser | null>(null)
   const [statusTarget, setStatusTarget] = useState<PublicUser | null>(null)
 
@@ -203,6 +205,7 @@ function UsersPage() {
     () =>
       createUserColumns({
         currentUserId: currentUser?.id ?? "",
+        onEdit: setEditTarget,
         onResetPassword: setResetTarget,
         onToggleStatus: setStatusTarget,
       }),
@@ -279,6 +282,17 @@ function UsersPage() {
         />
         {createOpen ? (
           <CreateUserDialog open onOpenChange={setCreateOpen} />
+        ) : null}
+        {editTarget ? (
+          <EditUserDialog
+            key={editTarget.id}
+            user={editTarget}
+            onOpenChange={(open) => {
+              if (!open) {
+                setEditTarget(null)
+              }
+            }}
+          />
         ) : null}
         {resetTarget ? (
           <ResetPasswordDialog

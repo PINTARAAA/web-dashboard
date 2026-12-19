@@ -7,6 +7,7 @@ import {
 } from "lucide-react"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
+import { UserAvatar } from "@/components/user-avatar"
 import { RegistrationStatusBadge } from "@/components/registrations/registration-status-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -108,13 +109,21 @@ function StudentDetailPage() {
               Kembali ke daftar
             </Button>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  {student.name}
-                </h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  {student.levelName} ({student.levelCode}) · {student.gradeName}
-                </p>
+              <div className="flex items-center gap-4">
+                <UserAvatar
+                  name={student.name}
+                  avatarUrl={student.avatarUrl}
+                  size="lg"
+                  className="size-16 shrink-0"
+                />
+                <div>
+                  <h1 className="text-2xl font-semibold tracking-tight">
+                    {student.name}
+                  </h1>
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    {student.levelName} ({student.levelCode}) · {student.gradeName}
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button

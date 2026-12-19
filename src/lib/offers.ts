@@ -18,6 +18,7 @@ export type CandidateAvailabilitySlot = {
 export type Candidate = {
   tutorId: string
   name: string
+  avatarUrl?: string | null
   distanceKm: number | null
   matchedSubjects: CandidateMatchedSubject[]
   isAvailableForSlot: boolean
@@ -39,7 +40,9 @@ export type OfferSummary = {
   registrationSlotId: string
   tutorId: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   assignmentId: string | null
   scheduleSlotId: string | null
   status: OfferStatus
@@ -53,12 +56,14 @@ export type TutorOfferDetail = OfferSummary & {
   student: {
     id: string
     name: string
+    avatarUrl?: string | null
     gradeName: string
     levelName: string
   }
   parent: {
     id: string
     name: string
+    avatarUrl?: string | null
     email: string | null
     phone: string | null
   }

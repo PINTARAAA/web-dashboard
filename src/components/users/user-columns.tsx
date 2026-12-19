@@ -1,5 +1,6 @@
 import {
   GraduationCapIcon,
+  PencilIcon,
   KeyRoundIcon,
   MoreHorizontalIcon,
   ShieldCheckIcon,
@@ -8,7 +9,7 @@ import {
   UserXIcon,
 } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -37,19 +38,9 @@ const roleIcons: Record<UserRole, React.ReactNode> = {
   PARENT: <UsersRoundIcon data-icon="inline-start" />,
 }
 
-function getInitials(name: string) {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("") || "?"
-  )
-}
-
 type UserColumnActions = {
   currentUserId: string
+  onEdit: (user: PublicUser) => void
   onResetPassword: (user: PublicUser) => void
   onToggleStatus: (user: PublicUser) => void
 }
@@ -62,6 +53,7 @@ const dateFormatter = new Intl.DateTimeFormat("id-ID", {
 
 export function createUserColumns({
   currentUserId,
+  onEdit,
   onResetPassword,
   onToggleStatus,
 }: UserColumnActions): ColumnDef<PublicUser>[] {
@@ -75,9 +67,7 @@ export function createUserColumns({
 
         return (
           <div className="flex items-center gap-2.5">
-            <Avatar>
-              <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-            </Avatar>
+            <UserAvatar name={user.name} avatarUrl={user.avatarUrl} />
             <span className="font-medium">{user.name}</span>
           </div>
         )
@@ -185,6 +175,10 @@ export function createUserColumns({
                 align="end"
                 className="w-auto whitespace-nowrap"
               >
+                <DropdownMenuItem onClick={() => onEdit(user)}>
+                  <PencilIcon />
+                  Edit akun
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onResetPassword(user)}>
                   <KeyRoundIcon />
                   Reset password

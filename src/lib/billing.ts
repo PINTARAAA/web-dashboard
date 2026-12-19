@@ -24,6 +24,7 @@ export type InvoiceListItem = {
   periodEnd: string
   parentId: string
   parentName: string
+  parentAvatarUrl?: string | null
   sessionCount: number
   total: number
   status: InvoiceStatus
@@ -93,6 +94,7 @@ export type InvoiceItem = {
 export type InvoiceStudentGroup = {
   studentId: string
   studentName: string
+  studentAvatarUrl?: string | null
   sessionCount: number
   total: number
   items: InvoiceItem[]
@@ -136,6 +138,7 @@ export type BillingPreviewSession = {
 export type BillingPreviewStudent = {
   studentId: string
   studentName: string
+  studentAvatarUrl?: string | null
   sessionCount: number
   totalAmount: number
   sessions: BillingPreviewSession[]
@@ -144,6 +147,7 @@ export type BillingPreviewStudent = {
 export type BillingPreviewParent = {
   parentId: string
   parentName: string
+  parentAvatarUrl?: string | null
   sessionCount: number
   totalAmount: number
   students: BillingPreviewStudent[]
@@ -194,6 +198,7 @@ export type TutorPayoutListItem = {
   periodEnd: string
   tutorId: string
   tutorName: string
+  tutorAvatarUrl?: string | null
   sessionCount: number
   total: number
   status: TutorPayoutStatus
@@ -257,6 +262,7 @@ export type PayoutPreviewSession = {
   sessionId: string
   sessionDate: string
   studentName: string
+  studentAvatarUrl?: string | null
   amount: number
   isOutsidePeriod: boolean
 }
@@ -264,6 +270,7 @@ export type PayoutPreviewSession = {
 export type PayoutPreviewTutor = {
   tutorId: string
   tutorName: string
+  tutorAvatarUrl?: string | null
   sessionCount: number
   totalAmount: number
   sessions: PayoutPreviewSession[]

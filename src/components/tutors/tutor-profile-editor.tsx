@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ExternalLinkIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { ProfileAvatarEditor } from "@/components/avatar-editor"
 import { LocationInput } from "@/components/registrations/location-input"
 import {
   TutorAvailabilityEditor,
@@ -35,6 +36,7 @@ import {
   type TutorProfileDetail,
   type TutorSubjectInput,
 } from "@/lib/tutors"
+import { deleteUserAvatar, uploadUserAvatar } from "@/lib/users"
 
 function ServerError({ message }: { message: string | null }) {
   if (!message) {
@@ -289,6 +291,24 @@ export function TutorProfileEditor({
           description="Nama, email, dan nomor telepon mengikuti data akun yang dikelola Admin."
         >
           <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="tutor-avatar">Foto</FieldLabel>
+              <ProfileAvatarEditor
+                name={tutor.name}
+                avatarUrl={tutor.avatarUrl}
+                inputId="tutor-avatar"
+                onUpload={async (file) => {
+                  const updated = await uploadUserAvatar(tutor.userId, file)
+                  invalidateTutorQueries()
+                  return updated
+                }}
+                onDelete={async () => {
+                  const updated = await deleteUserAvatar(tutor.userId)
+                  invalidateTutorQueries()
+                  return updated
+                }}
+              />
+            </Field>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="tutor-name">Nama</FieldLabel>

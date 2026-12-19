@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 
 import { ParentCombobox } from "@/components/registrations/parent-combobox"
+import { ProfileAvatarEditor } from "@/components/avatar-editor"
 import { LevelChangeImpactDialog } from "@/components/students/level-change-impact-dialog"
 import { StudentProfileFields } from "@/components/students/student-profile-fields"
 import { Button } from "@/components/ui/button"
@@ -23,8 +24,11 @@ import {
 } from "@/lib/schemas/students"
 import {
   createStudent,
+  deleteStudentAvatar,
   getLevelChangeImpact,
+  studentQuery,
   updateStudent,
+  uploadStudentAvatar,
   type CreateStudentPayload,
   type LevelChangeImpact,
   type StudentDetail,
@@ -335,6 +339,43 @@ export function StudentForm({
           title="Data Siswa"
           description="Biodata dasar, jenjang pendidikan, dan alamat tempat les siswa."
         >
+          {isEdit && student ? (
+            <Field className="mb-8">
+              <FieldLabel htmlFor="student-avatar">Foto</FieldLabel>
+              <ProfileAvatarEditor
+                name={student.name}
+                avatarUrl={student.avatarUrl}
+                inputId="student-avatar"
+                onUpload={async (file) => {
+                  const updated = await uploadStudentAvatar(student.id, file)
+                  queryClient.setQueryData(
+                    studentQuery(student.id).queryKey,
+                    updated
+                  )
+                  void queryClient.invalidateQueries({
+                    queryKey: ["students"],
+                  })
+                  return updated
+                }}
+                onDelete={async () => {
+                  const updated = await deleteStudentAvatar(student.id)
+                  queryClient.setQueryData(
+                    studentQuery(student.id).queryKey,
+                    updated
+                  )
+                  void queryClient.invalidateQueries({
+                    queryKey: ["students"],
+                  })
+                  return updated
+                }}
+                onUpdated={() =>
+                  void queryClient.invalidateQueries({
+                    queryKey: ["students"],
+                  })
+                }
+              />
+            </Field>
+          ) : null}
           <StudentProfileFields
             values={values}
             errors={errors}

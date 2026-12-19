@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useEffect, useMemo, useState } from "react"
 import {
   keepPreviousData,
@@ -10,7 +11,6 @@ import {
   MapPinIcon,
   SearchIcon,
   Table2Icon,
-  UserIcon,
   XIcon,
 } from "lucide-react"
 
@@ -19,7 +19,6 @@ import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { createScheduleColumns } from "@/components/schedules/schedule-columns"
 import { ScheduleEffectiveStateBadge } from "@/components/schedules/schedule-effective-state-badge"
 import { AttendanceFormDialog } from "@/components/sessions/attendance-form-dialog"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
@@ -75,15 +74,6 @@ function getTodayDayOfWeek() {
 
 function formatTime(value: string) {
   return value.replace(":", ".")
-}
-
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("")
 }
 
 function SchedulePage() {
@@ -338,19 +328,12 @@ function SchedulePage() {
                 </CardHeader>
                 <Separator />
                 <CardContent className="gap-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarFallback>
-                        {getInitials(item.student.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex min-w-0 flex-col">
-                      <span className="font-medium">{item.student.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {item.student.levelName} · {item.student.gradeName}
-                      </span>
-                    </div>
-                  </div>
+                  <IdentityCell
+                    name={item.student.name}
+                    avatarUrl={item.student.avatarUrl}
+                    nameClassName="font-medium"
+                    subtitle={`${item.student.levelName} · ${item.student.gradeName}`}
+                  />
                   <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
                     {(() => {
                       const pattern = resolveSlotSchedule(
@@ -376,8 +359,11 @@ function SchedulePage() {
                       return null
                     })()}
                     <span className="flex items-center gap-1.5">
-                      <UserIcon className="size-4 shrink-0" />
-                      Tutor: {item.tutor.name}
+                      <span>Tutor:</span>
+                      <InlineIdentity
+                        name={item.tutor.name}
+                        avatarUrl={item.tutor.avatarUrl}
+                      />
                     </span>
                     {item.student.address ? (
                       <span className="flex items-start gap-1.5">

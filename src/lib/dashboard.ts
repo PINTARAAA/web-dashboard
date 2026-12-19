@@ -20,7 +20,9 @@ export type DashboardRequestType =
 export type DashboardRegistrationTask = {
   id: string
   studentName: string
+  studentAvatarUrl?: string | null
   parentName: string
+  parentAvatarUrl?: string | null
   gradeName: string
   submittedAt: string
   unofferedSlotCount: number
@@ -30,7 +32,9 @@ export type DashboardOfferTask = {
   id: string
   registrationId: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   dayOfWeek: number
   startTime: string
   endTime: string
@@ -41,7 +45,9 @@ export type DashboardRequestTask = {
   id: string
   type: DashboardRequestType
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   dayOfWeek: number
   startTime: string
   endTime: string
@@ -55,14 +61,18 @@ export type DashboardUnrecordedSessionTask = {
   startTime: string
   endTime: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   subjectNames: string[]
 }
 
 export type DashboardSessionTask = {
   id: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   sessionDate: string
   startTime: string
   endTime: string | null
@@ -73,6 +83,7 @@ export type DashboardInvoiceTask = {
   id: string
   invoiceNumber: string
   parentName: string
+  parentAvatarUrl?: string | null
   period: string
   total: number
   dueDate: string
@@ -81,6 +92,7 @@ export type DashboardInvoiceTask = {
 export type DashboardPayoutTask = {
   id: string
   tutorName: string
+  tutorAvatarUrl?: string | null
   period: string
   total: number
   issuedAt: string
@@ -94,7 +106,9 @@ export type DashboardTodaySession = {
   startTime: string
   endTime: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorName: string
+  tutorAvatarUrl?: string | null
   subjectNames: string[]
 }
 

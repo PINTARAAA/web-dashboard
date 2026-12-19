@@ -25,6 +25,7 @@ export type TutorAvailabilitySlot = {
 export type TutorProfileDetail = {
   userId: string
   name: string
+  avatarUrl?: string | null
   email: string | null
   phone: string | null
   status: UserStatus
@@ -42,6 +43,7 @@ export type TutorProfileDetail = {
 export type TutorSummary = {
   userId: string
   name: string
+  avatarUrl?: string | null
   email: string | null
   phone: string | null
   status: UserStatus

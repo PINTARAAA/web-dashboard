@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
@@ -738,7 +739,11 @@ export function RegistrationForm({
             <div className="rounded-md border bg-muted/30 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium">{registration.student.name}</p>
+                  <IdentityCell
+                    name={registration.student.name}
+                    avatarUrl={registration.student.avatarUrl}
+                    nameClassName="font-medium"
+                  />
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {registration.student.grade.levelName} (
                     {registration.student.grade.levelCode}) ·{" "}

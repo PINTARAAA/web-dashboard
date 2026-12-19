@@ -4,6 +4,7 @@ import { ArrowLeftIcon } from "lucide-react"
 
 import { PageContent, PageHeader } from "@/components/layout/page-header"
 import { TutorProfileEditor } from "@/components/tutors/tutor-profile-editor"
+import { UserAvatar } from "@/components/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/http"
@@ -57,17 +58,25 @@ function TutorDetailPage() {
               <ArrowLeftIcon data-icon="inline-start" />
               Kembali ke daftar
             </Button>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {tutor.name}
-              </h1>
-              <Badge
-                variant={
-                  tutor.status === "ACTIVE" ? "secondary" : "destructive"
-                }
-              >
-                {tutorStatusLabels[tutor.status]}
-              </Badge>
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                name={tutor.name}
+                avatarUrl={tutor.avatarUrl}
+                size="lg"
+                className="size-16 shrink-0"
+              />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-semibold tracking-tight">
+                  {tutor.name}
+                </h1>
+                <Badge
+                  variant={
+                    tutor.status === "ACTIVE" ? "secondary" : "destructive"
+                  }
+                >
+                  {tutorStatusLabels[tutor.status]}
+                </Badge>
+              </div>
             </div>
             <p className="text-sm text-muted-foreground">
               Kelola profil, kemampuan ajar, dan ketersediaan waktu tutor.

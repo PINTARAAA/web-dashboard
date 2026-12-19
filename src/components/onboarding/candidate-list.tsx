@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { useMemo } from "react"
 import {
   CheckIcon,
@@ -201,7 +202,11 @@ export function CandidateList({
                 className="flex flex-col gap-3.5 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 flex-col gap-2">
-                  <p className="text-sm font-medium">{candidate.name}</p>
+                  <IdentityCell
+                    name={candidate.name}
+                    avatarUrl={candidate.avatarUrl}
+                    nameClassName="text-sm font-medium"
+                  />
                   <div className="flex flex-wrap items-center gap-1.5">
                     {distance !== null ? (
                       <Badge

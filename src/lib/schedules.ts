@@ -24,6 +24,7 @@ export type ScheduleSlotItem = {
   student: {
     id: string
     name: string
+    avatarUrl?: string | null
     address: string
     gradeName: string
     levelName: string
@@ -31,6 +32,7 @@ export type ScheduleSlotItem = {
   tutor: {
     id: string
     name: string
+    avatarUrl?: string | null
   }
   isActive: boolean
   adjustments: ScheduleSlotAdjustment[]
@@ -50,6 +52,7 @@ export type ScheduleDetail = ScheduleSlotItem & {
   parent: {
     id: string
     name: string
+    avatarUrl?: string | null
     email: string | null
     phone: string | null
   }

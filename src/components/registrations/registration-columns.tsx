@@ -1,3 +1,5 @@
+import { IdentityCell } from "@/components/identity-cell"
+import { UserAvatar } from "@/components/user-avatar"
 import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import {
@@ -46,13 +48,19 @@ export function createRegistrationColumns({
       header: "Siswa",
       meta: { title: "Siswa" },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/registrations/$registrationId"
-          params={{ registrationId: row.original.id }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.studentName}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.studentName}
+            avatarUrl={row.original.studentAvatarUrl}
+          />
+          <Link
+            to="/dashboard/registrations/$registrationId"
+            params={{ registrationId: row.original.id }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.studentName}
+          </Link>
+        </div>
       ),
     },
     {
@@ -91,7 +99,12 @@ export function createRegistrationColumns({
       accessorKey: "parentName",
       header: "Wali Murid",
       meta: { title: "Wali Murid" },
-      cell: ({ row }) => <span>{row.original.parentName}</span>,
+      cell: ({ row }) => (
+        <IdentityCell
+          name={row.original.parentName}
+          avatarUrl={row.original.parentAvatarUrl}
+        />
+      ),
     })
   }
 

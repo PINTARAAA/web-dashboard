@@ -20,7 +20,9 @@ export type StudentSummary = {
   id: string
   parentId: string
   parentName: string
+  parentAvatarUrl?: string | null
   name: string
+  avatarUrl?: string | null
   gender: StudentGender
   birthDate: string
   schoolName: string
@@ -54,6 +56,7 @@ export type StudentDetail = {
   id: string
   parentId: string
   name: string
+  avatarUrl?: string | null
   gender: StudentGender
   birthDate: string
   schoolName: string
@@ -71,6 +74,7 @@ export type StudentDetail = {
   parent: {
     id: string
     name: string
+    avatarUrl?: string | null
     email: string | null
     phone: string | null
   }
@@ -168,6 +172,21 @@ export function updateStudent(id: string, input: UpdateStudentInput) {
   return apiFetch<StudentDetail>(`/students/${id}`, {
     method: "PATCH",
     body: input,
+  })
+}
+
+export function uploadStudentAvatar(id: string, photo: File) {
+  const formData = new FormData()
+  formData.set("photo", photo)
+  return apiFetch<StudentDetail>(`/students/${id}/avatar`, {
+    method: "POST",
+    body: formData,
+  })
+}
+
+export function deleteStudentAvatar(id: string) {
+  return apiFetch<StudentDetail>(`/students/${id}/avatar`, {
+    method: "DELETE",
   })
 }
 

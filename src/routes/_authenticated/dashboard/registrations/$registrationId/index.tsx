@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
@@ -308,8 +309,11 @@ function RegistrationDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        {detail.student.name}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <InlineIdentity
+                          name={detail.student.name}
+                          avatarUrl={detail.student.avatarUrl}
+                        />
                       </h1>
                       <RegistrationStatusBadge
                         status={detail.workflowStatus}
@@ -413,7 +417,11 @@ function RegistrationDetailPage() {
                   >
                     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Nama siswa">
-                        {detail.student.name}
+                        <IdentityCell
+                          name={detail.student.name}
+                          avatarUrl={detail.student.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Jenis kelamin">
                         {studentGenderLabels[detail.student.gender]}
@@ -458,7 +466,11 @@ function RegistrationDetailPage() {
                   >
                     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Nama wali murid">
-                        {detail.parent.name}
+                        <IdentityCell
+                          name={detail.parent.name}
+                          avatarUrl={detail.parent.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Email">
                         {detail.parent.email ? (
@@ -630,9 +642,11 @@ function RegistrationDetailPage() {
                                 </TableCell>
                                 <TableCell className="min-w-40 py-3 whitespace-normal">
                                   {slot.tutor ? (
-                                    <span className="text-sm font-medium">
-                                      {slot.tutor.name}
-                                    </span>
+                                    <IdentityCell
+                                      name={slot.tutor.name}
+                                      avatarUrl={slot.tutor.avatarUrl}
+                                      nameClassName="text-sm font-medium"
+                                    />
                                   ) : (
                                     <span className="text-sm text-muted-foreground">
                                       Belum ada tutor yang dipilih

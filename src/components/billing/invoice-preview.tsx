@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { ChevronDownIcon } from "lucide-react"
 
 import {
@@ -33,9 +34,11 @@ export function InvoicePreview({
             <CollapsibleTrigger className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-muted/40 [&[aria-expanded=true]_svg]:rotate-180">
               <div className="flex min-w-0 items-center gap-2">
                 <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform" />
-                <span className="truncate font-medium">
-                  {parent.parentName}
-                </span>
+                <IdentityCell
+                  name={parent.parentName}
+                  avatarUrl={parent.parentAvatarUrl}
+                  nameClassName="font-medium"
+                />
               </div>
               <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground tabular-nums">
                 <span>{parent.sessionCount} sesi</span>
@@ -49,9 +52,11 @@ export function InvoicePreview({
                 {parent.students.map((student) => (
                   <div key={student.studentId} className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-medium">
-                        {student.studentName}
-                      </p>
+                      <IdentityCell
+                        name={student.studentName}
+                        avatarUrl={student.studentAvatarUrl}
+                        nameClassName="text-sm font-medium"
+                      />
                       <p className="text-xs text-muted-foreground tabular-nums">
                         {student.sessionCount} sesi ·{" "}
                         {formatRupiah(student.totalAmount)}

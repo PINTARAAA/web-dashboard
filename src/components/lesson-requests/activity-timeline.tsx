@@ -1,3 +1,4 @@
+import { InlineIdentity } from "@/components/identity-cell"
 import {
   Collapsible,
   CollapsibleContent,
@@ -170,9 +171,17 @@ export function ActivityTimeline({
   return (
     <ol className="relative ml-2 space-y-6 border-l border-border">
       {timeline.map((log) => {
-        const actorLabel = log.actor
-          ? `${log.actor.name} · ${actorRoleLabels[log.actorRole]}`
-          : actorRoleLabels[log.actorRole]
+        const actorLabel = log.actor ? (
+          <span className="inline-flex items-center gap-1.5">
+            <InlineIdentity
+              name={log.actor.name}
+              avatarUrl={log.actor.avatarUrl}
+            />
+            <span>· {actorRoleLabels[log.actorRole]}</span>
+          </span>
+        ) : (
+          actorRoleLabels[log.actorRole]
+        )
         return (
           <li key={log.id} className="relative pl-5">
             <span className="absolute top-1 left-0 flex size-3 -translate-x-1/2 items-center justify-center">

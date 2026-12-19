@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, redirect } from "@tanstack/react-router"
@@ -238,18 +239,28 @@ function OfferDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        Tawaran untuk {offer.studentName}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <span>Tawaran untuk</span>
+                        <InlineIdentity
+                          name={offer.studentName}
+                          avatarUrl={offer.studentAvatarUrl}
+                        />
                       </h1>
                       <OfferStatusBadge status={offer.status} />
                       {offer.supersededAt ? (
                         <Badge variant="outline">Digantikan</Badge>
                       ) : null}
                     </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">
-                      Tutor: {offer.tutorName}
-                      <span className="mx-1.5 text-border">·</span>
-                      {offer.student.levelName} ({offer.student.gradeName})
+                    <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                      <span>Tutor:</span>
+                      <InlineIdentity
+                        name={offer.tutorName}
+                        avatarUrl={offer.tutorAvatarUrl}
+                      />
+                      <span className="text-border">·</span>
+                      <span>
+                        {offer.student.levelName} ({offer.student.gradeName})
+                      </span>
                     </p>
                   </div>
 
@@ -307,13 +318,21 @@ function OfferDetailPage() {
                   >
                     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Nama siswa">
-                        {offer.student.name}
+                        <IdentityCell
+                          name={offer.student.name}
+                          avatarUrl={offer.student.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Jenjang / Kelas">
                         {offer.student.levelName} ({offer.student.gradeName})
                       </DetailField>
                       <DetailField label="Tutor">
-                        {offer.tutorName}
+                        <IdentityCell
+                          name={offer.tutorName}
+                          avatarUrl={offer.tutorAvatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Status tawaran">
                         <OfferStatusBadge status={offer.status} />
@@ -332,7 +351,11 @@ function OfferDetailPage() {
                   >
                     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Nama wali murid">
-                        {offer.parent.name}
+                        <IdentityCell
+                          name={offer.parent.name}
+                          avatarUrl={offer.parent.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Email">
                         {offer.parent.email ? (

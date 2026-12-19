@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
@@ -187,8 +188,12 @@ function LessonRequestDetailPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-2xl font-semibold tracking-tight">
-                        Permohonan {item.student.name}
+                      <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight">
+                        <span>Permohonan</span>
+                        <InlineIdentity
+                          name={item.student.name}
+                          avatarUrl={item.student.avatarUrl}
+                        />
                       </h1>
                       <LessonRequestStatusBadge status={item.status} />
                       <LessonRequestTypeBadge
@@ -288,34 +293,43 @@ function LessonRequestDetailPage() {
                   >
                     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
                       <DetailField label="Siswa">
-                        {item.student.name}
+                        <IdentityCell
+                          name={item.student.name}
+                          avatarUrl={item.student.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Tutor">
-                        {item.tutor.name}
+                        <IdentityCell
+                          name={item.tutor.name}
+                          avatarUrl={item.tutor.avatarUrl}
+                          nameClassName="font-medium"
+                        />
                       </DetailField>
                       <DetailField label="Diajukan oleh">
-                        {item.requester.name}
-                        <span className="mx-1.5 text-border">·</span>
-                        <span className="text-muted-foreground">
-                          {getUserRoleLabel(item.requester.role)}
-                        </span>
+                        <IdentityCell
+                          name={item.requester.name}
+                          avatarUrl={item.requester.avatarUrl}
+                          nameClassName="font-medium"
+                          subtitle={getUserRoleLabel(item.requester.role)}
+                        />
                       </DetailField>
                       <DetailField label="Terakhir diajukan oleh">
-                        {item.lastProposedBy.name}
-                        <span className="mx-1.5 text-border">·</span>
-                        <span className="text-muted-foreground">
-                          {getUserRoleLabel(item.lastProposedBy.role)}
-                        </span>
+                        <IdentityCell
+                          name={item.lastProposedBy.name}
+                          avatarUrl={item.lastProposedBy.avatarUrl}
+                          nameClassName="font-medium"
+                          subtitle={getUserRoleLabel(item.lastProposedBy.role)}
+                        />
                       </DetailField>
                       <DetailField label="Pihak lawan">
                         {item.counterparty ? (
-                          <>
-                            {item.counterparty.name}
-                            <span className="mx-1.5 text-border">·</span>
-                            <span className="text-muted-foreground">
-                              {getUserRoleLabel(item.counterparty.role)}
-                            </span>
-                          </>
+                          <IdentityCell
+                            name={item.counterparty.name}
+                            avatarUrl={item.counterparty.avatarUrl}
+                            nameClassName="font-medium"
+                            subtitle={getUserRoleLabel(item.counterparty.role)}
+                          />
                         ) : (
                           <span className="font-normal text-muted-foreground">
                             —

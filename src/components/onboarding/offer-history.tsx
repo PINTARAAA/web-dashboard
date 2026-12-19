@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { Link } from "@tanstack/react-router"
 
 import { OfferStatusBadge } from "@/components/offers/offer-status-badge"
@@ -105,12 +106,17 @@ export function OfferHistory({
                       ) : null}
                     </TableCell>
                     <TableCell className="py-3 align-top">
+                      <IdentityCell
+                        name={offer.tutorName}
+                        avatarUrl={offer.tutorAvatarUrl}
+                        nameClassName="text-sm font-medium"
+                      />
                       <Link
                         to="/dashboard/offers/$offerId"
                         params={{ offerId: offer.id }}
-                        className="text-sm font-medium underline-offset-4 hover:underline"
+                        className="sr-only"
                       >
-                        {offer.tutorName}
+                        Detail tawaran {offer.tutorName}
                       </Link>
                     </TableCell>
                     <TableCell className="py-3 align-top">

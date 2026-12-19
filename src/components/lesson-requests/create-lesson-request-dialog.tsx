@@ -1,3 +1,4 @@
+import { IdentityCell, InlineIdentity } from "@/components/identity-cell"
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -76,14 +77,22 @@ function SlotSummary({ slot }: { slot: ScheduleSlotItem }) {
   return (
     <div className="rounded-md border border-border/80 bg-muted/30 px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">{slot.student.name}</span>
+        <IdentityCell
+          name={slot.student.name}
+          avatarUrl={slot.student.avatarUrl}
+          nameClassName="font-medium"
+        />
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
           {dayOfWeekLabels[slot.dayOfWeek] ?? "-"} · {slot.startTime}–
           {slot.endTime}
         </span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Tutor: {slot.tutor.name}
+      <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+        <span>Tutor:</span>
+        <InlineIdentity
+          name={slot.tutor.name}
+          avatarUrl={slot.tutor.avatarUrl}
+        />
         {slot.subjects.length > 0
           ? ` · ${slot.subjects.map((subject) => subject.name).join(", ")}`
           : ""}

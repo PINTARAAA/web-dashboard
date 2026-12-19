@@ -1,3 +1,5 @@
+import { IdentityCell } from "@/components/identity-cell"
+import { UserAvatar } from "@/components/user-avatar"
 import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { EyeIcon } from "lucide-react"
@@ -57,20 +59,31 @@ export function createSessionColumns({
       header: "Siswa",
       meta: { title: "Siswa", sortable: true, sortKey: "studentName" },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/sessions/$sessionId"
-          params={{ sessionId: row.original.id }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.studentName}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.studentName}
+            avatarUrl={row.original.studentAvatarUrl}
+          />
+          <Link
+            to="/dashboard/sessions/$sessionId"
+            params={{ sessionId: row.original.id }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.studentName}
+          </Link>
+        </div>
       ),
     },
     {
       accessorKey: "tutorName",
       header: "Tutor",
       meta: { title: "Tutor", sortable: true, sortKey: "tutorName" },
-      cell: ({ row }) => <span>{row.original.tutorName}</span>,
+      cell: ({ row }) => (
+        <IdentityCell
+          name={row.original.tutorName}
+          avatarUrl={row.original.tutorAvatarUrl}
+        />
+      ),
     },
     {
       accessorKey: "subjects",

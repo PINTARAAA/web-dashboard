@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import type { ColumnDef } from "@tanstack/react-table"
 import { ClipboardCheckIcon } from "lucide-react"
 
@@ -45,12 +46,12 @@ export function createScheduleColumns({
       header: "Murid",
       meta: { title: "Murid", sortable: true },
       cell: ({ row }) => (
-        <div className="flex flex-col">
-          <span className="font-medium">{row.original.student.name}</span>
-          <span className="text-xs text-muted-foreground">
-            {row.original.student.gradeName}
-          </span>
-        </div>
+        <IdentityCell
+          name={row.original.student.name}
+          avatarUrl={row.original.student.avatarUrl}
+          subtitle={row.original.student.gradeName}
+          nameClassName="font-medium"
+        />
       ),
     },
     {
@@ -58,7 +59,12 @@ export function createScheduleColumns({
       accessorFn: (row) => row.tutor.name,
       header: "Tutor",
       meta: { title: "Tutor", sortable: true },
-      cell: ({ row }) => <span>{row.original.tutor.name}</span>,
+      cell: ({ row }) => (
+        <IdentityCell
+          name={row.original.tutor.name}
+          avatarUrl={row.original.tutor.avatarUrl}
+        />
+      ),
     },
     {
       id: "subjects",

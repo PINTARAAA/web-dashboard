@@ -12,8 +12,10 @@ export type AssignmentSummary = {
   registrationId: string
   studentId: string
   studentName: string
+  studentAvatarUrl?: string | null
   tutorId: string
   tutorName: string
+  tutorAvatarUrl?: string | null
   gradeName: string
   levelName: string
   subjects: AssignmentSubject[]

@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/user-avatar"
 import { Link } from "@tanstack/react-router"
 import type { ColumnDef } from "@tanstack/react-table"
 import { CheckCircle2Icon, EyeIcon, MoreHorizontalIcon } from "lucide-react"
@@ -47,13 +48,19 @@ export function createPayoutColumns({
       header: "Tutor",
       meta: { title: "Tutor" },
       cell: ({ row }) => (
-        <Link
-          to="/dashboard/payouts/$payoutId"
-          params={{ payoutId: row.original.id }}
-          className="font-medium underline-offset-4 hover:underline"
-        >
-          {row.original.tutorName}
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <UserAvatar
+            name={row.original.tutorName}
+            avatarUrl={row.original.tutorAvatarUrl}
+          />
+          <Link
+            to="/dashboard/payouts/$payoutId"
+            params={{ payoutId: row.original.id }}
+            className="font-medium underline-offset-4 hover:underline"
+          >
+            {row.original.tutorName}
+          </Link>
+        </div>
       ),
     })
   }

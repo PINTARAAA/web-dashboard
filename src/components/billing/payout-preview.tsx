@@ -1,3 +1,4 @@
+import { IdentityCell } from "@/components/identity-cell"
 import { ChevronDownIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -29,7 +30,11 @@ export function PayoutPreview({ preview }: { preview: PayoutPreviewResponse }) {
             <CollapsibleTrigger className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors hover:bg-muted/40 [&[aria-expanded=true]_svg]:rotate-180">
               <div className="flex min-w-0 items-center gap-2">
                 <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground transition-transform" />
-                <span className="truncate font-medium">{tutor.tutorName}</span>
+                <IdentityCell
+                  name={tutor.tutorName}
+                  avatarUrl={tutor.tutorAvatarUrl}
+                  nameClassName="font-medium"
+                />
               </div>
               <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground tabular-nums">
                 <span>{tutor.sessionCount} sesi</span>
@@ -69,8 +74,12 @@ export function PayoutPreview({ preview }: { preview: PayoutPreviewResponse }) {
                               ) : null}
                             </div>
                           </TableCell>
-                          <TableCell className="text-muted-foreground">
-                            {session.studentName}
+                          <TableCell>
+                            <IdentityCell
+                              name={session.studentName}
+                              avatarUrl={session.studentAvatarUrl}
+                              nameClassName="text-muted-foreground"
+                            />
                           </TableCell>
                           <TableCell className="pr-3 text-right font-medium tabular-nums">
                             {formatRupiah(session.amount)}

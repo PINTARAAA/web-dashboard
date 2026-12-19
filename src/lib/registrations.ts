@@ -23,6 +23,7 @@ export type RegistrationSummary = {
   sessionsPerWeek: number
   studentId: string
   studentName: string
+  studentAvatarUrl?: string | null
   gradeId: string
   gradeName: string
   levelId: string
@@ -30,6 +31,7 @@ export type RegistrationSummary = {
   levelName: string
   parentId: string
   parentName: string
+  parentAvatarUrl?: string | null
   submittedAt: string
   reviewedAt: string | null
   createdAt: string
@@ -48,7 +50,7 @@ export type RegistrationScheduleSlot = {
   startTime: string
   endTime: string
   subjects: RegistrationSubject[]
-  tutor: { id: string; name: string } | null
+  tutor: { id: string; name: string; avatarUrl?: string | null } | null
 }
 
 export type RegistrationDetail = {
@@ -65,6 +67,7 @@ export type RegistrationDetail = {
   parent: {
     id: string
     name: string
+    avatarUrl?: string | null
     email: string | null
     phone: string | null
   }
@@ -72,6 +75,7 @@ export type RegistrationDetail = {
     id: string
     parentId: string
     name: string
+    avatarUrl?: string | null
     gender: StudentGender
     birthDate: string
     schoolName: string

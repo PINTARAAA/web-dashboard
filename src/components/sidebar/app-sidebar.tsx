@@ -9,7 +9,6 @@ import {
   ClipboardListIcon,
   ContactIcon,
   FileClockIcon,
-  GalleryVerticalEndIcon,
   GraduationCapIcon,
   HandCoinsIcon,
   HistoryIcon,
@@ -230,8 +229,14 @@ export function AppSidebar({
     },
     teams: [
       {
-        name: "Pintara",
-        logo: <GalleryVerticalEndIcon />,
+        name: "Jelajah Ilmu",
+        logo: (
+          <img
+            src="/assets/images/logo.png"
+            alt=""
+            className="size-full rounded-md bg-white object-contain p-0.5"
+          />
+        ),
         plan: roleLabels[user.role],
       },
     ],

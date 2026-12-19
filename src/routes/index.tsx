@@ -1,7 +1,22 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { useQuery } from "@tanstack/react-query"
+import { createFileRoute } from "@tanstack/react-router"
 
-import { buttonVariants } from "@/components/ui/button"
+import { AboutSection } from "@/components/landing/about-section"
+import { CtaSection } from "@/components/landing/cta-section"
+import { FaqSection } from "@/components/landing/faq-section"
+import { HeroSection } from "@/components/landing/hero-section"
+import { ServicesSection } from "@/components/landing/services-section"
+import { SiteFooter } from "@/components/landing/site-footer"
+import { SiteHeader } from "@/components/landing/site-header"
+import { StatsSection } from "@/components/landing/stats-section"
+import { TutorsSection } from "@/components/landing/tutors-section"
+import {
+  BRAND,
+  FALLBACK_CONTACT,
+  FALLBACK_SERVICES,
+  resolveServiceMeta,
+} from "@/lib/landing-content"
+import { publicLandingQuery } from "@/lib/public-landing"
 import { sessionQuery } from "@/lib/queries"
 import { landingSearchSchema } from "@/lib/search"
 
@@ -12,64 +27,71 @@ export const Route = createFileRoute("/")({
 
 function LandingPage() {
   const { ref } = Route.useSearch()
-  const { data: session } = useSuspenseQuery(sessionQuery)
+  const { data: session } = useQuery(sessionQuery)
+  const {
+    data: landing,
+    isPending: isLandingPending,
+    isError: isLandingError,
+  } = useQuery(publicLandingQuery)
+
+  const isAuthenticated = Boolean(session?.user)
+  const signupSearch = ref ? { ref } : undefined
+  const contact = landing?.brand.contact ?? FALLBACK_CONTACT
+  const brandName = landing?.brand.name ?? BRAND.legalName
+
+  const remoteServices = landing?.services ?? []
+  const services = (
+    remoteServices.length > 0 ? remoteServices : FALLBACK_SERVICES
+  ).map((service) => {
+    const meta = resolveServiceMeta(
+      service.levelCode,
+      service.levelName,
+      service.sessionDurationMinutes
+    )
+    return {
+      ...meta,
+      levelCode: service.levelCode,
+      pricePerSession: service.pricePerSession,
+      sessionDurationMinutes: service.sessionDurationMinutes,
+    }
+  })
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-4xl flex-col gap-8 p-6">
-      <header className="flex items-center gap-4">
-        <Link to="/" className="font-medium">
-          Acme
-        </Link>
-        <div className="ml-auto flex items-center gap-2">
-          {session.user ? (
-            <Link to="/dashboard" className={buttonVariants()}>
-              Dashboard
-            </Link>
-          ) : (
-            <>
-              <Link
-                to="/auth/login"
-                className={buttonVariants({ variant: "ghost" })}
-              >
-                Masuk
-              </Link>
-              <Link to="/auth/signup" className={buttonVariants()}>
-                Daftar
-              </Link>
-            </>
-          )}
-        </div>
-      </header>
+    <div className="min-h-svh overflow-x-clip bg-background">
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg focus:ring-1 focus:ring-border"
+      >
+        Lewati ke konten
+      </a>
 
-      <section className="flex flex-col gap-6 py-12">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">Welcome to Acme</h1>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            A TanStack Router template with typed params, URL search state,
-            route loaders, intent preloading and automatic code splitting.
-          </p>
-          {ref ? (
-            <p className="text-sm">
-              Referred by <span className="font-mono">{ref}</span>
-            </p>
-          ) : null}
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/auth/login"
-            search={{ redirect: "/dashboard" }}
-            className={buttonVariants()}
-          >
-            Masuk
-          </Link>
-          <Link
-            to="/auth/signup"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Daftar
-          </Link>
-        </div>
-      </section>
+      <SiteHeader
+        isAuthenticated={isAuthenticated}
+        signupSearch={signupSearch}
+      />
+
+      <main id="konten">
+        <HeroSection
+          isAuthenticated={isAuthenticated}
+          signupSearch={signupSearch}
+        />
+        <StatsSection stats={landing?.stats} isLoading={isLandingPending} />
+        <AboutSection />
+        <ServicesSection services={services} signupSearch={signupSearch} />
+        <TutorsSection
+          tutors={landing?.tutors ?? []}
+          isLoading={isLandingPending}
+          isError={isLandingError}
+        />
+        <FaqSection />
+        <CtaSection
+          contact={contact}
+          isAuthenticated={isAuthenticated}
+          signupSearch={signupSearch}
+        />
+      </main>
+
+      <SiteFooter contact={contact} brandName={brandName} services={services} />
     </div>
   )
 }

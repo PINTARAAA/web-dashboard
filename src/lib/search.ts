@@ -10,6 +10,7 @@ export const loginSearchSchema = z.object({
 
 export const signupSearchSchema = z.object({
   redirect: z.string().optional().catch(undefined),
+  ref: z.string().optional().catch(undefined),
 })
 
 export const resetPasswordSearchSchema = z.object({

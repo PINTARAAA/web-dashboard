@@ -1,5 +1,4 @@
 import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router"
-import { GalleryVerticalEndIcon } from "lucide-react"
 
 import { sessionQuery } from "@/lib/queries"
 
@@ -20,10 +19,12 @@ function AuthLayout() {
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium">
-            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <GalleryVerticalEndIcon className="size-4" />
-            </div>
-            Pintara
+            <img
+              src="/assets/images/logo.png"
+              alt=""
+              className="size-8 rounded-lg bg-white object-contain p-0.5 ring-1 ring-foreground/10"
+            />
+            Jelajah Ilmu
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-center">

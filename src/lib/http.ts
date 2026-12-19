@@ -39,6 +39,18 @@ export function getAccessToken() {
   return accessToken
 }
 
+export function apiAssetUrl(path: string) {
+  if (
+    /^(?:https?:)?\/\//i.test(path) ||
+    path.startsWith("data:") ||
+    path.startsWith("blob:")
+  ) {
+    return path
+  }
+  const base = API_BASE_URL.replace(/\/$/, "")
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`
+}
+
 export function setAuthRefreshHandler(handler: RefreshHandler) {
   refreshHandler = handler
 }

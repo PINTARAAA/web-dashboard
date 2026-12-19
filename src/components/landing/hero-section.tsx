@@ -37,7 +37,7 @@ export function HeroSection({
         <div className="flex max-w-2xl flex-col items-start">
           <h1 className="mt-6 font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
             Teman Terbaik untuk Anak{" "}
-            <span className="text-primary dark:text-chart-1">
+            <span className="italic text-primary dark:text-chart-1">
               Menjelajah Ilmu
             </span>
           </h1>

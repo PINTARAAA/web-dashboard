@@ -25,12 +25,6 @@ export type FallbackService = {
   sessionDurationMinutes: number
 }
 
-export type AboutValue = {
-  icon: "target" | "clock" | "users" | "calendar"
-  title: string
-  description: string
-}
-
 export type FaqItem = {
   question: string
   answer: string
@@ -145,33 +139,6 @@ export function resolveServiceMeta(
     icon: "default",
   }
 }
-
-export const ABOUT_VALUES: AboutValue[] = [
-  {
-    icon: "target",
-    title: "Tutor yang Tepat",
-    description:
-      "Pencocokan tutor mempertimbangkan jenjang, mata pelajaran, ketersediaan waktu, dan lokasi siswa.",
-  },
-  {
-    icon: "clock",
-    title: "Sesi yang Terarah",
-    description:
-      "Setiap sesi dirancang sesuai kebutuhan anak dengan materi dan dokumentasi kegiatan yang tercatat.",
-  },
-  {
-    icon: "users",
-    title: "Wali Murid Tetap Terlibat",
-    description:
-      "Verifikasi kehadiran, jadwal, dan tagihan dapat dipantau dalam satu akun yang sama.",
-  },
-  {
-    icon: "calendar",
-    title: "Fleksibel dan Transparan",
-    description:
-      "Ajukan perubahan jadwal atau cuti melalui aplikasi, dengan tarif yang jelas untuk setiap jenjang.",
-  },
-]
 
 export const FAQ_ITEMS: FaqItem[] = [
   {

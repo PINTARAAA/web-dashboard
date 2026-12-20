@@ -2,7 +2,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
 import {
   Select,
   SelectContent,
@@ -87,10 +87,7 @@ export function TutorAvailabilityEditor({
                   key={index}
                   className="grid gap-3 border-t py-3 first:border-t-0 sm:grid-cols-[1.2fr_1fr_1fr_36px] sm:items-start"
                 >
-                  <Field
-                    className="gap-1.5"
-                    data-invalid={Boolean(dayError)}
-                  >
+                  <Field className="gap-1.5" data-invalid={Boolean(dayError)}>
                     <FieldLabel
                       htmlFor={`tutor-slot-day-${index}`}
                       className="text-xs text-muted-foreground sm:sr-only"
@@ -129,24 +126,20 @@ export function TutorAvailabilityEditor({
                     {dayError ? <FieldError>{dayError}</FieldError> : null}
                   </Field>
 
-                  <Field
-                    className="gap-1.5"
-                    data-invalid={Boolean(startError)}
-                  >
+                  <Field className="gap-1.5" data-invalid={Boolean(startError)}>
                     <FieldLabel
                       htmlFor={`tutor-slot-start-${index}`}
                       className="text-xs text-muted-foreground sm:sr-only"
                     >
                       Mulai
                     </FieldLabel>
-                    <Input
+                    <TimePicker
                       id={`tutor-slot-start-${index}`}
-                      type="time"
                       value={slot.startTime}
                       disabled={disabled}
-                      aria-invalid={Boolean(startError)}
-                      onChange={(event) =>
-                        updateSlot(index, { startTime: event.target.value })
+                      invalid={Boolean(startError)}
+                      onChange={(value) =>
+                        updateSlot(index, { startTime: value })
                       }
                     />
                     {startError ? <FieldError>{startError}</FieldError> : null}
@@ -159,14 +152,13 @@ export function TutorAvailabilityEditor({
                     >
                       Selesai
                     </FieldLabel>
-                    <Input
+                    <TimePicker
                       id={`tutor-slot-end-${index}`}
-                      type="time"
                       value={slot.endTime}
                       disabled={disabled}
-                      aria-invalid={Boolean(endError)}
-                      onChange={(event) =>
-                        updateSlot(index, { endTime: event.target.value })
+                      invalid={Boolean(endError)}
+                      onChange={(value) =>
+                        updateSlot(index, { endTime: value })
                       }
                     />
                     {endError ? <FieldError>{endError}</FieldError> : null}

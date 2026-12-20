@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   Dialog,
   DialogClose,
@@ -13,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
 import {
   Select,
   SelectContent,
@@ -47,11 +48,7 @@ import { dayOfWeekLabels } from "@/lib/registrations"
 import { todayUtcDateOnly } from "@/lib/utils"
 
 export type LessonRequestNoteAction =
-  | "accept"
-  | "reject"
-  | "cancel"
-  | "approve"
-  | "revoke"
+  "accept" | "reject" | "cancel" | "approve" | "revoke"
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
 
@@ -235,7 +232,9 @@ export function LessonRequestNoteDialog({
           </Field>
           <DialogFooter>
             <DialogClose
-              render={<Button variant="outline" disabled={mutation.isPending} />}
+              render={
+                <Button variant="outline" disabled={mutation.isPending} />
+              }
             >
               Batal
             </DialogClose>
@@ -334,7 +333,9 @@ export function CounterOfferDialog({
         return null
       }
       if (changeMode === "TEMPORARY" && !effectiveTo) {
-        setError("Tanggal selesai berlaku wajib diisi untuk perubahan sementara.")
+        setError(
+          "Tanggal selesai berlaku wajib diisi untuk perubahan sementara."
+        )
         return null
       }
       if (changeMode === "TEMPORARY" && effectiveTo < effectiveFrom) {
@@ -487,12 +488,12 @@ export function CounterOfferDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={endTime.overflow}>
                   <FieldLabel htmlFor="counter-start">Jam mulai</FieldLabel>
-                  <Input
+                  <TimePicker
                     id="counter-start"
-                    type="time"
                     value={newStartTime}
-                    onChange={(event) => {
-                      setNewStartTime(event.target.value)
+                    invalid={endTime.overflow}
+                    onChange={(value) => {
+                      setNewStartTime(value)
                       setError(null)
                     }}
                   />
@@ -501,13 +502,11 @@ export function CounterOfferDialog({
                   <FieldLabel htmlFor="counter-end">
                     Jam selesai (otomatis)
                   </FieldLabel>
-                  <Input
+                  <TimePicker
                     id="counter-end"
-                    type="time"
                     value={endTime.value}
                     readOnly
-                    tabIndex={-1}
-                    className="bg-muted/50 text-muted-foreground focus-visible:ring-0"
+                    invalid={endTime.overflow}
                   />
                   {endTime.overflow ? (
                     <FieldError>Jam selesai melewati batas 24:00.</FieldError>
@@ -517,23 +516,21 @@ export function CounterOfferDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="counter-from">Berlaku mulai</FieldLabel>
-                  <Input
+                  <DatePicker
                     id="counter-from"
-                    type="date"
                     min={today}
                     value={effectiveFrom}
-                    onChange={(event) => setEffectiveFrom(event.target.value)}
+                    onChange={setEffectiveFrom}
                   />
                 </Field>
                 {changeMode === "TEMPORARY" ? (
                   <Field>
                     <FieldLabel htmlFor="counter-to">Berlaku sampai</FieldLabel>
-                    <Input
+                    <DatePicker
                       id="counter-to"
-                      type="date"
                       min={effectiveFrom || today}
                       value={effectiveTo}
-                      onChange={(event) => setEffectiveTo(event.target.value)}
+                      onChange={setEffectiveTo}
                     />
                   </Field>
                 ) : (
@@ -548,23 +545,25 @@ export function CounterOfferDialog({
           {request.type === "LEAVE" ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="counter-start-date">Tanggal mulai</FieldLabel>
-                <Input
+                <FieldLabel htmlFor="counter-start-date">
+                  Tanggal mulai
+                </FieldLabel>
+                <DatePicker
                   id="counter-start-date"
-                  type="date"
                   min={today}
                   value={startDate}
-                  onChange={(event) => setStartDate(event.target.value)}
+                  onChange={setStartDate}
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="counter-end-date">Tanggal akhir</FieldLabel>
-                <Input
+                <FieldLabel htmlFor="counter-end-date">
+                  Tanggal akhir
+                </FieldLabel>
+                <DatePicker
                   id="counter-end-date"
-                  type="date"
                   min={startDate || today}
                   value={endDate}
-                  onChange={(event) => setEndDate(event.target.value)}
+                  onChange={setEndDate}
                 />
               </Field>
             </div>
@@ -604,12 +603,11 @@ export function CounterOfferDialog({
                   <FieldLabel htmlFor="counter-new-end">
                     Tanggal akhir baru
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="counter-new-end"
-                    type="date"
                     min={today}
                     value={newEndDate}
-                    onChange={(event) => setNewEndDate(event.target.value)}
+                    onChange={setNewEndDate}
                   />
                 </Field>
               ) : (
@@ -643,7 +641,9 @@ export function CounterOfferDialog({
 
           <DialogFooter>
             <DialogClose
-              render={<Button variant="outline" disabled={mutation.isPending} />}
+              render={
+                <Button variant="outline" disabled={mutation.isPending} />
+              }
             >
               Batal
             </DialogClose>

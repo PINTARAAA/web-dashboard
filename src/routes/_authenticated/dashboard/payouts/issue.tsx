@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Field, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { MonthPicker } from "@/components/ui/month-picker"
 import { Skeleton } from "@/components/ui/skeleton"
 import { payoutSummaryQuery, previousPeriod } from "@/lib/billing"
 import { formatRupiah } from "@/lib/currency"
@@ -101,11 +101,12 @@ function IssuePayoutPage() {
           <div className="grid max-w-xs gap-4 rounded-xl border border-border/80 bg-card p-4 shadow-xs">
             <Field>
               <FieldLabel htmlFor="payout-period">Periode</FieldLabel>
-              <Input
+              <MonthPicker
                 id="payout-period"
-                type="month"
                 value={period}
-                onChange={(event) => setPeriod(event.target.value)}
+                onChange={setPeriod}
+                placeholder="Pilih bulan"
+                clearable
               />
             </Field>
           </div>

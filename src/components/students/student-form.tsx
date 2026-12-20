@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 
 import { ParentCombobox } from "@/components/registrations/parent-combobox"
-import { ProfileAvatarEditor } from "@/components/avatar-editor"
+import { AvatarPicker } from "@/components/avatar-editor"
 import { LevelChangeImpactDialog } from "@/components/students/level-change-impact-dialog"
 import { StudentProfileFields } from "@/components/students/student-profile-fields"
 import { Button } from "@/components/ui/button"
@@ -107,6 +107,12 @@ export function StudentForm({
   )
   const [parentId, setParentId] = useState("")
   const [selectedParent, setSelectedParent] = useState<PublicUser | null>(null)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    student?.avatarUrl ?? null
+  )
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarRemoved, setAvatarRemoved] = useState(false)
+  const [avatarError, setAvatarError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -156,23 +162,73 @@ export function StudentForm({
   const mutation = useMutation({
     mutationFn: async (payload: UpdateStudentInput) => {
       if (!student) {
-        const input: CreateStudentPayload = {
-          ...payload,
-          name: payload.name!,
-          gender: payload.gender!,
-          birthDate: payload.birthDate!,
-          schoolName: payload.schoolName!,
-          gradeId: payload.gradeId!,
-          address: payload.address!,
-          latitude: payload.latitude!,
-          longitude: payload.longitude!,
-          ...(isAdmin ? { parentId } : {}),
+        try {
+          const input: CreateStudentPayload = {
+            ...payload,
+            name: payload.name!,
+            gender: payload.gender!,
+            birthDate: payload.birthDate!,
+            schoolName: payload.schoolName!,
+            gradeId: payload.gradeId!,
+            address: payload.address!,
+            latitude: payload.latitude!,
+            longitude: payload.longitude!,
+            ...(isAdmin ? { parentId } : {}),
+          }
+          const detail = await createStudent(input)
+          return { ok: true as const, detail }
+        } catch (error) {
+          return { ok: false as const, area: "profile" as const, error }
         }
-        return createStudent(input)
       }
-      return updateStudent(student.id, payload)
+
+      if (avatarFile) {
+        try {
+          const updated = await uploadStudentAvatar(student.id, avatarFile)
+          setAvatarUrl(updated.avatarUrl ?? null)
+          setAvatarFile(null)
+          setAvatarRemoved(false)
+          queryClient.setQueryData(studentQuery(student.id).queryKey, updated)
+          void queryClient.invalidateQueries({ queryKey: ["students"] })
+        } catch (error) {
+          return { ok: false as const, area: "avatar" as const, error }
+        }
+      } else if (avatarRemoved && avatarUrl) {
+        try {
+          const updated = await deleteStudentAvatar(student.id)
+          setAvatarUrl(updated.avatarUrl ?? null)
+          setAvatarRemoved(false)
+          queryClient.setQueryData(studentQuery(student.id).queryKey, updated)
+          void queryClient.invalidateQueries({ queryKey: ["students"] })
+        } catch (error) {
+          return { ok: false as const, area: "avatar" as const, error }
+        }
+      }
+
+      try {
+        const detail = await updateStudent(student.id, payload)
+        return { ok: true as const, detail }
+      } catch (error) {
+        return { ok: false as const, area: "profile" as const, error }
+      }
     },
-    onSuccess: (detail) => {
+    onSuccess: (result) => {
+      if (!result.ok) {
+        const message = getErrorMessage(result.error)
+        if (result.area === "avatar") {
+          setAvatarError(message)
+          if (impactDialog) {
+            setImpactError(message)
+          }
+        } else if (impactDialog) {
+          setImpactError(message)
+        } else {
+          setServerError(message)
+        }
+        return
+      }
+
+      const detail = result.detail
       void queryClient.invalidateQueries({ queryKey: ["students"] })
       void queryClient.invalidateQueries({ queryKey: ["registrations"] })
       queryClient.setQueryData(["students", detail.id], detail)
@@ -194,14 +250,6 @@ export function StudentForm({
         to: "/dashboard/students/$studentId",
         params: { studentId: detail.id },
       })
-    },
-    onError: (error) => {
-      const message = getErrorMessage(error)
-      if (impactDialog) {
-        setImpactError(message)
-      } else {
-        setServerError(message)
-      }
     },
   })
 
@@ -237,6 +285,7 @@ export function StudentForm({
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
+    setAvatarError(null)
     setServerError(null)
 
     const parsed = studentProfileFieldsSchema.safeParse(values)
@@ -283,6 +332,7 @@ export function StudentForm({
 
   function confirmLevelChange() {
     if (!pendingPayload) return
+    setImpactError(null)
     mutation.mutate(pendingPayload)
   }
 
@@ -342,37 +392,27 @@ export function StudentForm({
           {isEdit && student ? (
             <Field className="mb-8">
               <FieldLabel htmlFor="student-avatar">Foto</FieldLabel>
-              <ProfileAvatarEditor
-                name={student.name}
-                avatarUrl={student.avatarUrl}
+              <AvatarPicker
                 inputId="student-avatar"
-                onUpload={async (file) => {
-                  const updated = await uploadStudentAvatar(student.id, file)
-                  queryClient.setQueryData(
-                    studentQuery(student.id).queryKey,
-                    updated
-                  )
-                  void queryClient.invalidateQueries({
-                    queryKey: ["students"],
-                  })
-                  return updated
+                name={values.name || student.name}
+                avatarUrl={avatarUrl}
+                file={avatarFile}
+                removeExisting={avatarRemoved}
+                disabled={pending}
+                error={avatarError}
+                onFileChange={(file) => {
+                  setAvatarFile(file)
+                  if (file) {
+                    setAvatarRemoved(false)
+                  }
+                  setAvatarError(null)
+                  setServerError(null)
                 }}
-                onDelete={async () => {
-                  const updated = await deleteStudentAvatar(student.id)
-                  queryClient.setQueryData(
-                    studentQuery(student.id).queryKey,
-                    updated
-                  )
-                  void queryClient.invalidateQueries({
-                    queryKey: ["students"],
-                  })
-                  return updated
+                onRemoveExistingChange={(removed) => {
+                  setAvatarRemoved(removed)
+                  setAvatarError(null)
+                  setServerError(null)
                 }}
-                onUpdated={() =>
-                  void queryClient.invalidateQueries({
-                    queryKey: ["students"],
-                  })
-                }
               />
             </Field>
           ) : null}

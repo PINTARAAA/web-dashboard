@@ -9,7 +9,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
+import { MonthPicker } from "@/components/ui/month-picker"
 import {
   Select,
   SelectContent,
@@ -128,15 +129,15 @@ export function DataTableFilterSheet({
                         >
                           {config.fromLabel ?? "Dari tanggal"}
                         </label>
-                        <Input
+                        <DatePicker
                           id={`filter-${config.fromId}`}
-                          type="date"
                           value={draft[config.fromId] ?? ""}
-                          onChange={(event) => {
+                          clearable
+                          onChange={(value) => {
                             setErrors({})
                             setDraft((previous) => ({
                               ...previous,
-                              [config.fromId]: event.target.value,
+                              [config.fromId]: value,
                             }))
                           }}
                         />
@@ -148,15 +149,15 @@ export function DataTableFilterSheet({
                         >
                           {config.toLabel ?? "Sampai tanggal"}
                         </label>
-                        <Input
+                        <DatePicker
                           id={`filter-${config.toId}`}
-                          type="date"
                           value={draft[config.toId] ?? ""}
-                          onChange={(event) => {
+                          clearable
+                          onChange={(value) => {
                             setErrors({})
                             setDraft((previous) => ({
                               ...previous,
-                              [config.toId]: event.target.value,
+                              [config.toId]: value,
                             }))
                           }}
                         />
@@ -175,15 +176,15 @@ export function DataTableFilterSheet({
                     <FieldLabel htmlFor={`filter-${config.id}`}>
                       {config.label}
                     </FieldLabel>
-                    <Input
+                    <MonthPicker
                       id={`filter-${config.id}`}
-                      type="month"
                       value={draft[config.id] ?? ""}
-                      onChange={(event) => {
+                      clearable
+                      onChange={(value) => {
                         setErrors({})
                         setDraft((previous) => ({
                           ...previous,
-                          [config.id]: event.target.value,
+                          [config.id]: value,
                         }))
                       }}
                     />

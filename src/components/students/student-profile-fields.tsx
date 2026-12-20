@@ -9,6 +9,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -39,10 +40,7 @@ export function StudentProfileFields({
   errors: Record<string, string>
   errorPrefix?: string
   disabled?: boolean
-  onFieldChange: (
-    field: keyof StudentProfileFormValues,
-    value: string
-  ) => void
+  onFieldChange: (field: keyof StudentProfileFormValues, value: string) => void
   onLevelChange: (levelId: string) => void
   onCoordinatesChange: (latitude: string, longitude: string) => void
 }) {
@@ -57,9 +55,7 @@ export function StudentProfileFields({
   const grades = useMemo(() => {
     return [...(selectedLevel?.grades ?? [])]
       .filter((grade) => grade.isActive || grade.id === values.gradeId)
-      .sort(
-        (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)
-      )
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
   }, [selectedLevel, values.gradeId])
 
   const error = (field: keyof StudentProfileFormValues) =>
@@ -116,9 +112,7 @@ export function StudentProfileFields({
               </SelectGroup>
             </SelectContent>
           </Select>
-          {error("gender") ? (
-            <FieldError>{error("gender")}</FieldError>
-          ) : null}
+          {error("gender") ? <FieldError>{error("gender")}</FieldError> : null}
         </Field>
       </div>
 
@@ -127,15 +121,12 @@ export function StudentProfileFields({
           <FieldLabel htmlFor={`${errorPrefix}student-birth-date`}>
             Tanggal lahir
           </FieldLabel>
-          <Input
+          <DatePicker
             id={`${errorPrefix}student-birth-date`}
-            type="date"
             value={values.birthDate}
             disabled={disabled}
-            aria-invalid={Boolean(error("birthDate"))}
-            onChange={(event) =>
-              onFieldChange("birthDate", event.target.value)
-            }
+            invalid={Boolean(error("birthDate"))}
+            onChange={(value) => onFieldChange("birthDate", value)}
           />
           {error("birthDate") ? (
             <FieldError>{error("birthDate")}</FieldError>
@@ -220,9 +211,7 @@ export function StudentProfileFields({
               ),
             }}
             value={values.gradeId || PLACEHOLDER_VALUE}
-            disabled={
-              disabled || !values.levelId || grades.length === 0
-            }
+            disabled={disabled || !values.levelId || grades.length === 0}
             onValueChange={(value) => {
               if (value && value !== PLACEHOLDER_VALUE) {
                 onFieldChange("gradeId", String(value))

@@ -10,6 +10,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { CurrencyInput } from "@/components/ui/currency-input"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import {
   Dialog,
@@ -30,9 +31,7 @@ import {
 import { mapZodErrors } from "@/lib/schemas/auth"
 import { tariffSchema, type TariffValues } from "@/lib/schemas/master-data"
 
-function toInitialValues(
-  tariff: EducationLevelTariff | null
-): TariffValues {
+function toInitialValues(tariff: EducationLevelTariff | null): TariffValues {
   return {
     pricePerSession: tariff ? String(tariff.pricePerSession) : "",
     tutorFee: tariff ? String(tariff.tutorFee) : "",
@@ -149,9 +148,7 @@ export function TariffDialog({
                 value={values.pricePerSession}
                 disabled={mutation.isPending}
                 aria-invalid={Boolean(errors.pricePerSession)}
-                onValueChange={(value) =>
-                  updateField("pricePerSession", value)
-                }
+                onValueChange={(value) => updateField("pricePerSession", value)}
               />
               {errors.pricePerSession ? (
                 <FieldError>{errors.pricePerSession}</FieldError>
@@ -194,15 +191,12 @@ export function TariffDialog({
                 <FieldLabel htmlFor="tariff-effective-from">
                   Berlaku sejak
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="tariff-effective-from"
-                  type="date"
                   value={values.effectiveFrom}
                   disabled={mutation.isPending}
-                  aria-invalid={Boolean(errors.effectiveFrom)}
-                  onChange={(event) =>
-                    updateField("effectiveFrom", event.target.value)
-                  }
+                  invalid={Boolean(errors.effectiveFrom)}
+                  onChange={(value) => updateField("effectiveFrom", value)}
                 />
                 {errors.effectiveFrom ? (
                   <FieldError>{errors.effectiveFrom}</FieldError>

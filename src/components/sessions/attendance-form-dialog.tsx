@@ -19,6 +19,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -30,10 +31,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { getErrorMessage } from "@/lib/http"
-import {
-  resolveSlotSchedule,
-  type ScheduleSlotItem,
-} from "@/lib/schedules"
+import { resolveSlotSchedule, type ScheduleSlotItem } from "@/lib/schedules"
 import { todayUtcDateOnly } from "@/lib/utils"
 import {
   attendanceStatusLabels,
@@ -186,11 +184,10 @@ export function AttendanceFormDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="attendance-date">Tanggal sesi</FieldLabel>
-                <Input
+                <DatePicker
                   id="attendance-date"
-                  type="date"
                   value={sessionDate}
-                  onChange={(event) => setSessionDate(event.target.value)}
+                  onChange={setSessionDate}
                 />
               </Field>
               <Field>
@@ -271,7 +268,9 @@ export function AttendanceFormDialog({
 
           <DialogFooter>
             <DialogClose
-              render={<Button variant="outline" disabled={mutation.isPending} />}
+              render={
+                <Button variant="outline" disabled={mutation.isPending} />
+              }
             >
               Batal
             </DialogClose>

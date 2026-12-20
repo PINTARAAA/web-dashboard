@@ -4,7 +4,7 @@ import { SubjectPickerPopover } from "@/components/registrations/subject-picker-
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { TimePicker } from "@/components/ui/time-picker"
 import {
   Select,
   SelectContent,
@@ -183,29 +183,24 @@ export function ScheduleSlotEditor({
                       data-invalid={Boolean(startError)}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Input
+                        <TimePicker
                           id={`schedule-slot-start-${index}`}
-                          type="time"
                           className="w-28"
                           value={slot.startTime}
                           disabled={disabled}
                           aria-label={`Jam mulai slot jadwal ${index + 1}`}
-                          aria-invalid={Boolean(startError)}
-                          onChange={(event) =>
-                            onUpdateSlot(index, {
-                              startTime: event.target.value,
-                            })
+                          invalid={Boolean(startError)}
+                          onChange={(value) =>
+                            onUpdateSlot(index, { startTime: value })
                           }
                         />
                         <span className="text-muted-foreground">-</span>
-                        <Input
-                          type="time"
-                          className="w-28 bg-muted/50 text-muted-foreground focus-visible:ring-0"
+                        <TimePicker
+                          className="w-28"
                           value={endOverflow ? "" : (endLabel ?? "")}
                           readOnly
-                          tabIndex={-1}
                           aria-label={`Jam selesai otomatis slot jadwal ${index + 1}`}
-                          aria-invalid={endOverflow}
+                          invalid={endOverflow}
                         />
                       </div>
                       {startError ? (

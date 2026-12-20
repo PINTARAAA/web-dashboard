@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { ProfileAvatarEditor } from "@/components/avatar-editor"
+import { AvatarPicker } from "@/components/avatar-editor"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -23,15 +23,8 @@ import { Input } from "@/components/ui/input"
 import type { PublicUser } from "@/lib/api"
 import { getErrorMessage } from "@/lib/http"
 import { mapZodErrors } from "@/lib/schemas/auth"
-import {
-  updateUserSchema,
-  type UpdateUserValues,
-} from "@/lib/schemas/users"
-import {
-  deleteUserAvatar,
-  updateUser,
-  uploadUserAvatar,
-} from "@/lib/users"
+import { updateUserSchema, type UpdateUserValues } from "@/lib/schemas/users"
+import { deleteUserAvatar, updateUser, uploadUserAvatar } from "@/lib/users"
 
 export function EditUserDialog({
   user,
@@ -47,23 +40,59 @@ export function EditUserDialog({
     phone: user.phone ?? "",
   })
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl)
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarRemoved, setAvatarRemoved] = useState(false)
+  const [avatarError, setAvatarError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState<string | null>(null)
 
   const mutation = useMutation({
-    mutationFn: (input: UpdateUserValues) =>
-      updateUser(user.id, {
-        name: input.name.trim(),
-        email: input.email.trim() || null,
-        phone: input.phone.trim() || null,
-      }),
-    onSuccess: () => {
+    mutationFn: async (input: UpdateUserValues) => {
+      if (avatarFile) {
+        try {
+          const updated = await uploadUserAvatar(user.id, avatarFile)
+          setAvatarUrl(updated.avatarUrl ?? null)
+          setAvatarFile(null)
+          setAvatarRemoved(false)
+          void queryClient.invalidateQueries({ queryKey: ["users"] })
+        } catch (error) {
+          return { ok: false as const, area: "avatar" as const, error }
+        }
+      } else if (avatarRemoved && avatarUrl) {
+        try {
+          const updated = await deleteUserAvatar(user.id)
+          setAvatarUrl(updated.avatarUrl ?? null)
+          setAvatarRemoved(false)
+          void queryClient.invalidateQueries({ queryKey: ["users"] })
+        } catch (error) {
+          return { ok: false as const, area: "avatar" as const, error }
+        }
+      }
+
+      try {
+        const updated = await updateUser(user.id, {
+          name: input.name.trim(),
+          email: input.email.trim() || null,
+          phone: input.phone.trim() || null,
+        })
+        return { ok: true as const, user: updated }
+      } catch (error) {
+        return { ok: false as const, area: "profile" as const, error }
+      }
+    },
+    onSuccess: (result) => {
+      if (!result.ok) {
+        const message = getErrorMessage(result.error)
+        if (result.area === "avatar") {
+          setAvatarError(message)
+        } else {
+          setServerError(message)
+        }
+        return
+      }
       toast.success("Akun berhasil diperbarui.")
       void queryClient.invalidateQueries({ queryKey: ["users"] })
       onOpenChange(false)
-    },
-    onError: (error) => {
-      setServerError(getErrorMessage(error))
     },
   })
 
@@ -91,32 +120,12 @@ export function EditUserDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6">
-          <FieldGroup>
-            <Field>
-              <FieldLabel>Foto profil</FieldLabel>
-              <ProfileAvatarEditor
-                name={values.name || user.name}
-                avatarUrl={avatarUrl}
-                onUpload={async (file) => {
-                  const updated = await uploadUserAvatar(user.id, file)
-                  setAvatarUrl(updated.avatarUrl)
-                  void queryClient.invalidateQueries({ queryKey: ["users"] })
-                  return updated
-                }}
-                onDelete={async () => {
-                  const updated = await deleteUserAvatar(user.id)
-                  setAvatarUrl(updated.avatarUrl)
-                  void queryClient.invalidateQueries({ queryKey: ["users"] })
-                  return updated
-                }}
-              />
-            </Field>
-          </FieldGroup>
           <form
             className="flex flex-col gap-6"
             noValidate
             onSubmit={(event) => {
               event.preventDefault()
+              setAvatarError(null)
               setServerError(null)
               const result = updateUserSchema.safeParse(values)
               if (!result.success) {
@@ -128,11 +137,37 @@ export function EditUserDialog({
             }}
           >
             <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="edit-user-avatar">Foto profil</FieldLabel>
+                <AvatarPicker
+                  inputId="edit-user-avatar"
+                  name={values.name || user.name}
+                  avatarUrl={avatarUrl}
+                  file={avatarFile}
+                  removeExisting={avatarRemoved}
+                  disabled={mutation.isPending}
+                  error={avatarError}
+                  onFileChange={(file) => {
+                    setAvatarFile(file)
+                    if (file) {
+                      setAvatarRemoved(false)
+                    }
+                    setAvatarError(null)
+                    setServerError(null)
+                  }}
+                  onRemoveExistingChange={(removed) => {
+                    setAvatarRemoved(removed)
+                    setAvatarError(null)
+                    setServerError(null)
+                  }}
+                />
+              </Field>
               <Field data-invalid={Boolean(errors.name)}>
                 <FieldLabel htmlFor="edit-user-name">Nama</FieldLabel>
                 <Input
                   id="edit-user-name"
                   value={values.name}
+                  disabled={mutation.isPending}
                   aria-invalid={Boolean(errors.name)}
                   onChange={(event) => updateField("name", event.target.value)}
                 />
@@ -146,6 +181,7 @@ export function EditUserDialog({
                   id="edit-user-email"
                   type="email"
                   value={values.email}
+                  disabled={mutation.isPending}
                   aria-invalid={Boolean(errors.email)}
                   onChange={(event) => updateField("email", event.target.value)}
                 />
@@ -160,6 +196,7 @@ export function EditUserDialog({
                   type="tel"
                   placeholder="+628123456789"
                   value={values.phone}
+                  disabled={mutation.isPending}
                   aria-invalid={Boolean(errors.phone)}
                   onChange={(event) => updateField("phone", event.target.value)}
                 />

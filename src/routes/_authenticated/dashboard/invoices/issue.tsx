@@ -17,7 +17,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/ui/date-picker"
+import { MonthPicker } from "@/components/ui/month-picker"
 import { Skeleton } from "@/components/ui/skeleton"
 import { billingSummaryQuery, currentPeriod } from "@/lib/billing"
 import { formatRupiah } from "@/lib/currency"
@@ -102,22 +103,23 @@ function IssueInvoicePage() {
           <div className="grid gap-4 rounded-xl border border-border/80 bg-card p-4 shadow-xs sm:grid-cols-[minmax(0,220px)_minmax(0,300px)]">
             <Field>
               <FieldLabel htmlFor="invoice-period">Periode</FieldLabel>
-              <Input
+              <MonthPicker
                 id="invoice-period"
-                type="month"
                 value={period}
-                onChange={(event) => setPeriod(event.target.value)}
+                onChange={setPeriod}
+                placeholder="Pilih bulan"
+                clearable
               />
             </Field>
             <Field>
               <FieldLabel htmlFor="invoice-due-date">
                 Jatuh tempo (opsional)
               </FieldLabel>
-              <Input
+              <DatePicker
                 id="invoice-due-date"
-                type="date"
                 value={dueDate}
-                onChange={(event) => setDueDate(event.target.value)}
+                onChange={setDueDate}
+                clearable
               />
               <FieldDescription>
                 Kosongkan untuk otomatis memakai hari terakhir bulan penerbitan.

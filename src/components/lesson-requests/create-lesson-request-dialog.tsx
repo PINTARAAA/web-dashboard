@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { DatePicker } from "@/components/ui/date-picker"
 import {
   Dialog,
   DialogClose,
@@ -13,8 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { TimePicker } from "@/components/ui/time-picker"
 import {
   Select,
   SelectContent,
@@ -59,8 +65,7 @@ function computeEndTime(
   if (!slot || !timePattern.test(startTime)) {
     return { value: "", overflow: false }
   }
-  const duration =
-    timeToMinutes(slot.endTime) - timeToMinutes(slot.startTime)
+  const duration = timeToMinutes(slot.endTime) - timeToMinutes(slot.startTime)
   const end = timeToMinutes(startTime) + duration
   if (duration <= 0 || end >= 24 * 60) {
     return { value: "", overflow: true }
@@ -266,7 +271,9 @@ export function CreateLessonRequestDialog({
     }
   }
 
-  const slotsError = slotsQuery.isError ? getErrorMessage(slotsQuery.error) : null
+  const slotsError = slotsQuery.isError
+    ? getErrorMessage(slotsQuery.error)
+    : null
   const noSlots =
     !presetSlot &&
     !slotsQuery.isLoading &&
@@ -451,13 +458,15 @@ export function CreateLessonRequestDialog({
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={endTime.overflow}>
-                  <FieldLabel htmlFor="request-start-time">Jam mulai</FieldLabel>
-                  <Input
+                  <FieldLabel htmlFor="request-start-time">
+                    Jam mulai
+                  </FieldLabel>
+                  <TimePicker
                     id="request-start-time"
-                    type="time"
                     value={newStartTime}
-                    onChange={(event) => {
-                      setNewStartTime(event.target.value)
+                    invalid={endTime.overflow}
+                    onChange={(value) => {
+                      setNewStartTime(value)
                       setError(null)
                     }}
                   />
@@ -466,13 +475,11 @@ export function CreateLessonRequestDialog({
                   <FieldLabel htmlFor="request-end-time">
                     Jam selesai (otomatis)
                   </FieldLabel>
-                  <Input
+                  <TimePicker
                     id="request-end-time"
-                    type="time"
                     value={endTime.value}
                     readOnly
-                    tabIndex={-1}
-                    className="bg-muted/50 text-muted-foreground focus-visible:ring-0"
+                    invalid={endTime.overflow}
                   />
                   {endTime.overflow ? (
                     <FieldError>Jam selesai melewati batas 24:00.</FieldError>
@@ -488,12 +495,11 @@ export function CreateLessonRequestDialog({
                   <FieldLabel htmlFor="request-effective-from">
                     Berlaku mulai
                   </FieldLabel>
-                  <Input
+                  <DatePicker
                     id="request-effective-from"
-                    type="date"
                     min={today}
                     value={scheduleFrom}
-                    onChange={(event) => setScheduleFrom(event.target.value)}
+                    onChange={setScheduleFrom}
                   />
                 </Field>
                 {changeMode === "TEMPORARY" ? (
@@ -501,12 +507,11 @@ export function CreateLessonRequestDialog({
                     <FieldLabel htmlFor="request-effective-to">
                       Berlaku sampai
                     </FieldLabel>
-                    <Input
+                    <DatePicker
                       id="request-effective-to"
-                      type="date"
                       min={scheduleFrom || today}
                       value={scheduleTo}
-                      onChange={(event) => setScheduleTo(event.target.value)}
+                      onChange={setScheduleTo}
                     />
                   </Field>
                 ) : (
@@ -524,24 +529,22 @@ export function CreateLessonRequestDialog({
                 <FieldLabel htmlFor="request-leave-start">
                   Tanggal mulai cuti
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="request-leave-start"
-                  type="date"
                   min={today}
                   value={startDate}
-                  onChange={(event) => setStartDate(event.target.value)}
+                  onChange={setStartDate}
                 />
               </Field>
               <Field>
                 <FieldLabel htmlFor="request-leave-end">
                   Tanggal akhir cuti
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="request-leave-end"
-                  type="date"
                   min={startDate || today}
                   value={endDate}
-                  onChange={(event) => setEndDate(event.target.value)}
+                  onChange={setEndDate}
                 />
               </Field>
               <FieldDescription className="sm:col-span-2">
@@ -557,12 +560,11 @@ export function CreateLessonRequestDialog({
                 <FieldLabel htmlFor="request-termination-date">
                   Tanggal efektif berhenti
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="request-termination-date"
-                  type="date"
                   min={today}
                   value={effectiveDate}
-                  onChange={(event) => setEffectiveDate(event.target.value)}
+                  onChange={setEffectiveDate}
                 />
               </Field>
               <p className="rounded-md border border-amber-200/70 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
@@ -597,7 +599,9 @@ export function CreateLessonRequestDialog({
 
           <DialogFooter>
             <DialogClose
-              render={<Button variant="outline" disabled={mutation.isPending} />}
+              render={
+                <Button variant="outline" disabled={mutation.isPending} />
+              }
             >
               Batal
             </DialogClose>
@@ -748,9 +752,7 @@ export function LeaveChangeDialog({
                         <SelectItem
                           key={value}
                           value={value}
-                          disabled={
-                            value === "SHORTEN" && !bounds.canShorten
-                          }
+                          disabled={value === "SHORTEN" && !bounds.canShorten}
                         >
                           {label}
                         </SelectItem>
@@ -765,13 +767,12 @@ export function LeaveChangeDialog({
                 <FieldLabel htmlFor="leave-change-end">
                   Tanggal akhir baru
                 </FieldLabel>
-                <Input
+                <DatePicker
                   id="leave-change-end"
-                  type="date"
                   min={bounds.minEndDate}
                   max={bounds.maxEndDate}
                   value={newEndDate}
-                  onChange={(event) => setNewEndDate(event.target.value)}
+                  onChange={setNewEndDate}
                 />
                 <FieldDescription>
                   Harus sebelum tanggal akhir cuti saat ini
@@ -806,7 +807,9 @@ export function LeaveChangeDialog({
             ) : null}
             <DialogFooter>
               <DialogClose
-                render={<Button variant="outline" disabled={mutation.isPending} />}
+                render={
+                  <Button variant="outline" disabled={mutation.isPending} />
+                }
               >
                 Batal
               </DialogClose>

@@ -1,17 +1,14 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch, apiFetchBlob } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 import type {
   EffectiveScheduleState,
   ScheduleSlotAdjustment,
 } from "@/lib/lesson-requests"
 
 export type LessonSessionStatus =
-  | "SCHEDULED"
-  | "PENDING_VERIFICATION"
-  | "COMPLETED"
-  | "ABSENT"
-  | "CANCELLED"
+  "SCHEDULED" | "PENDING_VERIFICATION" | "COMPLETED" | "ABSENT" | "CANCELLED"
 
 export type AttendanceOutcome = "PRESENT" | "ABSENT" | "CANCELLED"
 
@@ -25,10 +22,7 @@ export type SessionRatingInput = {
 }
 
 export type AttendanceCorrectionStatus =
-  | "PENDING_VERIFICATION"
-  | "COMPLETED"
-  | "ABSENT"
-  | "CANCELLED"
+  "PENDING_VERIFICATION" | "COMPLETED" | "ABSENT" | "CANCELLED"
 
 export type LessonSession = {
   id: string
@@ -86,9 +80,7 @@ export type SessionSortKey =
   | "tutorFee"
   | "createdAt"
 
-export type SessionVerificationStatus =
-  | "PARENT_PENDING"
-  | "VERIFIED"
+export type SessionVerificationStatus = "PARENT_PENDING" | "VERIFIED"
 
 export type SessionListParams = {
   page?: number
@@ -278,14 +270,14 @@ export function getLessonSchedule(assignmentId: string) {
 export function sessionsQuery(params: SessionListParams = {}) {
   return queryOptions({
     queryKey: ["sessions", params],
-    queryFn: () => listSessions(params),
+    queryFn: offlineAwareQueryFn(() => listSessions(params)),
   })
 }
 
 export function sessionFilterOptionsQuery() {
   return queryOptions({
     queryKey: ["sessions", "filter-options"],
-    queryFn: listSessionFilterOptions,
+    queryFn: offlineAwareQueryFn(listSessionFilterOptions),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -293,14 +285,14 @@ export function sessionFilterOptionsQuery() {
 export function sessionQuery(id: string) {
   return queryOptions({
     queryKey: ["sessions", "detail", id],
-    queryFn: () => getSession(id),
+    queryFn: offlineAwareQueryFn(() => getSession(id)),
   })
 }
 
 export function sessionPhotoQuery(id: string) {
   return queryOptions({
     queryKey: ["sessions", "photo", id],
-    queryFn: () => fetchSessionPhoto(id),
+    queryFn: offlineAwareQueryFn(() => fetchSessionPhoto(id)),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -308,6 +300,6 @@ export function sessionPhotoQuery(id: string) {
 export function lessonScheduleQuery(assignmentId: string) {
   return queryOptions({
     queryKey: ["assignments", "schedule", assignmentId],
-    queryFn: () => getLessonSchedule(assignmentId),
+    queryFn: offlineAwareQueryFn(() => getLessonSchedule(assignmentId)),
   })
 }

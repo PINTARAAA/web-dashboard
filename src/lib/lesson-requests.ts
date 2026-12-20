@@ -1,18 +1,12 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 import { dayOfWeekLabels } from "@/lib/registrations"
-import {
-  addDaysDateOnly,
-  formatDateOnly,
-  todayUtcDateOnly,
-} from "@/lib/utils"
+import { addDaysDateOnly, formatDateOnly, todayUtcDateOnly } from "@/lib/utils"
 
 export type LessonRequestType =
-  | "SCHEDULE_CHANGE"
-  | "LEAVE"
-  | "LEAVE_CHANGE"
-  | "TERMINATION"
+  "SCHEDULE_CHANGE" | "LEAVE" | "LEAVE_CHANGE" | "TERMINATION"
 
 export type LessonRequestStatus =
   | "PENDING_RESPONSE"
@@ -26,9 +20,7 @@ export type ScheduleChangeMode = "TEMPORARY" | "PERMANENT"
 export type LeaveChangeAction = "SHORTEN" | "CANCEL"
 
 export type LessonRequestWarningCode =
-  | "STUDENT_SLOT_CONFLICT"
-  | "TUTOR_SLOT_CONFLICT"
-  | "TUTOR_UNAVAILABLE"
+  "STUDENT_SLOT_CONFLICT" | "TUTOR_SLOT_CONFLICT" | "TUTOR_UNAVAILABLE"
 
 export type LessonRequestWarning = {
   code: LessonRequestWarningCode
@@ -52,10 +44,7 @@ export type LessonRequestScheduleSlot = {
 }
 
 export type SlotAdjustmentKind =
-  | "TEMPORARY_CHANGE"
-  | "PERMANENT_CHANGE"
-  | "LEAVE"
-  | "TERMINATION"
+  "TEMPORARY_CHANGE" | "PERMANENT_CHANGE" | "LEAVE" | "TERMINATION"
 
 export type SlotAdjustmentStatus = "ACTIVE" | "CANCELLED"
 
@@ -129,12 +118,7 @@ export type ActivityLog = {
 }
 
 export type LessonRequestAvailableAction =
-  | "ACCEPT"
-  | "REJECT"
-  | "COUNTER_OFFER"
-  | "CANCEL"
-  | "APPROVE"
-  | "REVOKE"
+  "ACCEPT" | "REJECT" | "COUNTER_OFFER" | "CANCEL" | "APPROVE" | "REVOKE"
 
 export type LessonRequestSummary = {
   id: string
@@ -179,11 +163,7 @@ export type LessonRequestListResponse = {
 }
 
 export type LessonRequestSortKey =
-  | "createdAt"
-  | "updatedAt"
-  | "effectiveFrom"
-  | "type"
-  | "status"
+  "createdAt" | "updatedAt" | "effectiveFrom" | "type" | "status"
 
 export type LessonRequestListParams = {
   page?: number
@@ -578,21 +558,21 @@ export function listActivities(params: ActivityListParams = {}) {
 export function lessonRequestsQuery(params: LessonRequestListParams = {}) {
   return queryOptions({
     queryKey: ["lesson-requests", params],
-    queryFn: () => listLessonRequests(params),
+    queryFn: offlineAwareQueryFn(() => listLessonRequests(params)),
   })
 }
 
 export function lessonRequestQuery(id: string) {
   return queryOptions({
     queryKey: ["lesson-requests", "detail", id],
-    queryFn: () => getLessonRequest(id),
+    queryFn: offlineAwareQueryFn(() => getLessonRequest(id)),
   })
 }
 
 export function activitiesQuery(params: ActivityListParams = {}) {
   return queryOptions({
     queryKey: ["activities", params],
-    queryFn: () => listActivities(params),
+    queryFn: offlineAwareQueryFn(() => listActivities(params)),
   })
 }
 

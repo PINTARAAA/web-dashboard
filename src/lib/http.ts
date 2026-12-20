@@ -1,3 +1,10 @@
+import {
+  OfflineError,
+  OFFLINE_ACTION_MESSAGE,
+  OFFLINE_DATA_MESSAGE,
+  isOffline,
+} from "@/lib/offline/errors"
+
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000"
 
 type ApiErrorBody = {
@@ -83,6 +90,14 @@ async function refreshAccessToken(): Promise<string | null> {
 }
 
 async function send(path: string, options: RequestOptions) {
+  const method = options.method ?? "GET"
+
+  if (isOffline()) {
+    throw new OfflineError(
+      method === "GET" ? OFFLINE_DATA_MESSAGE : OFFLINE_ACTION_MESSAGE
+    )
+  }
+
   const headers = new Headers()
   const isFormData = options.body instanceof FormData
 
@@ -94,17 +109,32 @@ async function send(path: string, options: RequestOptions) {
     headers.set("Authorization", `Bearer ${accessToken}`)
   }
 
-  return fetch(`${API_BASE_URL}${path}`, {
-    method: options.method ?? "GET",
-    headers,
-    body:
-      options.body === undefined
-        ? undefined
-        : isFormData
-          ? (options.body as FormData)
-          : JSON.stringify(options.body),
-    credentials: "include",
-  })
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body:
+        options.body === undefined
+          ? undefined
+          : isFormData
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
+      credentials: "include",
+    })
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "AbortError" || error.name === "OfflineError")
+    ) {
+      throw error
+    }
+    throw new ApiError(
+      0,
+      isOffline()
+        ? OFFLINE_DATA_MESSAGE
+        : "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+    )
+  }
 }
 
 async function parseResponse<T>(response: Response): Promise<T> {
@@ -183,6 +213,10 @@ export function getErrorMessage(
   error: unknown,
   fallback = "Terjadi kesalahan. Silakan coba lagi."
 ) {
+  if (error instanceof OfflineError) {
+    return error.message
+  }
+
   if (error instanceof ApiError) {
     return error.message
   }

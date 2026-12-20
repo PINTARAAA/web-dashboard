@@ -1,6 +1,8 @@
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 
+import { OfflineBanner } from "@/components/offline/offline-banner"
+import { PwaUpdatePrompt } from "@/components/offline/pwa-update-prompt"
 import {
   RouteError,
   RouteNotFound,
@@ -19,8 +21,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootLayout() {
   return (
     <>
+      <OfflineBanner />
       <Outlet />
       <Toaster />
+      <PwaUpdatePrompt />
       {import.meta.env.DEV ? (
         <TanStackRouterDevtools
           position="bottom-right"

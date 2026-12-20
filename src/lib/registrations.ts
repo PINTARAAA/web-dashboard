@@ -1,20 +1,15 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 import type { CreateStudentInput, StudentGender } from "@/lib/students"
 
 export type RegistrationStatus = "PENDING" | "VERIFIED" | "REJECTED"
 export type RegistrationWorkflowStatus =
-  | "PENDING_VERIFICATION"
-  | "TUTOR_OFFERING"
-  | "COMPLETED"
-  | "REJECTED"
+  "PENDING_VERIFICATION" | "TUTOR_OFFERING" | "COMPLETED" | "REJECTED"
 
 export type RegistrationSortKey =
-  | "createdAt"
-  | "submittedAt"
-  | "updatedAt"
-  | "status"
+  "createdAt" | "submittedAt" | "updatedAt" | "status"
 
 export type RegistrationSummary = {
   id: string
@@ -235,14 +230,14 @@ export function rejectRegistration(id: string, reason: string) {
 export function registrationsQuery(params: RegistrationListParams) {
   return queryOptions({
     queryKey: ["registrations", params],
-    queryFn: () => listRegistrations(params),
+    queryFn: offlineAwareQueryFn(() => listRegistrations(params)),
   })
 }
 
 export function registrationQuery(id: string) {
   return queryOptions({
     queryKey: ["registrations", id],
-    queryFn: () => getRegistration(id),
+    queryFn: offlineAwareQueryFn(() => getRegistration(id)),
   })
 }
 

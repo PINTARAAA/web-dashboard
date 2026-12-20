@@ -1,14 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type StudentGender = "MALE" | "FEMALE"
 export type StudentRegistrationStatus = "PENDING" | "VERIFIED" | "REJECTED"
 export type StudentRegistrationWorkflowStatus =
-  | "PENDING_VERIFICATION"
-  | "TUTOR_OFFERING"
-  | "COMPLETED"
-  | "REJECTED"
+  "PENDING_VERIFICATION" | "TUTOR_OFFERING" | "COMPLETED" | "REJECTED"
 
 export type StudentLatestRegistration = {
   id: string
@@ -199,20 +197,22 @@ export function getLevelChangeImpact(studentId: string, gradeId: string) {
 export function studentsQuery(params: StudentsListParams = {}) {
   return queryOptions({
     queryKey: ["students", params],
-    queryFn: () => listStudents(params),
+    queryFn: offlineAwareQueryFn(() => listStudents(params)),
   })
 }
 
 export function studentQuery(id: string) {
   return queryOptions({
     queryKey: ["students", id],
-    queryFn: () => getStudent(id),
+    queryFn: offlineAwareQueryFn(() => getStudent(id)),
   })
 }
 
 export function levelChangeImpactQuery(studentId: string, gradeId: string) {
   return queryOptions({
     queryKey: ["students", studentId, "level-change-impact", gradeId],
-    queryFn: () => getLevelChangeImpact(studentId, gradeId),
+    queryFn: offlineAwareQueryFn(() =>
+      getLevelChangeImpact(studentId, gradeId)
+    ),
   })
 }

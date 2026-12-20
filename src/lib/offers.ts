@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type OfferStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED"
 
@@ -124,10 +125,12 @@ export function listCandidates(
   params: CandidateListParams = {}
 ) {
   return apiFetch<CandidateListResponse>(
-    `/registrations/${registrationId}/schedule-slots/${slotId}/candidates${toQuery({
-      maxDistanceKm: params.maxDistanceKm,
-      limit: params.limit,
-    })}`
+    `/registrations/${registrationId}/schedule-slots/${slotId}/candidates${toQuery(
+      {
+        maxDistanceKm: params.maxDistanceKm,
+        limit: params.limit,
+      }
+    )}`
   )
 }
 
@@ -181,20 +184,22 @@ export function candidatesQuery(
 ) {
   return queryOptions({
     queryKey: ["matching", registrationId, slotId, params],
-    queryFn: () => listCandidates(registrationId, slotId, params),
+    queryFn: offlineAwareQueryFn(() =>
+      listCandidates(registrationId, slotId, params)
+    ),
   })
 }
 
 export function offersQuery(params: OfferListParams = {}) {
   return queryOptions({
     queryKey: ["offers", params],
-    queryFn: () => listOffers(params),
+    queryFn: offlineAwareQueryFn(() => listOffers(params)),
   })
 }
 
 export function offerQuery(id: string) {
   return queryOptions({
     queryKey: ["offers", "detail", id],
-    queryFn: () => getOffer(id),
+    queryFn: offlineAwareQueryFn(() => getOffer(id)),
   })
 }

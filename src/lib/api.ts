@@ -5,6 +5,7 @@ import {
   setAccessToken,
   setAuthRefreshHandler,
 } from "@/lib/http"
+import { notifySessionInvalidated } from "@/lib/offline/session"
 
 export type UserRole = "ADMIN" | "TUTOR" | "PARENT"
 export type UserStatus = "ACTIVE" | "SUSPENDED"
@@ -58,6 +59,7 @@ export function refreshSession(): Promise<AuthResponse | null> {
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 401) {
           setAccessToken(null)
+          notifySessionInvalidated()
           return null
         }
         throw error

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type InvoiceStatus = "ISSUED" | "PAID"
 export type InvoicePaymentMethod = "CASH" | "PAYMENT_GATEWAY"
@@ -317,10 +318,11 @@ export const invoiceStatusLabels: Record<InvoiceStatus, string> = {
   PAID: "Lunas",
 }
 
-export const invoicePaymentMethodLabels: Record<InvoicePaymentMethod, string> = {
-  CASH: "Tunai",
-  PAYMENT_GATEWAY: "Payment Gateway",
-}
+export const invoicePaymentMethodLabels: Record<InvoicePaymentMethod, string> =
+  {
+    CASH: "Tunai",
+    PAYMENT_GATEWAY: "Payment Gateway",
+  }
 
 export const paymentTransactionStatusLabels: Record<
   PaymentTransactionStatus,
@@ -487,9 +489,7 @@ export function getBillingPreview(period: string) {
 }
 
 export function getBillingSummary(period: string) {
-  return apiFetch<BillingSummary>(
-    `/billing/summary${toQuery({ period })}`
-  )
+  return apiFetch<BillingSummary>(`/billing/summary${toQuery({ period })}`)
 }
 
 export function createBillingRun(input: CreateBillingRunInput) {
@@ -560,9 +560,7 @@ export function getPayoutPreview(period: string) {
 }
 
 export function getPayoutSummary(period: string) {
-  return apiFetch<PayoutSummary>(
-    `/payout-runs/summary${toQuery({ period })}`
-  )
+  return apiFetch<PayoutSummary>(`/payout-runs/summary${toQuery({ period })}`)
 }
 
 export function createPayoutRun(input: CreatePayoutRunInput) {
@@ -575,28 +573,28 @@ export function createPayoutRun(input: CreatePayoutRunInput) {
 export function invoicesQuery(params: InvoiceListParams = {}) {
   return queryOptions({
     queryKey: ["invoices", params],
-    queryFn: () => listInvoices(params),
+    queryFn: offlineAwareQueryFn(() => listInvoices(params)),
   })
 }
 
 export function myInvoicesQuery(params: InvoiceListParams = {}) {
   return queryOptions({
     queryKey: ["invoices", "my", params],
-    queryFn: () => listMyInvoices(params),
+    queryFn: offlineAwareQueryFn(() => listMyInvoices(params)),
   })
 }
 
 export function invoicePeriodsQuery(params: BillingPeriodParams = {}) {
   return queryOptions({
     queryKey: ["invoices", "periods", params],
-    queryFn: () => listInvoicePeriods(params),
+    queryFn: offlineAwareQueryFn(() => listInvoicePeriods(params)),
   })
 }
 
 export function myInvoicePeriodsQuery(params: BillingPeriodParams = {}) {
   return queryOptions({
     queryKey: ["invoices", "my", "periods", params],
-    queryFn: () => listMyInvoicePeriods(params),
+    queryFn: offlineAwareQueryFn(() => listMyInvoicePeriods(params)),
   })
 }
 
@@ -606,49 +604,51 @@ export function invoiceDetailQuery(
 ) {
   return queryOptions({
     queryKey: ["invoices", "detail", id],
-    queryFn: () => (scope === "parent" ? getMyInvoice(id) : getInvoice(id)),
+    queryFn: offlineAwareQueryFn(() =>
+      scope === "parent" ? getMyInvoice(id) : getInvoice(id)
+    ),
   })
 }
 
 export function billingSummaryQuery(period: string) {
   return queryOptions({
     queryKey: ["billing", "summary", period],
-    queryFn: () => getBillingSummary(period),
+    queryFn: offlineAwareQueryFn(() => getBillingSummary(period)),
   })
 }
 
 export function billingPreviewQuery(period: string) {
   return queryOptions({
     queryKey: ["billing", "preview", period],
-    queryFn: () => getBillingPreview(period),
+    queryFn: offlineAwareQueryFn(() => getBillingPreview(period)),
   })
 }
 
 export function tutorPayoutsQuery(params: TutorPayoutListParams = {}) {
   return queryOptions({
     queryKey: ["tutor-payouts", params],
-    queryFn: () => listTutorPayouts(params),
+    queryFn: offlineAwareQueryFn(() => listTutorPayouts(params)),
   })
 }
 
 export function myTutorPayoutsQuery(params: TutorPayoutListParams = {}) {
   return queryOptions({
     queryKey: ["tutor-payouts", "my", params],
-    queryFn: () => listMyTutorPayouts(params),
+    queryFn: offlineAwareQueryFn(() => listMyTutorPayouts(params)),
   })
 }
 
 export function tutorPayoutPeriodsQuery(params: BillingPeriodParams = {}) {
   return queryOptions({
     queryKey: ["tutor-payouts", "periods", params],
-    queryFn: () => listTutorPayoutPeriods(params),
+    queryFn: offlineAwareQueryFn(() => listTutorPayoutPeriods(params)),
   })
 }
 
 export function myTutorPayoutPeriodsQuery(params: BillingPeriodParams = {}) {
   return queryOptions({
     queryKey: ["tutor-payouts", "my", "periods", params],
-    queryFn: () => listMyTutorPayoutPeriods(params),
+    queryFn: offlineAwareQueryFn(() => listMyTutorPayoutPeriods(params)),
   })
 }
 
@@ -658,21 +658,22 @@ export function tutorPayoutDetailQuery(
 ) {
   return queryOptions({
     queryKey: ["tutor-payouts", "detail", id],
-    queryFn: () =>
-      scope === "tutor" ? getMyTutorPayout(id) : getTutorPayout(id),
+    queryFn: offlineAwareQueryFn(() =>
+      scope === "tutor" ? getMyTutorPayout(id) : getTutorPayout(id)
+    ),
   })
 }
 
 export function payoutSummaryQuery(period: string) {
   return queryOptions({
     queryKey: ["payout-runs", "summary", period],
-    queryFn: () => getPayoutSummary(period),
+    queryFn: offlineAwareQueryFn(() => getPayoutSummary(period)),
   })
 }
 
 export function payoutPreviewQuery(period: string) {
   return queryOptions({
     queryKey: ["payout-runs", "preview", period],
-    queryFn: () => getPayoutPreview(period),
+    queryFn: offlineAwareQueryFn(() => getPayoutPreview(period)),
   })
 }

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type NotificationType =
   | "LESSON_REQUEST_REMINDER"
@@ -87,12 +88,12 @@ export function markAllNotificationsRead(): Promise<MarkAllReadResponse> {
 export function notificationsQuery(params: NotificationListParams) {
   return queryOptions({
     queryKey: ["notifications", "list", params],
-    queryFn: () => listNotifications(params),
+    queryFn: offlineAwareQueryFn(() => listNotifications(params)),
   })
 }
 
 export const unreadCountQuery = queryOptions({
   queryKey: ["notifications", "unread-count"],
-  queryFn: fetchUnreadCount,
+  queryFn: offlineAwareQueryFn(fetchUnreadCount),
   staleTime: 30_000,
 })

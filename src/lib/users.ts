@@ -7,6 +7,7 @@ import type {
   UserStatus,
 } from "@/lib/api"
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type UserSortKey =
   "name" | "email" | "phone" | "role" | "status" | "createdAt" | "updatedAt"
@@ -106,6 +107,6 @@ export function resetUserPassword(id: string, newPassword: string) {
 export function usersQuery(params: UsersListParams) {
   return queryOptions({
     queryKey: ["users", params],
-    queryFn: () => listUsers(params),
+    queryFn: offlineAwareQueryFn(() => listUsers(params)),
   })
 }

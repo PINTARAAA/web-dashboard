@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type Grade = {
   id: string
@@ -71,11 +72,7 @@ export type SubjectListResponse = {
 }
 
 export type SubjectSortKey =
-  | "code"
-  | "name"
-  | "isActive"
-  | "createdAt"
-  | "updatedAt"
+  "code" | "name" | "isActive" | "createdAt" | "updatedAt"
 
 export type SubjectsListParams = {
   page?: number
@@ -139,7 +136,9 @@ export type UpdateSubjectInput = {
   isActive?: boolean
 }
 
-function toQuery(params: Record<string, string | number | boolean | undefined>) {
+function toQuery(
+  params: Record<string, string | number | boolean | undefined>
+) {
   const searchParams = new URLSearchParams()
 
   for (const [key, value] of Object.entries(params)) {
@@ -152,11 +151,13 @@ function toQuery(params: Record<string, string | number | boolean | undefined>) 
   return query ? `?${query}` : ""
 }
 
-export function listEducationLevels(params: {
-  isActive?: boolean
-  includeGrades?: boolean
-  includeActiveTariff?: boolean
-} = {}) {
+export function listEducationLevels(
+  params: {
+    isActive?: boolean
+    includeGrades?: boolean
+    includeActiveTariff?: boolean
+  } = {}
+) {
   return apiFetch<EducationLevel[]>(
     `/education-levels${toQuery({
       isActive: params.isActive,
@@ -183,10 +184,7 @@ export function updateEducationLevel(
   })
 }
 
-export function uploadEducationLevelThumbnail(
-  id: string,
-  thumbnail: File
-) {
+export function uploadEducationLevelThumbnail(id: string, thumbnail: File) {
   const formData = new FormData()
   formData.set("thumbnail", thumbnail)
   return apiFetch<EducationLevel>(`/education-levels/${id}/thumbnail`, {
@@ -300,27 +298,31 @@ export function educationLevelsQuery(
 ) {
   return queryOptions({
     queryKey: ["education-levels", { includeGrades, includeActiveTariff }],
-    queryFn: () => listEducationLevels({ includeGrades, includeActiveTariff }),
+    queryFn: offlineAwareQueryFn(() =>
+      listEducationLevels({ includeGrades, includeActiveTariff })
+    ),
   })
 }
 
 export function gradesQuery(levelId: string) {
   return queryOptions({
     queryKey: ["education-levels", levelId, "grades"],
-    queryFn: () => listGrades(levelId),
+    queryFn: offlineAwareQueryFn(() => listGrades(levelId)),
   })
 }
 
 export function tariffsQuery(levelId: string) {
   return queryOptions({
     queryKey: ["education-levels", levelId, "tariffs"],
-    queryFn: () => listTariffs(levelId, { page: 1, limit: 100 }),
+    queryFn: offlineAwareQueryFn(() =>
+      listTariffs(levelId, { page: 1, limit: 100 })
+    ),
   })
 }
 
 export function subjectsQuery(params: SubjectsListParams) {
   return queryOptions({
     queryKey: ["subjects", params],
-    queryFn: () => listSubjects(params),
+    queryFn: offlineAwareQueryFn(() => listSubjects(params)),
   })
 }

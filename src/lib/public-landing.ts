@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type PublicContact = {
   address: string
@@ -48,11 +49,12 @@ export type PublicLanding = {
 
 export const publicLandingQuery = queryOptions({
   queryKey: ["public", "landing"],
-  queryFn: () =>
+  queryFn: offlineAwareQueryFn(() =>
     apiFetch<PublicLanding>("/public/landing", {
       auth: false,
       skipRefresh: true,
-    }),
+    })
+  ),
   staleTime: 5 * 60_000,
   retry: 1,
   refetchOnWindowFocus: false,

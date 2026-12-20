@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 import type {
   EffectiveScheduleState,
   ScheduleSlotAdjustment,
@@ -112,7 +113,7 @@ export function listSchedules(params: ScheduleListParams = {}) {
 export function schedulesQuery(params: ScheduleListParams = {}) {
   return queryOptions({
     queryKey: ["schedules", params],
-    queryFn: () => listSchedules(params),
+    queryFn: offlineAwareQueryFn(() => listSchedules(params)),
   })
 }
 
@@ -123,7 +124,7 @@ export function getScheduleSlot(id: string) {
 export function scheduleSlotQuery(id: string) {
   return queryOptions({
     queryKey: ["schedules", "detail", id],
-    queryFn: () => getScheduleSlot(id),
+    queryFn: offlineAwareQueryFn(() => getScheduleSlot(id)),
   })
 }
 

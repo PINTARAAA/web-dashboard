@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { fetchUserAvatar } from "@/lib/api"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 function getInitials(name: string) {
   return (
@@ -30,7 +31,7 @@ export function UserAvatar({
 }) {
   const query = useQuery({
     queryKey: ["avatar", avatarUrl],
-    queryFn: () => fetchUserAvatar(avatarUrl as string),
+    queryFn: offlineAwareQueryFn(() => fetchUserAvatar(avatarUrl as string)),
     enabled: Boolean(avatarUrl),
     staleTime: 5 * 60_000,
     gcTime: 5 * 60_000,

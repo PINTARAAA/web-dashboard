@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type AssignmentSubject = {
   id: string
@@ -70,6 +71,6 @@ export function listAssignments(params: AssignmentListParams = {}) {
 export function assignmentsQuery(params: AssignmentListParams = {}) {
   return queryOptions({
     queryKey: ["assignments", params],
-    queryFn: () => listAssignments(params),
+    queryFn: offlineAwareQueryFn(() => listAssignments(params)),
   })
 }

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 import type { UserStatus } from "@/lib/api"
 
 export type TutorSortKey =
@@ -189,18 +190,18 @@ export function replaceMyTutorAvailability(slots: TutorAvailabilityInput[]) {
 export function tutorsQuery(params: TutorListParams) {
   return queryOptions({
     queryKey: ["tutors", "list", params],
-    queryFn: () => listTutors(params),
+    queryFn: offlineAwareQueryFn(() => listTutors(params)),
   })
 }
 
 export function tutorQuery(userId: string) {
   return queryOptions({
     queryKey: ["tutors", "detail", userId],
-    queryFn: () => getTutor(userId),
+    queryFn: offlineAwareQueryFn(() => getTutor(userId)),
   })
 }
 
 export const myTutorProfileQuery = queryOptions({
   queryKey: ["tutors", "me"],
-  queryFn: getMyTutorProfile,
+  queryFn: offlineAwareQueryFn(getMyTutorProfile),
 })

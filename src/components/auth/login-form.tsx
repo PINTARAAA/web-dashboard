@@ -16,6 +16,7 @@ import { PasswordInput } from "@/components/auth/password-input"
 import { login } from "@/lib/api"
 import { getSafeRedirect } from "@/lib/auth"
 import { getErrorMessage } from "@/lib/http"
+import { beginFreshSession } from "@/lib/offline/session"
 import { sessionQuery, type Session } from "@/lib/queries"
 import { loginSchema, mapZodErrors } from "@/lib/schemas/auth"
 
@@ -32,7 +33,8 @@ export function LoginForm({
 
   const mutation = useMutation({
     mutationFn: login,
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      await beginFreshSession(queryClient)
       queryClient.setQueryData<Session>(sessionQuery.queryKey, {
         user: data.user,
       })

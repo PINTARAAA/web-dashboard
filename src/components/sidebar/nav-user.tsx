@@ -19,7 +19,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { logout } from "@/lib/api"
-import { sessionQuery, type Session } from "@/lib/queries"
+import { clearClientSession } from "@/lib/offline/session"
+import { sessionQuery } from "@/lib/queries"
 
 export function NavUser({
   user,
@@ -35,12 +36,16 @@ export function NavUser({
   const navigate = useNavigate()
 
   const mutation = useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      queryClient.setQueryData<Session>(sessionQuery.queryKey, { user: null })
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== "auth",
-      })
+    mutationFn: async () => {
+      try {
+        await logout()
+      } catch {
+        return null
+      }
+      return null
+    },
+    onSuccess: async () => {
+      await clearClientSession(queryClient, sessionQuery.queryKey)
       void navigate({ href: "/auth/login", replace: true })
     },
   })

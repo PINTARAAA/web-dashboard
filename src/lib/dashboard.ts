@@ -1,21 +1,15 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { apiFetch } from "@/lib/http"
+import { offlineAwareQueryFn } from "@/lib/offline/offline-query"
 
 export type DashboardRole = "ADMIN" | "TUTOR" | "PARENT"
 
 export type DashboardSessionStatus =
-  | "SCHEDULED"
-  | "PENDING_VERIFICATION"
-  | "COMPLETED"
-  | "ABSENT"
-  | "CANCELLED"
+  "SCHEDULED" | "PENDING_VERIFICATION" | "COMPLETED" | "ABSENT" | "CANCELLED"
 
 export type DashboardRequestType =
-  | "SCHEDULE_CHANGE"
-  | "LEAVE"
-  | "LEAVE_CHANGE"
-  | "TERMINATION"
+  "SCHEDULE_CHANGE" | "LEAVE" | "LEAVE_CHANGE" | "TERMINATION"
 
 export type DashboardRegistrationTask = {
   id: string
@@ -156,20 +150,14 @@ export function fetchDashboardSummary(): Promise<DashboardSummary> {
 
 export const dashboardSummaryQuery = queryOptions({
   queryKey: ["dashboard", "summary"],
-  queryFn: fetchDashboardSummary,
+  queryFn: offlineAwareQueryFn(fetchDashboardSummary),
   staleTime: 60_000,
-  gcTime: 5 * 60_000,
   refetchOnWindowFocus: false,
   refetchInterval: false,
   retry: false,
 })
 
 export type DashboardQueueCategory =
-  | "all"
-  | "registrations"
-  | "offers"
-  | "attendance"
-  | "requests"
-  | "finance"
+  "all" | "registrations" | "offers" | "attendance" | "requests" | "finance"
 
 export type DashboardFilter = DashboardQueueCategory | "schedule"

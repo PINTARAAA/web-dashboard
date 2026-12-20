@@ -21,6 +21,7 @@ import { createPortal } from "react-dom";
 import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 
 type MapLibreModule = typeof MapLibreGL;
 
@@ -298,6 +299,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   const styleSwapInFlightRef = useRef(false);
   const internalUpdateRef = useRef(false);
   const resolvedTheme = useResolvedTheme(themeProp);
+  const online = useOnlineStatus();
 
   const isControlled = viewport !== undefined && onViewportChange !== undefined;
 
@@ -331,6 +333,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   // Initialize the map once maplibre-gl has loaded
   useEffect(() => {
+    if (!online) return;
     let cancelled = false;
     let map: MapLibreGL.Map | undefined;
 
@@ -391,7 +394,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
       setIsStyleLoaded(false);
       setMapInstance(null);
     };
-  }, []);
+  }, [online]);
 
   // Sync controlled viewport to map
   useEffect(() => {
@@ -470,9 +473,17 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         ref={containerRef}
         className={cn("relative h-full w-full", className)}
       >
-        {(!isLoaded || loading) && <DefaultLoader />}
-        {/* SSR-safe: children render only when map is loaded on client */}
-        {mapInstance && children}
+        {!online ? (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4 text-center text-sm text-muted-foreground">
+            Peta membutuhkan koneksi internet.
+          </div>
+        ) : (
+          <>
+            {(!isLoaded || loading) && <DefaultLoader />}
+            {/* SSR-safe: children render only when map is loaded on client */}
+            {mapInstance && children}
+          </>
+        )}
       </div>
     </MapContext.Provider>
   );

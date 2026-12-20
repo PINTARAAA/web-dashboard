@@ -1,6 +1,11 @@
-import type { CSSProperties } from "react"
+import { useEffect, type CSSProperties } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
+import {
+  Outlet,
+  createFileRoute,
+  redirect,
+  useNavigate,
+} from "@tanstack/react-router"
 
 import { AppSidebar } from "@/components/sidebar/app-sidebar"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -22,7 +27,14 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { data: session } = useSuspenseQuery(sessionQuery)
+  const navigate = useNavigate()
   const user = session.user
+
+  useEffect(() => {
+    if (!user) {
+      void navigate({ to: "/auth/login", replace: true })
+    }
+  }, [navigate, user])
 
   if (!user) {
     return null

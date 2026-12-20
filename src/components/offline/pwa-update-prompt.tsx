@@ -5,6 +5,7 @@ import { useRegisterSW } from "virtual:pwa-register/react"
 export function PwaUpdatePrompt() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
+    offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW()
 
@@ -28,6 +29,21 @@ export function PwaUpdatePrompt() {
       toast.dismiss(toastId)
     }
   }, [needRefresh, setNeedRefresh, updateServiceWorker])
+
+  useEffect(() => {
+    if (!offlineReady) {
+      return undefined
+    }
+    const toastId = toast.success("Aplikasi siap digunakan offline", {
+      description: "Data yang dibuka akan tersimpan di perangkat ini.",
+      duration: 5000,
+      onDismiss: () => setOfflineReady(false),
+      onAutoClose: () => setOfflineReady(false),
+    })
+    return () => {
+      toast.dismiss(toastId)
+    }
+  }, [offlineReady, setOfflineReady])
 
   return null
 }

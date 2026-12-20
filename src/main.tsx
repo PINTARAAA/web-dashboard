@@ -5,6 +5,7 @@ import { RouterProvider } from "@tanstack/react-router"
 import { createRoot } from "react-dom/client"
 
 import "./index.css"
+import "@/lib/pwa-install"
 import { OfflineSync } from "@/components/offline/offline-sync"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -14,7 +15,10 @@ import {
   persistOptions,
   saveCurrentQueryCache,
 } from "@/lib/offline/persist-options"
-import { setSessionInvalidatedHandler } from "@/lib/offline/session"
+import {
+  setSessionInvalidatedHandler,
+  setSessionRefreshedHandler,
+} from "@/lib/offline/session"
 import { sessionQuery, type Session } from "@/lib/queries"
 import { queryClient, router } from "@/router.tsx"
 
@@ -24,6 +28,12 @@ setSessionInvalidatedHandler(() => {
     predicate: (query) => query.queryKey[0] !== "auth",
   })
   void clearPersistedQueryCache()
+})
+
+setSessionRefreshedHandler((user) => {
+  queryClient.setQueryData<Session>(sessionQuery.queryKey, {
+    user: user as Session["user"],
+  })
 })
 
 async function revalidateSessionOnBoot() {

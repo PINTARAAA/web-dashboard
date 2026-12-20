@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "@tanstack/react-router"
-import { MenuIcon } from "lucide-react"
+import { DownloadIcon, MenuIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
@@ -13,6 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { BRAND, NAV_ITEMS } from "@/lib/landing-content"
+import { usePwaInstall } from "@/lib/pwa-install"
 import { cn } from "cn"
 
 export type SignupLinkSearch = { ref?: string }
@@ -25,6 +27,19 @@ export function SiteHeader({
   signupSearch?: SignupLinkSearch
 }) {
   const [open, setOpen] = useState(false)
+  const { canInstall, isIos, isStandalone, promptInstall } = usePwaInstall()
+  const showInstall = !isStandalone && (canInstall || isIos)
+
+  async function handleInstall() {
+    if (canInstall) {
+      await promptInstall()
+      return
+    }
+    toast("Pasang aplikasi", {
+      description:
+        "Di Safari, ketuk tombol Bagikan lalu pilih Tambah ke Layar Utama.",
+    })
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
@@ -59,6 +74,16 @@ export function SiteHeader({
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
+          {showInstall ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => void handleInstall()}
+            >
+              <DownloadIcon />
+              Install
+            </Button>
+          ) : null}
           {isAuthenticated ? (
             <Button render={<Link to="/dashboard" />}>Buka Dashboard</Button>
           ) : (
@@ -129,6 +154,18 @@ export function SiteHeader({
               </nav>
 
               <SheetFooter className="border-t">
+                {showInstall ? (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setOpen(false)
+                      void handleInstall()
+                    }}
+                  >
+                    <DownloadIcon />
+                    Install Aplikasi
+                  </Button>
+                ) : null}
                 {isAuthenticated ? (
                   <Button
                     render={

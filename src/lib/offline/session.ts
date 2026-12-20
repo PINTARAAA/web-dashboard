@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { clearPersistedQueryCache } from "./persister"
 
 let sessionInvalidatedHandler: (() => void | Promise<void>) | null = null
+let sessionRefreshedHandler: ((user: { id: string }) => void) | null = null
 
 export function setSessionInvalidatedHandler(
   handler: (() => void | Promise<void>) | null
@@ -15,6 +16,16 @@ export function notifySessionInvalidated() {
   if (handler) {
     void handler()
   }
+}
+
+export function setSessionRefreshedHandler(
+  handler: ((user: { id: string }) => void) | null
+) {
+  sessionRefreshedHandler = handler
+}
+
+export function notifySessionRefreshed(user: { id: string }) {
+  sessionRefreshedHandler?.(user)
 }
 
 export async function beginFreshSession(queryClient: QueryClient) {

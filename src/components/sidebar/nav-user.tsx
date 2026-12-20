@@ -1,6 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { ChevronsUpDownIcon, LogOutIcon, UserRoundIcon } from "lucide-react"
+import {
+  ChevronsUpDownIcon,
+  DownloadIcon,
+  LogOutIcon,
+  UserRoundIcon,
+} from "lucide-react"
+import { toast } from "sonner"
 
 import { UserAvatar } from "@/components/user-avatar"
 import {
@@ -20,6 +26,7 @@ import {
 } from "@/components/ui/sidebar"
 import { logout } from "@/lib/api"
 import { clearClientSession } from "@/lib/offline/session"
+import { usePwaInstall } from "@/lib/pwa-install"
 import { sessionQuery } from "@/lib/queries"
 
 export function NavUser({
@@ -34,6 +41,19 @@ export function NavUser({
   const { isMobile } = useSidebar()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { canInstall, isIos, isStandalone, promptInstall } = usePwaInstall()
+  const showInstall = !isStandalone && (canInstall || isIos)
+
+  async function handleInstall() {
+    if (canInstall) {
+      await promptInstall()
+      return
+    }
+    toast("Pasang aplikasi", {
+      description:
+        "Di Safari, ketuk tombol Bagikan lalu pilih Tambah ke Layar Utama.",
+    })
+  }
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -90,6 +110,12 @@ export function NavUser({
               <UserRoundIcon />
               Profil Saya
             </DropdownMenuItem>
+            {showInstall ? (
+              <DropdownMenuItem onClick={() => void handleInstall()}>
+                <DownloadIcon />
+                Install Aplikasi
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuItem
               disabled={mutation.isPending}
               onClick={() => mutation.mutate()}

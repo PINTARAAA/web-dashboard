@@ -25,6 +25,7 @@ export default defineConfig({
       registerType: "prompt",
       injectRegister: false,
       manifest: {
+        id: "/",
         name: "LBB Jelajah Ilmu",
         short_name: "Jelajah Ilmu",
         description:
@@ -67,6 +68,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: "/index.html",
         cleanupOutdatedCaches: true,
+        clientsClaim: true,
       },
       devOptions: {
         enabled: false,

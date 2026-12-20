@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { useOnlineStatus } from "@/hooks/use-online-status"
+import { refreshSession } from "@/lib/api"
+import { getAccessToken } from "@/lib/http"
 import { prefetchWarmCache } from "@/lib/offline/prefetch"
 import { purgeExpiredQueries } from "@/lib/offline/policy"
 import { sessionQuery, type Session } from "@/lib/queries"
@@ -20,7 +22,12 @@ export function OfflineSync() {
       purgeExpiredQueries(queryClient)
       if (!wasOnline) {
         toast.success("Koneksi kembali. Memperbarui data...")
-        void queryClient.invalidateQueries()
+        void queryClient.invalidateQueries({
+          predicate: (query) => query.queryKey[0] !== "auth",
+        })
+        if (!getAccessToken()) {
+          void refreshSession().catch(() => undefined)
+        }
       }
     } else if (wasOnline) {
       toast.warning("Anda sekarang offline. Menampilkan data tersimpan.")

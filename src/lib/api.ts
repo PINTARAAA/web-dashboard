@@ -5,7 +5,10 @@ import {
   setAccessToken,
   setAuthRefreshHandler,
 } from "@/lib/http"
-import { notifySessionInvalidated } from "@/lib/offline/session"
+import {
+  notifySessionInvalidated,
+  notifySessionRefreshed,
+} from "@/lib/offline/session"
 
 export type UserRole = "ADMIN" | "TUTOR" | "PARENT"
 export type UserStatus = "ACTIVE" | "SUSPENDED"
@@ -43,30 +46,61 @@ export type MessageResponse = {
   message: string
 }
 
-let refreshRequest: Promise<AuthResponse | null> | null = null
+const REFRESH_LOCK_NAME = "jelajah-ilmu-auth-refresh"
+const REFRESH_RETRY_DELAY_MS = 350
 
-export function refreshSession(): Promise<AuthResponse | null> {
-  if (!refreshRequest) {
-    refreshRequest = apiFetch<AuthResponse>("/auth/refresh", {
+function wait(ms: number) {
+  return new Promise<void>((resolve) => {
+    window.setTimeout(resolve, ms)
+  })
+}
+
+async function requestRefresh(): Promise<AuthResponse | null> {
+  try {
+    const data = await apiFetch<AuthResponse>("/auth/refresh", {
       method: "POST",
       auth: false,
       skipRefresh: true,
     })
-      .then((data) => {
-        setAccessToken(data.accessToken)
-        return data
-      })
-      .catch((error: unknown) => {
-        if (error instanceof ApiError && error.status === 401) {
-          setAccessToken(null)
-          notifySessionInvalidated()
-          return null
-        }
-        throw error
-      })
-      .finally(() => {
-        refreshRequest = null
-      })
+    setAccessToken(data.accessToken)
+    notifySessionRefreshed(data.user)
+    return data
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      return null
+    }
+    throw error
+  }
+}
+
+async function refreshSessionLocked(): Promise<AuthResponse | null> {
+  let session = await requestRefresh()
+  if (!session) {
+    await wait(REFRESH_RETRY_DELAY_MS)
+    session = await requestRefresh()
+  }
+  if (!session) {
+    setAccessToken(null)
+    notifySessionInvalidated()
+    return null
+  }
+  return session
+}
+
+function runWithRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== "undefined" && "locks" in navigator) {
+    return navigator.locks.request(REFRESH_LOCK_NAME, task)
+  }
+  return task()
+}
+
+let refreshRequest: Promise<AuthResponse | null> | null = null
+
+export function refreshSession(): Promise<AuthResponse | null> {
+  if (!refreshRequest) {
+    refreshRequest = runWithRefreshLock(refreshSessionLocked).finally(() => {
+      refreshRequest = null
+    })
   }
 
   return refreshRequest
